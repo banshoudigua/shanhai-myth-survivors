@@ -1677,6 +1677,22 @@
       hoardDone: 0,
       hoardFailed: 0,
 
+      // ---------- 轮兵诀（第九十五轮：相邻两次真武器命中是否换了兵器）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.relayNextTick`）
+      relayNextTick: 0,
+      relayActive: 0,
+      // 本轮需要的换手次数 / 实测换手次数 / 上一次命中的真武器 id
+      relayNeed: 0,
+      relaySwitches: 0,
+      relayLastSrc: '',
+      // 本轮到期时刻（w.time 口径，秒）
+      relayDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      relayRounds: 0,
+      relayDone: 0,
+      relayFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -2121,6 +2137,11 @@
     //   让它们替玩家达标等于白送。钩子本身零随机（只加一个数字）。
     // ★过半/达标的播报与发奖全在 tickForge 里做，这里只累计，职责单一。
     if (!isWorld) onForgeHit(w, dmg);
+
+    // 轮兵诀（第九十五轮）：★与破军令并列在同一个 !isWorld 闸里，
+    //   但只记"换没换兵器"，不看伤害大小；钩子内部再按 WEAPON_MAP 验真武器来源。
+    //   放在击杀判定之前：残怪被打死那一下的命中也要算一次换手。
+    if (!isWorld) onRelayHit(w, src);
 
     // 惊雷诀（第六十一轮）：只认"真暴击那一下"，普通命中与世界伤害都不算。
     // ★钩子放在暴击标记之后、与 onForgeHit 并列；didCrit 只在上面的暴击分支里置位。
@@ -6021,6 +6042,104 @@
     w.events.push({
       type: 'hoard_start', need: w.hoardNeed, sec: P.windowSec,
       round: w.hoardRounds
+    });
+  }
+
+  // ============================================================
+  // 轮兵诀（第九十五轮：攻击手段轮换节奏）—— 目标制零实体第三十九件
+  // ============================================================
+  // 逐轮递增的换手次数（与同周期其它件同口径）
+  function relayNeedFor(roundIndex) {
+    const P = C.RELAY;
+    if (!P) return 0;
+    return Math.min(P.maxSwitch, P.needSwitch + (roundIndex || 0) * P.switchStep);
+  }
+
+  // 命中钩子：挂在 damageMob 的 !isWorld 分支，与 onForgeHit 并列。
+  // ★只认**真武器**的命中：src 必须能在 WEAPON_MAP 里查到（进化/组合兵器也在表内），
+  //   荆棘反伤（thorns）、未知来源都不算，也不会打断轮换链。
+  // ★相邻两次命中来自同一把兵器不算换手，但仍要记下它（链条继续）；
+  //   首次命中只立锚，计数从第二次"换了兵器"开始。
+  // ★世界伤害（天火/灵泉/引魂灯收尾）在 damageMob 里就被 isWorld 闸拦在门外，
+  //   既不计数也不打断。灼烧磨死走 tickBurn，根本不经过 damageMob，天然不算。
+  function onRelayHit(w, src) {
+    if (!w.relayActive || w.storyStage) return;
+    if (!src || typeof src !== 'string') return;
+    if (!C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (w.relayLastSrc === src) return;
+    // ★只有上一次锚点存在（真的换过一次）才 +1；首次命中只立锚。
+    if (w.relayLastSrc) w.relaySwitches += 1;
+    w.relayLastSrc = src;
+  }
+
+  // 每帧调一次（step 2.5 段紧挨积金诀）。开窗立锚、到期清点换手数。
+  // ★只在 deadline 结算：中途换够又一直用同一把，也按到期实测数为准
+  //   （换手次数本身是累计量，不会倒退，所以中途达标就锁住也等价于到期达标）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickRelay(w) {
+    const P = C.RELAY;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.relayNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.relayActive) {
+      if (!isFinite(w.relayNeed) || w.relayNeed <= 0) {
+        w.relayActive = 0;
+        w.relayFailed = (w.relayFailed || 0) + 1;
+        w.events.push({ type: 'relay_fail', need: w.relayNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前三十八件同一时序口径）。
+      if (w.time < w.relayDeadline) return;
+      w.relayActive = 0;
+      if (w.relaySwitches >= w.relayNeed) {
+        w.relayDone = (w.relayDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励和后续命中都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'relay_done', got: w.relaySwitches, need: w.relayNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.relayFailed = (w.relayFailed || 0) + 1;
+      w.events.push({
+        type: 'relay_fail', need: w.relayNeed, got: w.relaySwitches,
+        left: Math.max(0, w.relayNeed - w.relaySwitches)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.relayNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.relayNextTick) return;
+
+    w.relayRounds = (w.relayRounds || 0) + 1;
+    w.relayActive = 1;
+    w.relayNeed = relayNeedFor(w.relayRounds - 1);
+    w.relaySwitches = 0;
+    // ★开窗即立空锚：上一轮遗留的武器 id 不算本轮第一次换手。
+    w.relayLastSrc = '';
+    w.relayDeadline = w.time + P.windowSec;
+    w.relayNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'relay_start', need: w.relayNeed, sec: P.windowSec,
+      round: w.relayRounds
     });
   }
 
@@ -12581,6 +12700,11 @@
     //   窗口里花掉的要先赚回来；只读 p.shopGold，不生成实体、不抽随机。
     tickHoard(w);
 
+    // 【轮兵诀】目标制零实体第三十九件，紧挨积金诀 —— 前面问「净攒多少钱」，
+    //   这里问「这 30 秒你换了几把兵器打妖」。★命中钩子在 damageMob 的 !isWorld
+    //   分支按相邻 src 记账，这里统一开窗/到期发奖；只读现成字段，零实体、零随机。
+    tickRelay(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13498,6 +13622,11 @@
     hoardNeedFor: hoardNeedFor,
     countHoardGold: countHoardGold,
     tickHoard: tickHoard,
+    // 第九十五轮：轮兵诀（相邻真武器命中是否换兵器）——三入口导出，
+    //   测试既能精确喂命中，也能走真实 step 钉住开窗调用点与 deadline 结算时机。
+    relayNeedFor: relayNeedFor,
+    onRelayHit: onRelayHit,
+    tickRelay: tickRelay,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
