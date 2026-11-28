@@ -1645,6 +1645,21 @@
       vigorDone: 0,
       vigorFailed: 0,
 
+      // ---------- 锋芒诀（第九十三轮：到期时背包里的满级兵器数）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.edgeNextTick`）
+      edgeNextTick: 0,
+      edgeActive: 0,
+      // 本轮需要的满级兵器数 / 到期实测数（只数自己的 p.weapons）
+      edgeNeed: 0,
+      edgeFull: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      edgeDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      edgeRounds: 0,
+      edgeDone: 0,
+      edgeFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -5792,6 +5807,107 @@
         left: Math.max(0, Math.ceil(w.vigorNeed - w.vigorHigh))
       });
     }
+  }
+
+  // ============================================================
+  // 锋芒诀（第九十三轮：到期那一刻背包里有几件满级兵器）
+  // ============================================================
+
+  // 某一轮要练满几件：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function edgeNeedFor(roundIndex) {
+    const P = C.EDGE;
+    if (!P) return 0;
+    return Math.min(P.maxFull, P.needFull + (roundIndex || 0) * P.fullStep);
+  }
+
+  // 只数**当前上下文玩家自己**的兵器槽：
+  // ★组合技不占武器槽（p.combos），被动是 p.passives —— 两者都不算；
+  // ★队友的背包不算；★未知 id 不算；★每件按自己的 maxLevel 判满级
+  //   （兵器表没写 maxLevel 的走 GROWTH.maxLevel），差一级都不算。
+  function countEdgeWeapons(w) {
+    const p = w.self || w.player;
+    if (!p || !p.weapons || !C.WEAPON_MAP) return 0;
+    let n = 0;
+    for (let i = 0; i < p.weapons.length; i++) {
+      const own = p.weapons[i];
+      if (!own) continue;
+      const def = C.WEAPON_MAP[own.id];
+      if (!def) continue;
+      const cap = def.maxLevel || C.GROWTH.maxLevel;
+      if (own.level >= cap) n += 1;
+    }
+    return n;
+  }
+
+  // 每帧调一次（step 紧挨守盈诀）。开窗/到期结算/发奖都在这里。
+  // ★与前三十六件最大的不同：没有中途达标，只在 deadline 那一帧清点背包；
+  //   窗口第一秒就练满、到期前又换掉，照样落空。
+  //   剧情关逐关手工配平，一律不挂。
+  function tickEdge(w) {
+    const P = C.EDGE;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.edgeNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.edgeActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.edgeNeed) || w.edgeNeed <= 0) {
+        w.edgeActive = 0;
+        w.edgeFailed = (w.edgeFailed || 0) + 1;
+        w.events.push({ type: 'edge_fail', need: w.edgeNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点：中途满级不算数。
+      if (w.time < w.edgeDeadline) return;
+      w.edgeFull = countEdgeWeapons(w);
+      w.edgeActive = 0;
+      if (w.edgeFull >= w.edgeNeed) {
+        w.edgeDone = (w.edgeDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'edge_done', got: w.edgeFull, need: w.edgeNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 到期没练够：★什么都不给，且不责备（与前三件同口径）。
+      w.edgeFailed = (w.edgeFailed || 0) + 1;
+      w.events.push({
+        type: 'edge_fail', need: w.edgeNeed, got: w.edgeFull,
+        left: Math.max(0, w.edgeNeed - w.edgeFull)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.edgeNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.edgeNextTick) return;
+
+    w.edgeRounds = (w.edgeRounds || 0) + 1;
+    w.edgeActive = 1;
+    w.edgeNeed = edgeNeedFor(w.edgeRounds - 1);
+    w.edgeFull = 0;
+    w.edgeDeadline = w.time + P.windowSec;
+    w.edgeNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'edge_start', need: w.edgeNeed, sec: P.windowSec,
+      round: w.edgeRounds
+    });
   }
 
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit) {
@@ -12341,6 +12457,11 @@
     onVigorTime(w, dt);
     tickVigor(w);
 
+    // 【锋芒诀】目标制零实体第三十七件，紧挨守盈诀 —— 前面问「血线守住没」，
+    //   这里问「到期时背包里有几件兵器练满了」。★只在 deadline 那一帧清点，
+    //   中途满级又换掉不算；只读 p.weapons / WEAPON_MAP，不生成实体、不抽随机。
+    tickEdge(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13248,6 +13369,11 @@
     vigorNeedFor: vigorNeedFor,
     tickVigor: tickVigor,
     onVigorTime: onVigorTime,
+    // 第九十三轮：锋芒诀（到期清点背包里的满级兵器）——三入口导出，测试既能精确造装备，
+    //   也能走真实 step 钉住开窗调用点与 deadline 结算时机。
+    edgeNeedFor: edgeNeedFor,
+    countEdgeWeapons: countEdgeWeapons,
+    tickEdge: tickEdge,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
