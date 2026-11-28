@@ -1613,6 +1613,21 @@
       momentumDone: 0,
       momentumFailed: 0,
 
+      // ---------- 涤尘诀（第九十一轮：到期那一刻清空脚下妖物）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.purgeNextTick`）
+      purgeNextTick: 0,
+      purgeActive: 0,
+      // 本轮允许的脚下活妖上限 / 到期时实测活妖数
+      purgeNeed: 0,
+      purgeNear: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      purgeDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      purgeRounds: 0,
+      purgeDone: 0,
+      purgeFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -5554,6 +5569,106 @@
         left: Math.max(0, w.momentumNeed - w.momentumCount)
       });
     }
+  }
+
+  // ============================================================
+  // 涤尘诀（第九十一轮：到期那一刻清空脚下妖物）
+  // ============================================================
+
+  // 某一轮允许脚下最多留几只活妖：逐轮收紧、0 只封顶。
+  function purgeNeedFor(roundIndex) {
+    const P = C.PURGE;
+    if (!P) return 0;
+    const floor = P.minNear || 0;
+    return Math.max(floor, (P.maxNearStart || 0) -
+      (roundIndex || 0) * (P.maxNearStep || 0));
+  }
+
+  // 只数玩家脚下半径内的**活怪**：平方距离比较含边界，死亡的不算。
+  // ★只读现成坐标，不抽随机、不生成实体；Boss 与普通妖一视同仁。
+  function countPurgeMobs(w) {
+    const P = C.PURGE;
+    if (!P) return 0;
+    const p = w.self || w.player;
+    if (!p) return 0;
+    const r = P.radius || 300;
+    const r2 = r * r;
+    let n = 0;
+    const list = w.mobs || [];
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      // ★死妖不算：击杀后尸体还在数组里等压缩，不能让它白占名额。
+      if (!m || !m.alive) continue;
+      const dx = m.x - p.x;
+      const dy = m.y - p.y;
+      if (dx * dx + dy * dy <= r2) n++;
+    }
+    return n;
+  }
+
+  // 每帧调一次（step 紧挨乘胜诀）。开窗/到期清点/发奖都在这里。
+  // ★与前三十四件不同：这里没有「中途达标」，只认 deadline 那一刻的场面。
+  // 剧情关逐关手工配平，一律不挂。
+  function tickPurge(w) {
+    const P = C.PURGE;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.purgeNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.purgeActive) {
+      // ★到期前一帧什么都不做：中途清空不算，最后被围也不提前结算。
+      if (w.time < w.purgeDeadline) return;
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.purgeNeed) || w.purgeNeed < 0) return;
+      const near = countPurgeMobs(w);
+      w.purgeNear = near;
+      w.purgeActive = 0;
+      if (near <= w.purgeNeed) {
+        w.purgeDone = (w.purgeDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不算进本轮。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'purge_done', got: near, need: w.purgeNeed, radius: P.radius,
+          chest: P.rewardChest || 0, gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+      } else {
+        // 到期场子没清干净：★什么都不给，且不责备（与前三十四件同口径）。
+        w.purgeFailed = (w.purgeFailed || 0) + 1;
+        w.events.push({
+          type: 'purge_fail', need: w.purgeNeed, got: near,
+          over: near - w.purgeNeed
+        });
+      }
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.purgeNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.purgeNextTick) return;
+
+    w.purgeRounds = (w.purgeRounds || 0) + 1;
+    w.purgeActive = 1;
+    w.purgeNeed = purgeNeedFor(w.purgeRounds - 1);
+    w.purgeNear = 0;
+    w.purgeDeadline = w.time + P.windowSec;
+    w.purgeNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'purge_start', need: w.purgeNeed, sec: P.windowSec,
+      round: w.purgeRounds, radius: P.radius
+    });
   }
 
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit) {
@@ -12092,6 +12207,11 @@
     //   出手前的 p.rage 判，触发血怒的那一刀不算；这里统一开窗/到期/发奖。
     tickMomentum(w);
 
+    // 【涤尘诀】目标制零实体第三十五件，紧挨乘胜诀 —— 前面问「你在爆发吗」，
+    //   这里问「到期那一帧你脚下还剩几只」。★没有中途达标，只认 deadline 场面；
+    //   只读现成怪物坐标，不生成实体、不抽随机。
+    tickPurge(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -12989,6 +13109,11 @@
     momentumNeedFor: momentumNeedFor,
     tickMomentum: tickMomentum,
     onMomentumKill: onMomentumKill,
+    // 第九十一轮：涤尘诀（到期清点脚下活妖）——三入口导出，测试既能精确造场面，
+    //   也能走真实 step 钉住开窗调用点与 deadline 结算时机。
+    purgeNeedFor: purgeNeedFor,
+    countPurgeMobs: countPurgeMobs,
+    tickPurge: tickPurge,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
