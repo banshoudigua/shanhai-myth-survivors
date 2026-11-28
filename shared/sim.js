@@ -1628,6 +1628,23 @@
       purgeDone: 0,
       purgeFailed: 0,
 
+      // ---------- 守盈诀（第九十二轮：限时保持高血量）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.vigorNextTick`）
+      vigorNextTick: 0,
+      vigorActive: 0,
+      // 本轮需要守住的高血秒数 / 已累计的高血秒数
+      vigorNeed: 0,
+      vigorHigh: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      vigorDeadline: 0,
+      // 过半播报只发一次
+      vigorHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      vigorRounds: 0,
+      vigorDone: 0,
+      vigorFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -5669,6 +5686,112 @@
       type: 'purge_start', need: w.purgeNeed, sec: P.windowSec,
       round: w.purgeRounds, radius: P.radius
     });
+  }
+
+  // 某一轮要守住多少秒：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function vigorNeedFor(roundIndex) {
+    const P = C.VIGOR;
+    if (!P) return 0;
+    return Math.min(P.maxSec, P.needSec + (roundIndex || 0) * P.secStep);
+  }
+
+  // 每帧调一次（step 紧挨涤尘诀）。开窗/到期结算/发奖都在这里。
+  // ★与履险诀同为「累计秒数」，但判据正相反：本件只认真·高血时间。
+  //   剧情关逐关手工配平，一律不挂。
+  function tickVigor(w) {
+    const P = C.VIGOR;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.vigorNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.vigorActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.vigorNeed) || w.vigorNeed <= 0) {
+        w.vigorActive = 0;
+        w.vigorFailed = (w.vigorFailed || 0) + 1;
+        w.events.push({
+          type: 'vigor_fail', need: w.vigorNeed,
+          got: Math.round(w.vigorHigh || 0), left: 0
+        });
+        return;
+      }
+      // ★达标优先于到期：最后一帧刚好守够也算数（与履险诀同口径）。
+      if (w.vigorHigh >= w.vigorNeed) {
+        w.vigorActive = 0;
+        w.vigorDone = (w.vigorDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不算进本轮。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'vigor_done', got: Math.round(w.vigorHigh), need: w.vigorNeed,
+          ratio: P.highRatio, chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      if (w.time < w.vigorDeadline) return;
+      // 到期没守住：★什么都不给，且不责备（与前三十五件同口径）。
+      w.vigorActive = 0;
+      w.vigorFailed = (w.vigorFailed || 0) + 1;
+      w.events.push({
+        type: 'vigor_fail', need: w.vigorNeed, got: Math.round(w.vigorHigh),
+        left: Math.max(0, Math.ceil(w.vigorNeed - w.vigorHigh))
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.vigorNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.vigorNextTick) return;
+
+    w.vigorRounds = (w.vigorRounds || 0) + 1;
+    w.vigorActive = 1;
+    w.vigorHigh = 0;
+    w.vigorHalfNoted = 0;
+    w.vigorNeed = vigorNeedFor(w.vigorRounds - 1);
+    w.vigorDeadline = w.time + P.windowSec;
+    w.vigorNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'vigor_start', need: w.vigorNeed, sec: P.windowSec,
+      ratio: P.highRatio, round: w.vigorRounds
+    });
+  }
+
+  // 高血时间钩子：每帧在 step 的状态段调一次，只有"真守住血线"才累计。
+  // ★读玩家实时 hp / 当前 maxHp（含等号），低血、正好掉到线下、阵亡、
+  //   窗口外、剧情关、异常 need、落空后一律一分不算。
+  // 【为什么只加数字、不发奖】达标/落空的结算全在 tickVigor 里做，钩子只累计。
+  // 【过半为什么用 >= + 标记位】血量时间是连续量，一帧跨过半程是常事；=== 会漏报。
+  function onVigorTime(w, dt) {
+    const P = C.VIGOR;
+    if (!P || !w.vigorActive || w.storyStage) return;
+    if (!(dt > 0)) return;
+    if (!isFinite(w.vigorNeed) || w.vigorNeed <= 0) return;
+    const p = w.self || w.player;
+    // ★阵亡的那一瞬间不算活着守住（死亡不由本玩法奖励）。
+    if (!p || !(p.hp > 0)) return;
+    if (!(p.maxHp > 0) || !(p.hp >= p.maxHp * P.highRatio)) return;
+    w.vigorHigh += dt;
+    const half = w.vigorNeed / 2;
+    if (!w.vigorHalfNoted && w.vigorHigh >= half) {
+      w.vigorHalfNoted = 1;
+      w.events.push({
+        type: 'vigor_half', got: Math.round(w.vigorHigh), need: w.vigorNeed,
+        left: Math.max(0, Math.ceil(w.vigorNeed - w.vigorHigh))
+      });
+    }
   }
 
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit) {
@@ -12212,6 +12335,12 @@
     //   只读现成怪物坐标，不生成实体、不抽随机。
     tickPurge(w);
 
+    // 【守盈诀】目标制零实体第三十六件，紧挨涤尘诀 —— 前面问「到期还剩几只妖」，
+    //   这里问「这 30 秒你守住高血线了吗」。★钩子先按本帧实时血量累计，
+    //   再由 tick 开窗/到期发奖；低血、阵亡、剧情关一分不算。
+    onVigorTime(w, dt);
+    tickVigor(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13114,6 +13243,11 @@
     purgeNeedFor: purgeNeedFor,
     countPurgeMobs: countPurgeMobs,
     tickPurge: tickPurge,
+    // 第九十二轮：守盈诀（高血维持时间）——三入口导出，测试既能精确喂血量，
+    //   也能走真实 step 钉住开窗调用点与高血累计钩子。
+    vigorNeedFor: vigorNeedFor,
+    tickVigor: tickVigor,
+    onVigorTime: onVigorTime,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验

@@ -2722,6 +2722,25 @@ function goLobby(why) {
     } else if (e.type === 'purge_fail') {
       // 到期：★不责备玩家——只陈述"多了几只"这个事实。
       pushToast('涤尘诀到期：脚下还多 ' + (e.over || 0) + ' 只活妖，赏金散去', false);
+    } else if (e.type === 'vigor_start') {
+      // 守盈诀（第九十二轮）：目标制零实体第三十六件——第一次问「血线守住了吗」。
+      // ★一次说清：多久 / 守多少秒 / 门槛是当前血上限的多少 / 掉下去还能补回来。
+      pushToast((C.VIGOR ? C.VIGOR.name : '守盈诀') + '：' + (e.sec || 0) +
+        ' 秒内血量不低于当前上限 ' + Math.round((e.ratio || 0.85) * 100) +
+        '% 累计 ' + (e.need || 0) + ' 秒（第 ' + (e.round || 1) +
+        ' 轮，掉线下可以喝药补回来），达成赏宝箱与金币', true);
+    } else if (e.type === 'vigor_half') {
+      // 过半：连续量一帧跨过半程是常事，标记位保证只播一次。
+      pushToast('守盈诀过半：高血守住 ' + (e.got || 0) + ' / ' + (e.need || 0) +
+        ' 秒，还差 ' + (e.left || 0) + ' 秒（别掉出上限 ' +
+        Math.round((C.VIGOR ? C.VIGOR.highRatio : 0.85) * 100) + '%！）', true);
+    } else if (e.type === 'vigor_done') {
+      // 达成：报清守住秒数与落点，与前三件同一口径。
+      pushToast('守盈诀成！高血守住 ' + (e.got || 0) +
+        ' 秒，宝箱与金币已落在脚下', true);
+    } else if (e.type === 'vigor_fail') {
+      // 到期：★不责备玩家——只陈述"还差几秒"这个事实。
+      pushToast('守盈诀到期：还差 ' + (e.left || 0) + ' 秒高血，赏金散去', false);
     } else if (e.type === 'lantern') {
       // 引魂灯（第四十六轮）：全项目第一个**要求一条路线**的点位（一次三盏、散在三个方向）。
       // 【提示条必须一次说清四件事】几盏、往哪走、多久、点齐给什么 ——
