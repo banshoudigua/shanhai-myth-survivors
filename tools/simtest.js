@@ -1438,6 +1438,7 @@ testMomentum();console.log('');
 testPurge();console.log('');
 testVigor();console.log('');
 testEdge();console.log('');
+testHoard();console.log('');
 
 // ============================================================
 // 第八十一轮：踏罡诀（目标制零实体第二十五件，全新轴「四方站位覆盖」）
@@ -1504,7 +1505,7 @@ function testTaga() {
     w.retaliateNextTick = 1e9;
     w.arsenalNextTick = 1e9;
     w.hexNextTick = 1e9; // 第八十六轮：伏魔诀 816s 开窗，默认推远
-    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
+    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
     w.tagaNextTick = 0;  // 本件默认开窗，干净世界里由 openWindow 精确触发
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -3203,7 +3204,7 @@ function testRage() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.setSelf(w, w.player);
     return w;
   }
@@ -3415,7 +3416,7 @@ function testMoon() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.setSelf(w, w.player);
     return w;
   }
@@ -5749,7 +5750,7 @@ function testDevourer() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     SIM.setSelf(w, p);
@@ -6142,7 +6143,7 @@ function testBoon() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.mobs.length = 0;
     w.pickups.length = 0;         // ★地图自带的宝箱/神龛也清掉：数「地上有几座碑」才干净
@@ -6570,7 +6571,7 @@ function testBell() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.bellNextTick = 1e9;
     // ★第五十轮：影傀也要推远。这一条不是"顺手"，是反向验证抓出来的 ——
@@ -7096,7 +7097,7 @@ function testMerge() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.bellNextTick = 1e9;
     w.mergeNextTick = 0;
@@ -7626,7 +7627,7 @@ function testEscort() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.bellNextTick = 1e9;
     w.mergeNextTick = 1e9;
@@ -8040,7 +8041,7 @@ function testMarket() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.bellNextTick = 1e9;
     w.mergeNextTick = 1e9;
@@ -8469,7 +8470,7 @@ function testCauldron() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.boonNextTick = 1e9;
     w.bellNextTick = 1e9;
     w.mergeNextTick = 1e9;
@@ -8855,7 +8856,7 @@ function testBounty() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -9148,7 +9149,7 @@ function testHealer() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -9443,7 +9444,7 @@ function testSerenity() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -9718,7 +9719,7 @@ function testGlean() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -10043,7 +10044,7 @@ function testForge() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -10375,7 +10376,7 @@ function testStride() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -10720,7 +10721,7 @@ function testMend() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -11071,7 +11072,7 @@ function testThunder() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -11419,7 +11420,7 @@ function testPeril() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -11767,7 +11768,7 @@ function testDew() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -12112,7 +12113,7 @@ function testStreak() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -12504,7 +12505,7 @@ function testBestiary() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -13275,7 +13276,7 @@ function testShoot() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -13620,7 +13621,7 @@ function testGeneral() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -13643,7 +13644,7 @@ function testGeneral() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.tickGeneral(w);
   }
   // 按 tier 直接喂击杀钩子：不真 spawn，隔离掉落与随机流
@@ -14345,7 +14346,7 @@ function testTemper() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -14371,7 +14372,7 @@ function testTemper() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.tickTemper(w);
   }
   // ★走调用方入口 damagePlayer（不是直接喂 onTemperHurt）：
@@ -15150,7 +15151,7 @@ function testHunt() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -15500,7 +15501,7 @@ function testVenge() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.tickVenge(w);
   }
   function finish(w, count) {
@@ -15556,7 +15557,7 @@ function testVenge() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -15879,7 +15880,7 @@ function testAscend() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     SIM.tickAscend(w);
   }
   function finish(w, count) {
@@ -15936,7 +15937,7 @@ function testAscend() {
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -16609,7 +16610,7 @@ function testYongjin() {
     w.julingNextTick = 1e9;    // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9;    // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -16976,7 +16977,7 @@ function testJuling() {
     w.julingNextTick = 0;     // 本件默认开窗，干净世界里由 openWindow 精确触发
     w.onehitNextTick = 1e9;   // 第七十八轮：崩山诀 576s 开窗，默认推远
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀 588s 开窗，默认推远
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -17746,7 +17747,7 @@ function testRetaliate() {
     w.julingNextTick = 1e9;
     w.onehitNextTick = 1e9;
     w.retaliateNextTick = 0;  // 本件默认开窗，干净世界里由 openWindow 精确触发
-    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
+    w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 1e9; w.meleeNextTick = 1e9; w.arsenalNextTick = 1e9; w.hexNextTick = 1e9; w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 踏罡/连珠/陷阵/百兵/裂石开窗，默认推远
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -18109,7 +18110,7 @@ function testStill() {
     w.retaliateNextTick = 1e9;
     w.arsenalNextTick = 1e9;
     w.hexNextTick = 1e9; // 第八十六轮：伏魔诀 816s 开窗，默认推远
-    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
+    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
     w.tagaNextTick = 1e9; w.stillNextTick = 0; // 本件默认开窗
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -18484,7 +18485,7 @@ function testChain() {
     w.retaliateNextTick = 1e9;
     w.arsenalNextTick = 1e9;
     w.hexNextTick = 1e9; // 第八十六轮：伏魔诀 816s 开窗，默认推远
-    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
+    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
     w.tagaNextTick = 1e9; w.stillNextTick = 1e9; w.chainNextTick = 0; // 本件默认开窗
     w.meleeNextTick = 1e9; // 第八十四轮：陷阵诀 744s 开窗，本件推时间时不能误开
     w.mobs.length = 0;
@@ -18844,7 +18845,7 @@ function testMelee() {
     w.retaliateNextTick = 1e9;
     w.arsenalNextTick = 1e9;
     w.hexNextTick = 1e9; // 第八十六轮：伏魔诀 816s 开窗，默认推远
-    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
+    w.crushNextTick = 1e9; w.evolveNextTick = 1e9; w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9; // 第八十七轮：裂石诀 864s 开窗，默认推远
     w.tagaNextTick = 1e9;
     w.stillNextTick = 1e9;
     w.chainNextTick = 1e9;
@@ -20345,7 +20346,7 @@ function testEvolve() {
     w.arsenalNextTick = 1e9;
     w.hexNextTick = 1e9;
     w.crushNextTick = 1e9;
-    w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 补刀诀 1009s：本件推时间会跨过，必须推远隔离
+    w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 补刀诀 1009s：本件推时间会跨过，必须推远隔离
     w.evolveNextTick = 0;     // 本件默认开窗，干净世界里显式打开
     w.rageMute = 0;
     w.mobs.length = 0;
@@ -20743,7 +20744,7 @@ function testFinish() {
     w.hexNextTick = 1e9;
     w.crushNextTick = 1e9;
     w.evolveNextTick = 1e9;
-    w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.finishNextTick = 1e9; w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -21156,7 +21157,7 @@ function testMomentum() {
     w.crushNextTick = 1e9;
     w.evolveNextTick = 1e9;
     w.finishNextTick = 1e9;
-    w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.momentumNextTick = 1e9; w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
     w.rageMute = 0;
     w.mobs.length = 0;
     w.pickups.length = 0;
@@ -21575,7 +21576,7 @@ function testPurge() {
     w.evolveNextTick = 1e9;
     w.finishNextTick = 1e9;
     w.momentumNextTick = 1e9;
-    w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.purgeNextTick = 1e9; w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -22014,7 +22015,7 @@ function testVigor() {
     w.finishNextTick = 1e9;
     w.momentumNextTick = 1e9;
     w.purgeNextTick = 1e9;
-    w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -22409,7 +22410,7 @@ function testEdge() {
     w.finishNextTick = 1e9;
     w.momentumNextTick = 1e9;
     w.purgeNextTick = 1e9;
-    w.vigorNextTick = 1e9; w.edgeNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.vigorNextTick = 1e9; w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.events.length = 0;
@@ -22709,4 +22710,429 @@ function testEdge() {
     wStepBefore.edgeActive === 1 && wStepBefore.edgeDone === 0 &&
     wStepBefore.pickups.length === 0,
     'active=' + wStepBefore.edgeActive + ' done=' + wStepBefore.edgeDone);
+}
+
+// ============================================================
+// 第九十四轮：积金诀（目标制零实体第三十八件，全新轴「窗口内净攒的可花金币」）
+// ============================================================
+function testHoard() {
+  console.log('[第九十四轮] 积金诀：第一件「窗口内净攒金币」目标（余额净增轴）');
+  const P = C.HOARD;
+  const HZ = C.TICK_HZ;
+  const startTick = Math.round(P.startSec * HZ);
+
+  function evs(w, t) {
+    return w.events.filter(function (e) { return e.type === t; });
+  }
+  function byKind(w, kind) {
+    return w.pickups.filter(function (it) { return it.kind === kind; });
+  }
+  // 隔离世界：其它机制全推远、关武器与升级面板，只留积金诀这一条轴。
+  function cleanWorld(seed) {
+    const w = SIM.createWorld({ seed: seed });
+    const p = w.player;
+    p.weapons.length = 0;
+    p.combos.length = 0;
+    p.passives.length = 0;
+    p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
+    w.nextWaveTick = 1e9;
+    w.meteorNextTick = 1e9;
+    w.challengerNextTick = 1e9;
+    w.summonerNextTick = 1e9;
+    w.healerNextTick = 1e9;
+    w.leyNextTick = 1e9;
+    w.pactNextTick = 1e9;
+    w.twinNextTick = 1e9;
+    w.lanternNextTick = 1e9;
+    w.devourerNextTick = 1e9;
+    w.boonNextTick = 1e9;
+    w.bellNextTick = 1e9;
+    w.mergeNextTick = 1e9;
+    w.escortNextTick = 1e9;
+    w.marketNextTick = 1e9;
+    w.cauldronNextTick = 1e9;
+    w.bountyNextTick = 1e9;
+    w.serenityNextTick = 1e9;
+    w.gleanNextTick = 1e9;
+    w.forgeNextTick = 1e9;
+    w.strideNextTick = 1e9;
+    w.mendNextTick = 1e9;
+    w.thunderNextTick = 1e9;
+    w.perilNextTick = 1e9;
+    w.dewNextTick = 1e9;
+    w.streakNextTick = 1e9;
+    w.bestiaryNextTick = 1e9;
+    w.shootNextTick = 1e9;
+    w.generalNextTick = 1e9;
+    w.evadeNextTick = 1e9;
+    w.temperNextTick = 1e9;
+    w.swarmNextTick = 1e9;
+    w.huntNextTick = 1e9;
+    w.vengeNextTick = 1e9;
+    w.ascendNextTick = 1e9;
+    w.unsealNextTick = 1e9;
+    w.yongjinNextTick = 1e9;
+    w.julingNextTick = 1e9;
+    w.onehitNextTick = 1e9;
+    w.retaliateNextTick = 1e9;
+    w.tagaNextTick = 1e9;
+    w.stillNextTick = 1e9;
+    w.chainNextTick = 1e9;
+    w.meleeNextTick = 1e9;
+    w.arsenalNextTick = 1e9;
+    w.hexNextTick = 1e9;
+    w.crushNextTick = 1e9;
+    w.evolveNextTick = 1e9;
+    w.finishNextTick = 1e9;
+    w.momentumNextTick = 1e9;
+    w.purgeNextTick = 1e9;
+    w.vigorNextTick = 1e9;
+    w.edgeNextTick = 1e9; w.hoardNextTick = 1e9;   // 本件自己开窗时显式设为 0
+    w.mobs.length = 0;
+    w.pickups.length = 0;
+    w.events.length = 0;
+    SIM.setSelf(w, p);
+    return w;
+  }
+  function openWindow(w) {
+    w.tick = startTick;
+    w.time = w.tick / HZ;
+    w.hoardNextTick = 0;
+    SIM.tickHoard(w);
+  }
+  function give(w, n) {
+    w.self.shopGold = (w.self.shopGold || 0) + n;
+  }
+  function spend(w, n) {
+    w.self.shopGold -= n;
+  }
+  function finish(w) {
+    w.time = w.hoardDeadline + 0.01;
+    SIM.tickHoard(w);
+  }
+
+  // ---------- 1. 表自洽 ----------
+  expect('首发帧不压在 30 秒波次网格上', P.startSec % 30 !== 0,
+    P.startSec + ' % 30 = ' + (P.startSec % 30));
+  expect('★同周期 132 秒的相位唯一（不与任何目标制挤在同一帧开窗）',
+    Object.keys(C).every(function (k) {
+      const t = C[k];
+      if (!t || typeof t !== 'object' || k === 'HOARD') return true;
+      return t.everySec !== 132 || !t.startSec ||
+        t.startSec % 132 !== P.startSec % 132;
+    }), 'phase=' + (P.startSec % 132));
+  expect('首发晚于锋芒诀且窗口不重叠',
+    P.startSec > C.EDGE.startSec + C.EDGE.windowSec,
+    'hoard=' + P.startSec + ' edge=' + C.EDGE.startSec);
+  expect('目标净攒额按轮递增且封顶',
+    SIM.hoardNeedFor(0) === P.needGold &&
+    SIM.hoardNeedFor(1) === P.needGold + P.goldStep &&
+    SIM.hoardNeedFor(99) === P.maxGold,
+    '0=' + SIM.hoardNeedFor(0) + ' 1=' + SIM.hoardNeedFor(1) +
+    ' 99=' + SIM.hoardNeedFor(99));
+  expect('目标额合法（不是不可能完成，也不是白送）',
+    P.needGold >= 30 && P.goldStep > 0 && P.maxGold >= P.needGold &&
+    P.maxGold <= 2000,
+    'need=' + P.needGold + ' step=' + P.goldStep + ' max=' + P.maxGold);
+  expect('奖励仍是"一箱 + 零钱"（与前三十七件同口径）',
+    P.rewardChest >= 1 && P.rewardChest <= 2 && P.goldDrops >= 1 &&
+    P.rewardGold >= 1 && P.rewardGold <= 5,
+    'chest=' + P.rewardChest + ' gold=' + P.goldDrops + '×' + P.rewardGold);
+  expect('中文表名（与既有目标制一族一致）', P.name === '积金诀', P.name);
+  expect('首发晚于最长剧情关上限（剧情关隔离不是假绿）', P.startSec > 540,
+    'start=' + P.startSec);
+
+  // ---------- 2. 净额判据（只认真·可花余额的净增） ----------
+  const wBase = cleanWorld(21001);
+  give(wBase, 500);
+  openWindow(wBase);
+  expect('开窗记下旧余额（旧存款不算本轮成绩）',
+    wBase.hoardBase === 500 && wBase.hoardGain === 0,
+    'base=' + wBase.hoardBase + ' gain=' + wBase.hoardGain);
+  give(wBase, P.needGold);
+  spend(wBase, P.needGold);
+  expect('开窗后余额怎么变都不改 base', wBase.hoardBase === 500,
+    'base=' + wBase.hoardBase);
+  finish(wBase);
+  expect('★★旧存款堆到天上也不算：一分没净攒就落空',
+    wBase.hoardDone === 0 && wBase.hoardFailed === 1 &&
+    wBase.pickups.length === 0,
+    'done=' + wBase.hoardDone + ' fail=' + wBase.hoardFailed);
+  const wOk = cleanWorld(21002);
+  openWindow(wOk);
+  give(wOk, P.needGold);
+  finish(wOk);
+  expect('★窗口内真攒够：净增达标', wOk.hoardDone === 1 &&
+    wOk.hoardGain >= P.needGold,
+    'gain=' + wOk.hoardGain + ' need=' + wOk.hoardNeed);
+  expect('★★达标结算不偷偷加钱（奖励金币还没被捡）',
+    wOk.self.shopGold === P.needGold,
+    'shopGold=' + wOk.self.shopGold);
+  const wShort = cleanWorld(21003);
+  openWindow(wShort);
+  give(wShort, P.needGold - 1);
+  finish(wShort);
+  expect('★★差一枚也不算（严格按 need 判）',
+    wShort.hoardDone === 0 && wShort.hoardFailed === 1 &&
+    wShort.pickups.length === 0,
+    'gain=' + wShort.hoardGain);
+  const wSpend = cleanWorld(21004);
+  openWindow(wSpend);
+  give(wSpend, 200);
+  spend(wSpend, 200);
+  give(wSpend, P.needGold - 1);
+  finish(wSpend);
+  expect('★★窗口里花掉的要先赚回来：净额不够照样落空',
+    wSpend.hoardDone === 0 && wSpend.hoardFailed === 1,
+    'gain=' + wSpend.hoardGain);
+  const wBroke = cleanWorld(21005);
+  openWindow(wBroke);
+  give(wBroke, P.needGold);
+  spend(wBroke, P.needGold * 2);
+  finish(wBroke);
+  expect('★把钱花到负债也不会倒扣成负数成绩',
+    wBroke.hoardGain === 0 && wBroke.hoardDone === 0,
+    'gain=' + wBroke.hoardGain);
+  const wStats = cleanWorld(21006);
+  openWindow(wStats);
+  wStats.self.stats.gold = 1e6;
+  finish(wStats);
+  expect('★★stats.gold「本局总赚」不算存款（不能拿结算数字冒充）',
+    SIM.countHoardGold(wStats) === 0 && wStats.hoardDone === 0,
+    'bank=' + SIM.countHoardGold(wStats));
+  const wTeam = cleanWorld(21007);
+  openWindow(wTeam);
+  wTeam.players.push({ shopGold: 1e6 });
+  finish(wTeam);
+  expect('★★队友的钱袋不算（只数当前上下文玩家）',
+    SIM.countHoardGold(wTeam) === 0 && wTeam.hoardDone === 0,
+    'bank=' + SIM.countHoardGold(wTeam));
+  const wNeg = cleanWorld(21008);
+  openWindow(wNeg);
+  wNeg.self.shopGold = -100;
+  finish(wNeg);
+  expect('★负余额按 0 处理，不会白送奖励',
+    SIM.countHoardGold(wNeg) === 0 && wNeg.hoardFailed === 1,
+    'bank=' + SIM.countHoardGold(wNeg));
+  const wNaN = cleanWorld(21009);
+  openWindow(wNaN);
+  wNaN.self.shopGold = NaN;
+  finish(wNaN);
+  expect('★NaN 余额按 0 处理，不会污染净额',
+    SIM.countHoardGold(wNaN) === 0 && wNaN.hoardGain === 0 &&
+    wNaN.hoardDone === 0,
+    'gain=' + wNaN.hoardGain);
+  const wInf = cleanWorld(21010);
+  openWindow(wInf);
+  wInf.self.shopGold = Infinity;
+  finish(wInf);
+  expect('★Infinity 余额按 0 处理（异常值不许白送）',
+    SIM.countHoardGold(wInf) === 0 && wInf.hoardDone === 0,
+    'bank=' + SIM.countHoardGold(wInf));
+
+  // ---------- 3. 零随机 ----------
+  const wR = cleanWorld(21011);
+  const rng0 = wR.rngState;
+  openWindow(wR);
+  give(wR, P.needGold);
+  finish(wR);
+  expect('★开窗/清点/达标发奖全过程一个 nextRand 都不抽',
+    wR.rngState === rng0, 'rng ' + rng0 + ' → ' + wR.rngState);
+  const wR2 = cleanWorld(21012);
+  const rng1 = wR2.rngState;
+  openWindow(wR2);
+  finish(wR2);
+  expect('★到期落空也不抽随机', wR2.rngState === rng1,
+    'rng ' + rng1 + ' → ' + wR2.rngState);
+
+  // ---------- 4. 时序 / 零实体 ----------
+  const wT = cleanWorld(21020);
+  wT.tick = startTick - 1;
+  wT.time = wT.tick / HZ;
+  SIM.tickHoard(wT);
+  expect('到点前一帧零轮、零播报（初值 0 不会开局误开）',
+    wT.hoardRounds === 0 && evs(wT, 'hoard_start').length === 0,
+    'rounds=' + wT.hoardRounds);
+  openWindow(wT);
+  expect('到点整帧正好开一轮',
+    wT.hoardActive === 1 && wT.hoardRounds === 1,
+    'rounds=' + wT.hoardRounds + ' active=' + wT.hoardActive);
+  expect('★★开窗零实体：没怪、没球、没特效、没 zone、没 strike',
+    wT.mobs.length === 0 && wT.pickups.length === 0 &&
+    wT.effects.length === 0 && wT.zones.length === 0 && wT.strikes.length === 0,
+    'mob=' + wT.mobs.length + ' pickup=' + wT.pickups.length +
+    ' fx=' + wT.effects.length + ' zone=' + wT.zones.length +
+    ' strike=' + wT.strikes.length);
+  const st = evs(wT, 'hoard_start')[0];
+  expect('开窗播报一次说清四件事：多久 / 攒多少 / 旧存款不算 / 轮次',
+    !!st && st.sec === P.windowSec && st.need === P.needGold && st.round === 1 &&
+    evs(wT, 'hoard_start').length === 1, JSON.stringify(st || null));
+  expect('到期时刻 = 开窗时刻 + windowSec（整数 tick，零漂移）',
+    wT.hoardDeadline === wT.time + P.windowSec,
+    'deadline=' + wT.hoardDeadline);
+  expect('下一轮排期按 everySec 顺延',
+    wT.hoardNextTick === startTick + Math.round(P.everySec * HZ),
+    'next=' + wT.hoardNextTick);
+  SIM.tickHoard(wT);
+  expect('同帧重复调用不会重复开窗',
+    wT.hoardRounds === 1 && evs(wT, 'hoard_start').length === 1,
+    'rounds=' + wT.hoardRounds);
+  const wBefore = cleanWorld(21021);
+  openWindow(wBefore);
+  give(wBefore, P.needGold);
+  wBefore.time = wBefore.hoardDeadline - 0.01;
+  SIM.tickHoard(wBefore);
+  expect('★★到期前一帧绝不结算（中途攒够不算）',
+    wBefore.hoardActive === 1 && wBefore.hoardDone === 0 &&
+    wBefore.hoardFailed === 0 && wBefore.pickups.length === 0,
+    'active=' + wBefore.hoardActive + ' done=' + wBefore.hoardDone);
+  const wPhase = cleanWorld(21022);
+  openWindow(wPhase);
+  give(wPhase, P.needGold);
+  wPhase.time = wPhase.hoardDeadline + 0.01;
+  expect('★★deadline 当帧补攒也算达成（含边界）',
+    (function () {
+      SIM.tickHoard(wPhase);
+      return wPhase.hoardDone === 1 && wPhase.hoardActive === 0;
+    })(), 'done=' + wPhase.hoardDone);
+
+  // ---------- 5. 达标 / 落空 ----------
+  const wDone = cleanWorld(21031);
+  openWindow(wDone);
+  give(wDone, P.needGold);
+  finish(wDone);
+  expect('★达标当帧 active 关掉且只记一次',
+    wDone.hoardActive === 0 && wDone.hoardDone === 1 &&
+    wDone.hoardFailed === 0,
+    'active=' + wDone.hoardActive + ' done=' + wDone.hoardDone);
+  expect('★★达标落一箱 + 四金币在玩家脚下',
+    byKind(wDone, 'chest').length === (P.rewardChest || 0) &&
+    byKind(wDone, 'gold').length === (P.goldDrops || 0),
+    'chest=' + byKind(wDone, 'chest').length +
+    ' gold=' + byKind(wDone, 'gold').length);
+  const dn = evs(wDone, 'hoard_done')[0];
+  expect('达标播报数字来自事件本身，且落点取整',
+    !!dn && dn.got === P.needGold && dn.need === P.needGold &&
+    dn.chest === (P.rewardChest || 0) &&
+    dn.gold === (P.goldDrops || 0) * (P.rewardGold || 0) &&
+    dn.x === Math.round(wDone.self.x) && dn.y === Math.round(wDone.self.y),
+    JSON.stringify(dn || null));
+  const chest = byKind(wDone, 'chest')[0];
+  expect('★★奖励落在自己脚下，不是队友脚下（队友坐标不在奖励上）',
+    !!chest && chest.x === wDone.self.x && chest.y === wDone.self.y,
+    JSON.stringify(chest || null));
+  wDone.self.shopGold = 0;
+  SIM.tickHoard(wDone);
+  expect('★★达标后把余额清零也不二次发奖',
+    wDone.hoardDone === 1 && byKind(wDone, 'chest').length === 1,
+    'done=' + wDone.hoardDone);
+  // ★先钉住事件真的存在，再去改它：反向验证时若结算路径被摘掉，
+  //   这条会报 FAIL 而不是抛异常中断，保证后续断言照样跑完。
+  const dnOk = !!dn;
+  if (dn) dn.got = -1;
+  give(wDone, 500);
+  expect('★★本轮结算结果写死后，事后加钱也不改写播报',
+    dnOk && dn.got === -1 && wDone.hoardGain === P.needGold,
+    'got=' + (dn ? dn.got : '无事件') + ' gain=' + wDone.hoardGain);
+  wDone.hoardNextTick = 0;
+  SIM.tickHoard(wDone);
+  expect('下一轮目标递增且 base 按新余额重新记',
+    wDone.hoardNeed === P.needGold + P.goldStep &&
+    wDone.hoardBase === 500 && wDone.hoardActive === 1,
+    'need=' + wDone.hoardNeed + ' base=' + wDone.hoardBase);
+  const wFail = cleanWorld(21033);
+  openWindow(wFail);
+  give(wFail, P.needGold - 1);
+  finish(wFail);
+  expect('★★差一枚落空：零掉落、只记失败',
+    wFail.hoardDone === 0 && wFail.hoardFailed === 1 &&
+    wFail.pickups.length === 0,
+    'fail=' + wFail.hoardFailed);
+  const fl = evs(wFail, 'hoard_fail')[0];
+  expect('落空播报只陈述差额（不责备玩家）',
+    !!fl && fl.got === P.needGold - 1 && fl.need === P.needGold &&
+    fl.left === 1, JSON.stringify(fl || null));
+  give(wFail, 100);
+  SIM.tickHoard(wFail);
+  expect('★★落空后补攒也不补发',
+    wFail.hoardDone === 0 && wFail.pickups.length === 0,
+    'done=' + wFail.hoardDone);
+  const wBad0 = cleanWorld(21034);
+  openWindow(wBad0);
+  wBad0.hoardNeed = 0;
+  finish(wBad0);
+  expect('★★异常 need=0 绝不白送奖励',
+    wBad0.hoardDone === 0 && wBad0.hoardFailed === 1 &&
+    wBad0.pickups.length === 0,
+    'fail=' + wBad0.hoardFailed);
+  const wBadN = cleanWorld(21035);
+  openWindow(wBadN);
+  wBadN.hoardNeed = NaN;
+  finish(wBadN);
+  expect('★异常 need=NaN 绝不白送奖励',
+    wBadN.hoardDone === 0 && wBadN.pickups.length === 0,
+    'done=' + wBadN.hoardDone);
+  const wBadI = cleanWorld(21036);
+  openWindow(wBadI);
+  wBadI.hoardNeed = Infinity;
+  finish(wBadI);
+  expect('★异常 need=Infinity 绝不白送奖励',
+    wBadI.hoardDone === 0 && wBadI.pickups.length === 0,
+    'done=' + wBadI.hoardDone);
+
+  // ---------- 6. 剧情关与真实 step（钉调用点） ----------
+  const wStory = cleanWorld(21041);
+  wStory.storyStage = { id: 'ch6' };
+  wStory.tick = startTick;
+  wStory.time = wStory.tick / HZ;
+  wStory.hoardNextTick = 0;
+  SIM.tickHoard(wStory);
+  expect('★★剧情关直接调入口也不开窗',
+    wStory.hoardActive === 0 && wStory.hoardRounds === 0,
+    'active=' + wStory.hoardActive);
+  const wStory2 = cleanWorld(21042);
+  openWindow(wStory2);
+  wStory2.storyStage = { id: 'ch6' };
+  give(wStory2, P.needGold);
+  finish(wStory2);
+  expect('★★强行开窗后剧情关也不结算',
+    wStory2.hoardDone === 0 && wStory2.hoardFailed === 0 &&
+    wStory2.pickups.length === 0,
+    'done=' + wStory2.hoardDone + ' fail=' + wStory2.hoardFailed);
+  const wStep = cleanWorld(21043);
+  wStep.hoardNextTick = 0;
+  wStep.tick = startTick - 1;
+  wStep.time = wStep.tick / HZ;
+  SIM.step(wStep, { mx: 0, my: 0 });
+  expect('★真实 step 跨首发帧也开窗（钉 step 调用点）',
+    wStep.hoardActive === 1 && evs(wStep, 'hoard_start').length === 1,
+    'active=' + wStep.hoardActive + ' start=' + evs(wStep, 'hoard_start').length);
+  const wStepDone = cleanWorld(21044);
+  openWindow(wStepDone);
+  give(wStepDone, P.needGold);
+  // ★step 的时间由整数 tick 重写（手改 w.time 无效），所以必须推 tick。
+  wStepDone.tick = Math.round(wStepDone.hoardDeadline * HZ) - 1;
+  SIM.step(wStepDone, { mx: 0, my: 0 });
+  expect('★★真实 step 走到 deadline 按净攒结算（钉调用点）',
+    wStepDone.hoardActive === 0 && wStepDone.hoardDone === 1 &&
+    wStepDone.hoardFailed === 0,
+    'active=' + wStepDone.hoardActive + ' done=' + wStepDone.hoardDone);
+  const wStepBefore = cleanWorld(21045);
+  openWindow(wStepBefore);
+  give(wStepBefore, P.needGold);
+  SIM.step(wStepBefore, { mx: 0, my: 0 });
+  expect('★★真实 step 在到期前不结算（中途攒够不算）',
+    wStepBefore.hoardActive === 1 && wStepBefore.hoardDone === 0 &&
+    wStepBefore.pickups.length === 0,
+    'active=' + wStepBefore.hoardActive + ' done=' + wStepBefore.hoardDone);
+  const wStepStory = cleanWorld(21046);
+  wStepStory.modId = 'myth';
+  wStepStory.storyStage = { id: 'ch6' };
+  wStepStory.hoardNextTick = 0;
+  wStepStory.tick = startTick - 1;
+  wStepStory.time = wStepStory.tick / HZ;
+  SIM.step(wStepStory, { mx: 0, my: 0 });
+  expect('★★真实 step 也不会在剧情关开窗',
+    wStepStory.hoardActive === 0 && wStepStory.hoardRounds === 0,
+    'active=' + wStepStory.hoardActive);
 }

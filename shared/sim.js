@@ -1660,6 +1660,23 @@
       edgeDone: 0,
       edgeFailed: 0,
 
+      // ---------- 积金诀（第九十四轮：窗口内净攒的可花金币）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.hoardNextTick`）
+      hoardNextTick: 0,
+      hoardActive: 0,
+      // 本轮需要的净攒金币 / 开窗时的余额 / 到期实测余额 / 净攒额
+      hoardNeed: 0,
+      hoardBase: 0,
+      hoardBank: 0,
+      hoardGain: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      hoardDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      hoardRounds: 0,
+      hoardDone: 0,
+      hoardFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -5907,6 +5924,103 @@
     w.events.push({
       type: 'edge_start', need: w.edgeNeed, sec: P.windowSec,
       round: w.edgeRounds
+    });
+  }
+
+  // ============================================================
+  // 积金诀（第九十四轮：窗口内净攒了多少可花金币）
+  // ============================================================
+
+  // 某一轮要净攒多少：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function hoardNeedFor(roundIndex) {
+    const P = C.HOARD;
+    if (!P) return 0;
+    return Math.min(P.maxGold, P.needGold + (roundIndex || 0) * P.goldStep);
+  }
+
+  // 只数**当前上下文玩家自己**的可花余额：
+  // ★stats.gold 是「本局一共赚了多少」，只用于结算显示，不能当存款；
+  // ★队友的 shopGold 不算；异常值（负/NaN/Infinity）一律按 0 处理。
+  function countHoardGold(w) {
+    const p = w.self || w.player;
+    if (!p) return 0;
+    const g = p.shopGold;
+    if (typeof g !== 'number' || !isFinite(g) || g <= 0) return 0;
+    return Math.floor(g);
+  }
+
+  // 每帧调一次（step 紧挨锋芒诀）。开窗记余额、到期算净增，只在 deadline 结算。
+  // ★窗口里花掉的金币要先赚回来：净增 = 到期余额 - 开窗余额（最低 0）。
+  //   开窗那一刻兜里已有的存款一分不算；剧情关逐关手工配平，一律不挂。
+  function tickHoard(w) {
+    const P = C.HOARD;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.hoardNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.hoardActive) {
+      // ★异常残留（need 为负 / NaN / 无限大 / 0）绝不白送奖励。
+      if (!isFinite(w.hoardNeed) || w.hoardNeed <= 0) {
+        w.hoardActive = 0;
+        w.hoardFailed = (w.hoardFailed || 0) + 1;
+        w.events.push({ type: 'hoard_fail', need: w.hoardNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点：中途攒够又花掉，照样落空。
+      if (w.time < w.hoardDeadline) return;
+      w.hoardBank = countHoardGold(w);
+      // ★净增最低 0：窗口里花光了不许拿旧存款倒扣成负数来"少花也算攒"。
+      w.hoardGain = Math.max(0, w.hoardBank - w.hoardBase);
+      w.hoardActive = 0;
+      if (w.hoardGain >= w.hoardNeed) {
+        w.hoardDone = (w.hoardDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励金币当帧被拾取也不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'hoard_done', got: w.hoardGain, need: w.hoardNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 到期没攒够：★什么都不给，且不责备（与前面三十七件同口径）。
+      w.hoardFailed = (w.hoardFailed || 0) + 1;
+      w.events.push({
+        type: 'hoard_fail', need: w.hoardNeed, got: w.hoardGain,
+        left: Math.max(0, w.hoardNeed - w.hoardGain)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.hoardNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.hoardNextTick) return;
+
+    w.hoardRounds = (w.hoardRounds || 0) + 1;
+    w.hoardActive = 1;
+    w.hoardNeed = hoardNeedFor(w.hoardRounds - 1);
+    // ★开窗那一刻先记下余额：旧存款不算本轮成绩。
+    w.hoardBase = countHoardGold(w);
+    w.hoardBank = w.hoardBase;
+    w.hoardGain = 0;
+    w.hoardDeadline = w.time + P.windowSec;
+    w.hoardNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'hoard_start', need: w.hoardNeed, sec: P.windowSec,
+      round: w.hoardRounds
     });
   }
 
@@ -12462,6 +12576,11 @@
     //   中途满级又换掉不算；只读 p.weapons / WEAPON_MAP，不生成实体、不抽随机。
     tickEdge(w);
 
+    // 【积金诀】目标制零实体第三十八件，紧挨锋芒诀 —— 前面问「练满几件兵器」，
+    //   这里问「这 30 秒你净攒了多少可花金币」。★开窗记旧余额、到期算净增，
+    //   窗口里花掉的要先赚回来；只读 p.shopGold，不生成实体、不抽随机。
+    tickHoard(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13374,6 +13493,11 @@
     edgeNeedFor: edgeNeedFor,
     countEdgeWeapons: countEdgeWeapons,
     tickEdge: tickEdge,
+    // 第九十四轮：积金诀（窗口内净攒的可花金币）——三入口导出，测试既能精确造余额，
+    //   也能走真实 step 钉住开窗调用点与 deadline 结算时机。
+    hoardNeedFor: hoardNeedFor,
+    countHoardGold: countHoardGold,
+    tickHoard: tickHoard,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
