@@ -1773,6 +1773,22 @@
       loneDone: 0,
       loneFailed: 0,
 
+      // ---------- 合兵诀（产品第 102 轮：一种兵器不算，换过兵器才算）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.concertNextTick`）
+      concertNextTick: 0,
+      concertActive: 0,
+      // 本轮要收几只吃过两种兵器的妖 / 实测收掉几只
+      concertNeed: 0,
+      concertKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      concertDeadline: 0,
+      concertHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      concertRounds: 0,
+      concertDone: 0,
+      concertFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -2222,6 +2238,11 @@
     //   但只记"换没换兵器"，不看伤害大小；钩子内部再按 WEAPON_MAP 验真武器来源。
     //   放在击杀判定之前：残怪被打死那一下的命中也要算一次换手。
     if (!isWorld) onRelayHit(w, src);
+
+    // 合兵诀（产品第 102 轮）：★与轮兵诀并列，但尺子架在**同一只妖**身上：
+    //   记录这只妖到底吃过哪几种真兵器，去重后留给 killMob 的击杀钩子判。
+    //   世界伤害 / 荆棘反伤 / 灼烧（不走 damageMob）天然不写这里的数组。
+    onConcertHit(w, m, src, isWorld);
 
     // 惊雷诀（第六十一轮）：只认"真暴击那一下"，普通命中与世界伤害都不算。
     // ★钩子放在暴击标记之后、与 onForgeHit 并列；didCrit 只在上面的暴击分支里置位。
@@ -6760,6 +6781,112 @@
     });
   }
 
+  // 合兵诀：第几轮要收掉几只「吃过两种兵器」的妖（纯函数、零随机）。
+  function concertNeedFor(roundIndex) {
+    const P = C.CONCERT;
+    const n = roundIndex || 0;
+    return Math.min(P.maxKills, P.needKills + n * P.killStep);
+  }
+
+  // 命中钩子：只把「真·玩家兵器」记进这只妖的兵器清单。
+  // ★用数组去重，不用映射：一把兵器连打一百次也只留一项。
+  // ★世界伤害（天火/灵泉/灯收尾）与荆棘反伤（src 非武器 id）都不记；
+  //   灼烧走 tickBurn、根本不进 damageMob，天然不记。
+  function onConcertHit(w, m, src, isWorld) {
+    if (isWorld || !m || !src) return;
+    if (!C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (!m.concertSources) m.concertSources = [];
+    if (m.concertSources.indexOf(src) < 0) m.concertSources.push(src);
+  }
+
+  // 合兵钩子：只在 killMob 漏斗里调用。
+  // ★五道闸：窗口外 / 剧情关 / 世界伤害或非直接击杀 / 最后一击不是真兵器 /
+  //   这只妖生前吃过的真兵器不足 needSources 种。
+  function onConcertKill(w, m, isWorld, src, directKill) {
+    const P = C.CONCERT;
+    if (!P || !w.concertActive || w.storyStage) return;
+    if (isWorld || !directKill) return;
+    if (!src || !C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    const srcs = m ? m.concertSources : null;
+    if (!srcs || srcs.length < P.needSources) return;
+    w.concertKills = (w.concertKills || 0) + 1;
+    // 整数次逐次 +1：过半播报只是提醒，真正要防的是标记位缺失刷屏。
+    if (!w.concertHalfNoted && isFinite(w.concertNeed) && w.concertNeed > 0 &&
+        w.concertKills >= w.concertNeed / 2) {
+      w.concertHalfNoted = 1;
+      w.events.push({ type: 'concert_half', got: w.concertKills, need: w.concertNeed });
+    }
+  }
+
+  // 每帧调一次（step 紧挨独行诀）。开窗/到期/发奖集中在 tick，
+  // 不在击杀钩子里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickConcert(w) {
+    const P = C.CONCERT;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.concertNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.concertActive) {
+      if (!isFinite(w.concertNeed) || w.concertNeed <= 0) {
+        w.concertActive = 0;
+        w.concertFailed = (w.concertFailed || 0) + 1;
+        w.events.push({ type: 'concert_fail', need: w.concertNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前面四十四件同一时序口径）。
+      if (w.time < w.concertDeadline) return;
+      w.concertActive = 0;
+      if (w.concertKills >= w.concertNeed) {
+        w.concertDone = (w.concertDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'concert_done', got: w.concertKills, need: w.concertNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.concertFailed = (w.concertFailed || 0) + 1;
+      w.events.push({
+        type: 'concert_fail', need: w.concertNeed, got: w.concertKills,
+        left: Math.max(0, w.concertNeed - w.concertKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.concertNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.concertNextTick) return;
+
+    w.concertRounds = (w.concertRounds || 0) + 1;
+    w.concertActive = 1;
+    w.concertNeed = concertNeedFor(w.concertRounds - 1);
+    w.concertKills = 0;
+    w.concertHalfNoted = 0;
+    w.concertDeadline = w.time + P.windowSec;
+    w.concertNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'concert_start', need: w.concertNeed, sec: P.windowSec,
+      sources: P.needSources, round: w.concertRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
@@ -6829,6 +6956,9 @@
     //   有没有别的活妖**判：落单的才算，被怪围着再杀一分不算；
     //   天火/反伤/灼烧/剧情关都不算。
     onLoneKill(w, m, isWorld, src, directKill);
+    // 合兵诀的击杀计数（产品第 102 轮）。同处并列，但按**同一只妖生前吃过的
+    //   真兵器种类数**判：一把兵器打到底不算，天火/反伤/灼烧/剧情关都不算。
+    onConcertKill(w, m, isWorld, src, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -13372,6 +13502,12 @@
     //   零实体、零随机；被怪围着的击杀一分不算。
     tickLone(w);
 
+    // 【合兵诀】目标制零实体第四十五件，紧挨独行诀 —— 前面问「收掉的妖身边
+    //   有没有别的活妖」，这里问「这只妖生前有没有吃过两种真兵器」。★命中钩子
+    //   在 damageMob 里只记真兵器来源，击杀钩子在 killMob 漏斗按种类数记账；
+    //   本段统一开窗/到期发奖，零实体、零随机；一把兵器打到底不算。
+    tickConcert(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14323,6 +14459,13 @@
     mobIsLonely: mobIsLonely,
     onLoneKill: onLoneKill,
     tickLone: tickLone,
+    // 产品第 102 轮：合兵诀（同一只妖吃过两种真兵器才算）——五入口导出，
+    //   测试既能精确喂命中/击杀（验闸门），也能走真实 damageMob/killMob/step
+    //   钉住调用点与 deadline 结算。
+    concertNeedFor: concertNeedFor,
+    onConcertHit: onConcertHit,
+    onConcertKill: onConcertKill,
+    tickConcert: tickConcert,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验

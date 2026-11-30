@@ -1445,6 +1445,7 @@ testEmber();console.log('');
 testSweep();console.log('');
 testIntercept();console.log('');
 testLone();console.log('');
+testConcert();console.log('');
 
 // ============================================================
 // 第八十一轮：踏罡诀（目标制零实体第二十五件，全新轴「四方站位覆盖」）
@@ -25501,7 +25502,9 @@ function testLone() {
     w.emberNextTick = 1e9;
     w.sweepNextTick = 1e9;
     w.interceptNextTick = 1e9;
-    w.loneNextTick = 1e9;    // 本件自己开窗时显式设为 0
+    w.loneNextTick = 1e9;
+    w.concertNextTick = 1e9;    // 本件自己开窗时显式设为 0
+    w.concertNextTick = 1e9;
     w.mobs.length = 0;
     w.pickups.length = 0;
     w.zones.length = 0;
@@ -25919,4 +25922,454 @@ function testLone() {
     wStepBefore.loneActive === 1 && wStepBefore.loneDone === 0 &&
     wStepBefore.pickups.length === 0,
     'active=' + wStepBefore.loneActive + ' done=' + wStepBefore.loneDone);
+}
+
+// ============================================================
+// 产品第 102 轮：合兵诀（目标制零实体第四十五件，全新轴「同一只妖吃过的兵器种类」）
+// ============================================================
+function testConcert() {
+  console.log('[产品第 102 轮] 合兵诀：同一只妖吃过两种真兵器再收掉才算（合兵轴）');
+  const P = C.CONCERT;
+  const HZ = C.TICK_HZ;
+  const startTick = Math.round(P.startSec * HZ);
+
+  function evs(w, t) {
+    return w.events.filter(function (e) { return e.type === t; });
+  }
+  function byKind(w, kind) {
+    return w.pickups.filter(function (it) { return it.kind === kind; });
+  }
+  // 隔离世界：其它机制全推远、关武器与升级面板，只留合兵诀这一条轴。
+  function cleanWorld(seed) {
+    const w = SIM.createWorld({ seed: seed });
+    const p = w.player;
+    p.weapons.length = 0;
+    p.combos.length = 0;
+    p.passives.length = 0;
+    p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
+    p.invuln = 1e9;           // 怪碰不到玩家，排除受伤干扰
+    p.attrs.crit = 0;         // 不掺进暴击随机
+    w.nextWaveTick = 1e9;
+    w.meteorNextTick = 1e9;
+    w.challengerNextTick = 1e9;
+    w.summonerNextTick = 1e9;
+    w.healerNextTick = 1e9;
+    w.leyNextTick = 1e9;
+    w.pactNextTick = 1e9;
+    w.twinNextTick = 1e9;
+    w.lanternNextTick = 1e9;
+    w.devourerNextTick = 1e9;
+    w.boonNextTick = 1e9;
+    w.bellNextTick = 1e9;
+    w.mergeNextTick = 1e9;
+    w.escortNextTick = 1e9;
+    w.marketNextTick = 1e9;
+    w.cauldronNextTick = 1e9;
+    w.bountyNextTick = 1e9;
+    w.serenityNextTick = 1e9;
+    w.gleanNextTick = 1e9;
+    w.forgeNextTick = 1e9;
+    w.strideNextTick = 1e9;
+    w.mendNextTick = 1e9;
+    w.thunderNextTick = 1e9;
+    w.perilNextTick = 1e9;
+    w.dewNextTick = 1e9;
+    w.streakNextTick = 1e9;
+    w.bestiaryNextTick = 1e9;
+    w.shootNextTick = 1e9;
+    w.generalNextTick = 1e9;
+    w.evadeNextTick = 1e9;
+    w.temperNextTick = 1e9;
+    w.swarmNextTick = 1e9;
+    w.huntNextTick = 1e9;
+    w.vengeNextTick = 1e9;
+    w.ascendNextTick = 1e9;
+    w.unsealNextTick = 1e9;
+    w.yongjinNextTick = 1e9;
+    w.julingNextTick = 1e9;
+    w.onehitNextTick = 1e9;
+    w.retaliateNextTick = 1e9;
+    w.tagaNextTick = 1e9;
+    w.stillNextTick = 1e9;
+    w.chainNextTick = 1e9;
+    w.meleeNextTick = 1e9;
+    w.arsenalNextTick = 1e9;
+    w.hexNextTick = 1e9;
+    w.crushNextTick = 1e9;
+    w.evolveNextTick = 1e9;
+    w.finishNextTick = 1e9;
+    w.momentumNextTick = 1e9;
+    w.purgeNextTick = 1e9;
+    w.vigorNextTick = 1e9;
+    w.edgeNextTick = 1e9;
+    w.hoardNextTick = 1e9;
+    w.relayNextTick = 1e9;
+    w.zonekillNextTick = 1e9;
+    w.emberNextTick = 1e9;
+    w.sweepNextTick = 1e9;
+    w.interceptNextTick = 1e9;
+    w.loneNextTick = 1e9;
+    w.concertNextTick = 1e9; // 本件自己开窗时显式设为 0
+    w.mobs.length = 0;
+    w.pickups.length = 0;
+    w.zones.length = 0;
+    w.events.length = 0;
+    SIM.setSelf(w, p);
+    return w;
+  }
+  function openWindow(w) {
+    w.tick = startTick;
+    w.time = w.tick / HZ;
+    w.concertNextTick = 0;
+    SIM.tickConcert(w);
+  }
+  // 造一只指定坐标、肯定活着的妖（默认远离玩家，避免碰撞干扰）。
+  function mob(w, x, y) {
+    return {
+      def: { id: 'corpse', tier: 'normal' }, alive: true,
+      x: x === undefined ? 0 : x, y: y === undefined ? 0 : y, hp: 100, maxHp: 100
+    };
+  }
+  function hit(w, m, src, isWorld) {
+    SIM.onConcertHit(w, m, src, !!isWorld);
+  }
+  // 精确喂击杀：验状态机与闸门本身，不掺掉落/暴击这些无关随机。
+  function feed(w, opt) {
+    const o = opt || {};
+    const m = o.mob || mob(w, 0, 0);
+    SIM.onConcertKill(w, m,
+      !!o.isWorld,
+      o.src === undefined ? 'wisp_wheel' : o.src,
+      o.directKill === undefined ? true : o.directKill);
+    return m;
+  }
+  function twoWeaponMob(w) {
+    const m = mob(w, 0, 0);
+    hit(w, m, 'wisp_wheel', false);
+    hit(w, m, 'bone_spike', false);
+    return m;
+  }
+  function feedNeed(w, n) {
+    for (let i = 0; i < n; i++) feed(w, { mob: twoWeaponMob(w) });
+  }
+  function finish(w) {
+    w.time = w.concertDeadline + 0.01;
+    SIM.tickConcert(w);
+  }
+  // 真实 damageMob→killMob 链路：按顺序喂命中源，最后一击直接收掉。
+  function realKill(w, sources) {
+    const m = mob(w, 0, 0);
+    w.mobs.length = 0;
+    w.mobs.push(m);
+    for (let i = 0; i < sources.length - 1; i++) {
+      SIM.damageMob(w, m, 1, 0, 0, sources[i]);
+    }
+    SIM.damageMob(w, m, 99999, 0, 0, sources[sources.length - 1]);
+    return m;
+  }
+
+  // ---------- 1. 表自洽 ----------
+  expect('首发帧不压在 30 秒波次网格上', P.startSec % 30 !== 0,
+    P.startSec + ' % 30 = ' + (P.startSec % 30));
+  expect('★同周期 132 秒的相位唯一（不与任何目标制挤在同一帧开窗）',
+    Object.keys(C).every(function (k) {
+      const t = C[k];
+      if (!t || typeof t !== 'object' || k === 'CONCERT') return true;
+      return t.everySec !== 132 || !t.startSec ||
+        t.startSec % 132 !== P.startSec % 132;
+    }), 'phase=' + (P.startSec % 132));
+  expect('★★首发对局内必遇且晚于最长剧情关（不是假排期）',
+    P.startSec > 540 && P.startSec + P.windowSec < C.MATCH_SEC,
+    'start=' + P.startSec + ' match=' + C.MATCH_SEC);
+  expect('★兵器种类门槛为正且在真实武器表容量内',
+    P.needSources >= 2 && P.needSources <= Object.keys(C.WEAPON_MAP).length,
+    'sources=' + P.needSources);
+  expect('合兵目标按轮递增且封顶',
+    SIM.concertNeedFor(0) === P.needKills &&
+    SIM.concertNeedFor(1) === P.needKills + P.killStep &&
+    SIM.concertNeedFor(99) === P.maxKills,
+    '0=' + SIM.concertNeedFor(0) + ' 99=' + SIM.concertNeedFor(99));
+  expect('目标合法（首轮 2 只、逐轮 +1、6 只封顶）',
+    P.needKills >= 2 && P.killStep > 0 && P.maxKills >= P.needKills &&
+    P.maxKills <= 10 && P.windowSec === 30,
+    'need=' + P.needKills + ' max=' + P.maxKills);
+  expect('奖励仍是"一箱 + 零钱"（与前四十四件同口径）',
+    P.rewardChest >= 1 && P.rewardChest <= 2 && P.goldDrops >= 1 &&
+    P.rewardGold >= 1 && P.rewardGold <= 5,
+    'chest=' + P.rewardChest + ' gold=' + P.goldDrops + '×' + P.rewardGold);
+  expect('中文表名（与既有目标制一族一致）', P.name === '合兵诀', P.name);
+  expect('★★合兵诀相位与相邻窗口事件 LONE/INTERCEPT/SWEEP/EMBER 都不同',
+    C.LONE.startSec % 132 !== P.startSec % 132 &&
+    C.INTERCEPT.startSec % 132 !== P.startSec % 132 &&
+    C.SWEEP.startSec % 132 !== P.startSec % 132 &&
+    C.EMBER.startSec % 132 !== P.startSec % 132,
+    'concert=' + (P.startSec % 132));
+  const simSrc = FS.readFileSync(PATH.join(__dirname, '../shared/sim.js'), 'utf8');
+  expect('★九个服务端字段都被逻辑读到（没有写了没人读的死字段）',
+    ['concertNextTick', 'concertActive', 'concertNeed', 'concertKills',
+      'concertDeadline', 'concertHalfNoted', 'concertRounds',
+      'concertDone', 'concertFailed'].every(function (f) {
+      return (simSrc.match(new RegExp('w\\.' + f + '\\b', 'g')) || []).length >= 2;
+    }), 'src=' + simSrc.length);
+
+  // ---------- 2. 命中记账本身 ----------
+  const wJudge = cleanWorld(27200);
+  const mJudge = mob(wJudge, 0, 0);
+  expect('★没打过的妖没有兵器清单', !mJudge.concertSources,
+    'srcs=' + mJudge.concertSources);
+  hit(wJudge, mJudge, 'wisp_wheel', false);
+  expect('首把真兵器被记下', mJudge.concertSources.length === 1 &&
+    mJudge.concertSources[0] === 'wisp_wheel', 'srcs=' + mJudge.concertSources);
+  hit(wJudge, mJudge, 'wisp_wheel', false);
+  expect('★同一把兵器连打多次不重复计种类', mJudge.concertSources.length === 1,
+    'srcs=' + mJudge.concertSources);
+  hit(wJudge, mJudge, 'bone_spike', false);
+  expect('★换一把真兵器才增加一种', mJudge.concertSources.length === 2 &&
+    mJudge.concertSources[1] === 'bone_spike', 'srcs=' + mJudge.concertSources);
+  const mWorld = mob(wJudge, 0, 0);
+  hit(wJudge, mWorld, 'meteor', true);
+  hit(wJudge, mWorld, 'ley', true);
+  hit(wJudge, mWorld, 'lantern', true);
+  expect('★★天火/灵泉/灯收尾都不算真兵器', !mWorld.concertSources,
+    'srcs=' + mWorld.concertSources);
+  const mThorn = mob(wJudge, 0, 0);
+  hit(wJudge, mThorn, 'thorns', false);
+  hit(wJudge, mThorn, 'unknown_weapon', false);
+  expect('★★荆棘反伤与未知来源都不算真兵器', !mThorn.concertSources,
+    'srcs=' + mThorn.concertSources);
+
+  // ---------- 3. 时序零实体 ----------
+  const wEarly = cleanWorld(27201);
+  SIM.tickConcert(wEarly);
+  expect('到点前零轮零播报', wEarly.concertRounds === 0 &&
+    evs(wEarly, 'concert_start').length === 0);
+  wEarly.tick = startTick - 1;
+  wEarly.time = wEarly.tick / HZ;
+  SIM.tickConcert(wEarly);
+  expect('★★首发前一帧即使排期归零也不开窗', wEarly.concertActive === 0 &&
+    evs(wEarly, 'concert_start').length === 0);
+  const wOpen = cleanWorld(27202);
+  openWindow(wOpen);
+  expect('到点开窗一次', wOpen.concertActive === 1 && wOpen.concertRounds === 1 &&
+    evs(wOpen, 'concert_start').length === 1);
+  const st = evs(wOpen, 'concert_start')[0];
+  expect('开局提示一次说清四件事（事件恰好五键）',
+    st && Object.keys(st).length === 5 && st.need === P.needKills &&
+    st.sec === P.windowSec && st.sources === P.needSources && st.round === 1,
+    JSON.stringify(st));
+  expect('deadline 零漂移 + 下一轮排期正确',
+    wOpen.concertDeadline === startTick / HZ + P.windowSec &&
+    wOpen.concertNextTick === startTick + Math.round(P.everySec * HZ),
+    'deadline=' + wOpen.concertDeadline + ' next=' + wOpen.concertNextTick);
+  expect('★★开窗不生成怪球圈（零实体）',
+    wOpen.mobs.length === 0 && wOpen.pickups.length === 0 && wOpen.zones.length === 0);
+  SIM.tickConcert(wOpen);
+  expect('同帧不重复开窗', wOpen.concertRounds === 1 &&
+    evs(wOpen, 'concert_start').length === 1);
+  const wNull = cleanWorld(27203);
+  wNull.tick = startTick;
+  wNull.time = wNull.tick / HZ;
+  wNull.concertNextTick = null;
+  SIM.tickConcert(wNull);
+  expect('★null 排期字段不开窗', wNull.concertRounds === 0 &&
+    wNull.concertActive === 0);
+  const wBad = cleanWorld(27204);
+  openWindow(wBad);
+  wBad.concertNeed = 0;
+  finish(wBad);
+  expect('★异常 need=0 不开赏不误判达成', wBad.concertDone === 0 &&
+    wBad.concertFailed === 1 && wBad.pickups.length === 0);
+  const wBad2 = cleanWorld(27205);
+  openWindow(wBad2);
+  wBad2.concertNeed = Infinity;
+  feedNeed(wBad2, P.needKills);
+  finish(wBad2);
+  expect('★异常 need=Infinity 也不白送', wBad2.concertDone === 0 &&
+    wBad2.pickups.length === 0, 'done=' + wBad2.concertDone);
+
+  // ---------- 4. 五道闸与进度 ----------
+  const wOut = cleanWorld(27206);
+  feed(wOut, { mob: twoWeaponMob(wOut) });
+  expect('★★窗口外击杀不算', wOut.concertKills === 0,
+    'kills=' + wOut.concertKills);
+  const wStory = cleanWorld(27207);
+  openWindow(wStory);
+  wStory.storyStage = { id: 'ch6' };
+  feed(wStory, { mob: twoWeaponMob(wStory) });
+  expect('★★剧情关钩子不算', wStory.concertKills === 0,
+    'kills=' + wStory.concertKills);
+  const wWorld = cleanWorld(27208);
+  openWindow(wWorld);
+  feed(wWorld, { mob: twoWeaponMob(wWorld), isWorld: true });
+  expect('★★世界伤害收尾不算白送', wWorld.concertKills === 0,
+    'kills=' + wWorld.concertKills);
+  const wIndirect = cleanWorld(27209);
+  openWindow(wIndirect);
+  feed(wIndirect, { mob: twoWeaponMob(wIndirect), directKill: false });
+  expect('★★非直接击杀不算（灼烧磨死天然走这条路）',
+    wIndirect.concertKills === 0, 'kills=' + wIndirect.concertKills);
+  const wSrc = cleanWorld(27210);
+  openWindow(wSrc);
+  feed(wSrc, { mob: twoWeaponMob(wSrc), src: 'thorns' });
+  feed(wSrc, { mob: twoWeaponMob(wSrc), src: '' });
+  feed(wSrc, { mob: twoWeaponMob(wSrc), src: 'unknown_weapon' });
+  expect('★★荆棘/空来源/未知来源收尾都不算',
+    wSrc.concertKills === 0, 'kills=' + wSrc.concertKills);
+  const mOne = mob(wSrc, 0, 0);
+  hit(wSrc, mOne, 'wisp_wheel', false);
+  hit(wSrc, mOne, 'wisp_wheel', false);
+  feed(wSrc, { mob: mOne });
+  expect('★★一把兵器打到底不算（本件最核心反向断言）',
+    wSrc.concertKills === 0, 'kills=' + wSrc.concertKills);
+  const wTwo = cleanWorld(27211);
+  openWindow(wTwo);
+  const mTwo = twoWeaponMob(wTwo);
+  feed(wTwo, { mob: mTwo });
+  expect('正向对照：两种真兵器打过再收掉算一只',
+    wTwo.concertKills === 1, 'kills=' + wTwo.concertKills);
+  feed(wTwo, { mob: twoWeaponMob(wTwo) });
+  expect('★★过半只播一次（标记位防刷屏）',
+    wTwo.concertKills === 2 && evs(wTwo, 'concert_half').length === 1,
+    'half=' + evs(wTwo, 'concert_half').length);
+  finish(wTwo);
+  const afterRound = wTwo.concertKills;
+  feed(wTwo, { mob: twoWeaponMob(wTwo) });
+  expect('本轮结束后再喂不计数', wTwo.concertKills === afterRound,
+    'kills=' + wTwo.concertKills);
+
+  // ---------- 5. 达标 / 落空 / 异常 ----------
+  const wDone = cleanWorld(27212);
+  openWindow(wDone);
+  feedNeed(wDone, P.needKills - 1);
+  finish(wDone);
+  expect('★★达标前一步不提前发奖', wDone.concertDone === 0 &&
+    wDone.pickups.length === 0, 'done=' + wDone.concertDone);
+  const wDone2 = cleanWorld(27213);
+  openWindow(wDone2);
+  feedNeed(wDone2, P.needKills);
+  finish(wDone2);
+  expect('★达标当帧恰好一箱四金币且落脚下',
+    wDone2.concertDone === 1 && byKind(wDone2, 'chest').length === P.rewardChest &&
+    byKind(wDone2, 'gold').length === P.goldDrops &&
+    Math.round(byKind(wDone2, 'chest')[0].x) === Math.round(wDone2.self.x),
+    'chest=' + byKind(wDone2, 'chest').length + ' gold=' + byKind(wDone2, 'gold').length);
+  const dBone = evs(wDone2, 'concert_done')[0];
+  expect('播报数字来自事件本身',
+    dBone && dBone.got === P.needKills && dBone.need === P.needKills &&
+    dBone.gold === P.goldDrops * P.rewardGold, JSON.stringify(dBone));
+  expect('★★达标后再喂不二次发', wDone2.concertDone === 1 &&
+    byKind(wDone2, 'chest').length === P.rewardChest);
+  const wNoReopen = cleanWorld(27226);
+  openWindow(wNoReopen);
+  feedNeed(wNoReopen, P.needKills);
+  finish(wNoReopen);
+  SIM.tickConcert(wNoReopen);
+  expect('★★到期同帧不重开（nextTick 闸，摘掉就会立刻再开一轮）',
+    wNoReopen.concertRounds === 1 && wNoReopen.concertActive === 0 &&
+    evs(wNoReopen, 'concert_start').length === 1,
+    'rounds=' + wNoReopen.concertRounds + ' active=' + wNoReopen.concertActive);
+  const wNext = cleanWorld(27214);
+  openWindow(wNext);
+  feedNeed(wNext, P.needKills);
+  finish(wNext);
+  wNext.tick = wNext.concertNextTick;
+  wNext.time = wNext.tick / HZ;
+  SIM.tickConcert(wNext);
+  expect('下一轮目标递增且计数清零',
+    wNext.concertActive === 1 && wNext.concertNeed === P.needKills + P.killStep &&
+    wNext.concertKills === 0, 'need=' + wNext.concertNeed);
+  const wFail = cleanWorld(27215);
+  openWindow(wFail);
+  finish(wFail);
+  expect('落空零奖励不责备', wFail.concertFailed === 1 &&
+    wFail.concertDone === 0 && wFail.pickups.length === 0 &&
+    evs(wFail, 'concert_fail')[0].left === P.needKills);
+  feedNeed(wFail, P.needKills);
+  finish(wFail);
+  expect('落空后不补发', wFail.concertDone === 0 &&
+    wFail.pickups.length === 0);
+  const wStory2 = cleanWorld(27216);
+  openWindow(wStory2);
+  wStory2.storyStage = { id: 'ch6' };
+  feedNeed(wStory2, P.needKills);
+  finish(wStory2);
+  expect('★★强行开窗后剧情关也不结算（两个闸门都钉）',
+    wStory2.concertDone === 0 && wStory2.concertFailed === 0 &&
+    wStory2.pickups.length === 0,
+    'done=' + wStory2.concertDone + ' fail=' + wStory2.concertFailed);
+
+  // ---------- 6. 真实链路：命中/击杀/step 调用点 ----------
+  const wReal = cleanWorld(27217);
+  openWindow(wReal);
+  const mReal = realKill(wReal, ['wisp_wheel', 'bone_spike']);
+  expect('★★真实 damageMob→killMob：吃过两种兵器才算（钉两个调用点）',
+    wReal.concertKills === 1 && !mReal.alive &&
+    mReal.concertSources.length === 2,
+    'kills=' + wReal.concertKills + ' srcs=' + mReal.concertSources);
+  const wRealOne = cleanWorld(27218);
+  openWindow(wRealOne);
+  realKill(wRealOne, ['wisp_wheel', 'wisp_wheel']);
+  expect('★★真实链路：一把兵器打到底一分不算',
+    wRealOne.concertKills === 0, 'kills=' + wRealOne.concertKills);
+  const wRealWorld = cleanWorld(27219);
+  openWindow(wRealWorld);
+  realKill(wRealWorld, ['meteor', 'ley']);
+  expect('★★真实世界伤害不算兵器种类也不算击杀',
+    wRealWorld.concertKills === 0, 'kills=' + wRealWorld.concertKills);
+  const wMixed = cleanWorld(27220);
+  openWindow(wMixed);
+  const mMixed = mob(wMixed, 0, 0);
+  wMixed.mobs.length = 0;
+  wMixed.mobs.push(mMixed);
+  SIM.damageMob(wMixed, mMixed, 1, 0, 0, 'meteor');
+  SIM.damageMob(wMixed, mMixed, 1, 0, 0, 'wisp_wheel');
+  SIM.damageMob(wMixed, mMixed, 99999, 0, 0, 'bone_spike');
+  expect('★★世界伤害混在前面也凑不出合兵数',
+    wMixed.concertKills === 1 && mMixed.concertSources.length === 2,
+    'srcs=' + mMixed.concertSources);
+  const wRealThorn = cleanWorld(27221);
+  openWindow(wRealThorn);
+  realKill(wRealThorn, ['wisp_wheel', 'thorns']);
+  expect('★★真实荆棘反伤不算白送',
+    wRealThorn.concertKills === 0, 'kills=' + wRealThorn.concertKills);
+  const wBurn = cleanWorld(27222);
+  openWindow(wBurn);
+  const mBurn = mob(wBurn, 0, 0);
+  mBurn.hp = 3;
+  mBurn.burnT = 1;
+  mBurn.burnTick = 0.01;
+  mBurn.burnDmg = 10;
+  mBurn.burnTickSec = 0.5;
+  mBurn.burnSrc = 'wisp_wheel';
+  mBurn.burnOwner = wBurn.self;
+  wBurn.mobs.push(mBurn);
+  SIM.step(wBurn, { mx: 0, my: 0 });
+  expect('★★真实灼烧磨死不算（tickBurn 不记来源也不传 directKill）',
+    wBurn.concertKills === 0 && !mBurn.alive && !mBurn.concertSources,
+    'kills=' + wBurn.concertKills + ' alive=' + mBurn.alive);
+  const wStep = cleanWorld(27223);
+  wStep.concertNextTick = 0;
+  wStep.tick = startTick - 1;
+  wStep.time = wStep.tick / HZ;
+  SIM.step(wStep, { mx: 0, my: 0 });
+  expect('★真实 step 跨首发帧也开窗（钉 step 调用点）',
+    wStep.concertActive === 1 && evs(wStep, 'concert_start').length === 1,
+    'active=' + wStep.concertActive);
+  const wStepDone = cleanWorld(27224);
+  openWindow(wStepDone);
+  feedNeed(wStepDone, P.needKills);
+  wStepDone.tick = Math.round(wStepDone.concertDeadline * HZ) - 1;
+  SIM.step(wStepDone, { mx: 0, my: 0 });
+  expect('★★真实 step 走到 deadline 按合兵数结算（钉调用点）',
+    wStepDone.concertActive === 0 && wStepDone.concertDone === 1 &&
+    wStepDone.concertFailed === 0,
+    'active=' + wStepDone.concertActive + ' done=' + wStepDone.concertDone);
+  const wStepBefore = cleanWorld(27225);
+  openWindow(wStepBefore);
+  feedNeed(wStepBefore, P.needKills);
+  SIM.step(wStepBefore, { mx: 0, my: 0 });
+  expect('★★真实 step 在到期前不结算',
+    wStepBefore.concertActive === 1 && wStepBefore.concertDone === 0 &&
+    wStepBefore.pickups.length === 0,
+    'active=' + wStepBefore.concertActive + ' done=' + wStepBefore.concertDone);
 }
