@@ -1693,6 +1693,22 @@
       relayDone: 0,
       relayFailed: 0,
 
+      // ---------- 借势诀（第九十六轮：在生效地面阵内用真武器收尾）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.zonekillNextTick`）
+      zonekillNextTick: 0,
+      zonekillActive: 0,
+      // 本轮需要在阵内收掉几只 / 实测收掉几只
+      zonekillNeed: 0,
+      zonekillKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      zonekillDeadline: 0,
+      zonekillHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      zonekillRounds: 0,
+      zonekillDone: 0,
+      zonekillFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6143,6 +6159,122 @@
     });
   }
 
+  // ============================================================
+  // 借势诀（第九十六轮：在生效地面阵内用真武器收尾）—— 目标制零实体第四十件
+  // ============================================================
+  // 逐轮递增的收尾数（与同周期其它件同口径）
+  function zonekillNeedFor(roundIndex) {
+    const P = C.ZONEKILL;
+    if (!P) return 0;
+    return Math.min(P.maxKills, P.needKills + (roundIndex || 0) * P.killStep);
+  }
+
+  // 击杀瞬间妖物是否站在一个「还在生效」的地面圈里。
+  // ★圈半径与判定半径同源：圣水、血雨、星火、钟声圈都走 zones，读同一个 r。
+  // ★life 必须 > 0：过期圈即使还残留在数组里也不能白送一次借势。
+  // ★用平方距离含边界：站在圈线上算圈内（与射日诀的 320px 边界同口径）。
+  function mobInActiveZone(w, m) {
+    const list = w.zones;
+    if (!list || !list.length || !m) return false;
+    for (let i = 0; i < list.length; i++) {
+      const z = list[i];
+      if (!z || !(z.life > 0) || !(z.r > 0)) continue;
+      const dx = m.x - z.x;
+      const dy = m.y - z.y;
+      if (dx * dx + dy * dy <= z.r * z.r) return true;
+    }
+    return false;
+  }
+
+  // 击杀钩子：挂在 killMob 漏斗里，与百兵诀/伏魔诀并列。
+  // ★四道闸：窗口外 / 剧情关 / 世界伤害 / 非真武器直接击杀，一个不满足就一分不算。
+  //   灼烧磨死走 tickBurn 的 killMob（directKill undefined）天然不算；
+  //   荆棘反伤 src 是 'thorns'（不在 WEAPON_MAP 里）也不算。
+  // ★圣水/血雨自己的持续伤害 src 是武器 id，属于真武器伤害，圈内磨死也算借势。
+  function onZoneKill(w, m, isWorld, src, directKill) {
+    if (!w.zonekillActive || w.storyStage) return;
+    if (isWorld || !directKill) return;
+    if (!src || typeof src !== 'string') return;
+    if (!C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (!mobInActiveZone(w, m)) return;
+    w.zonekillKills = (w.zonekillKills || 0) + 1;
+    // ★整数次逐次 +1：过半播报的作用只是提醒进度，真正要防的是标记位缺失刷屏。
+    if (!w.zonekillHalfNoted && isFinite(w.zonekillNeed) && w.zonekillNeed > 0 &&
+        w.zonekillKills >= w.zonekillNeed / 2) {
+      w.zonekillHalfNoted = 1;
+      w.events.push({ type: 'zonekill_half', got: w.zonekillKills, need: w.zonekillNeed });
+    }
+  }
+
+  // 每帧调一次（step 2.83 段紧挨轮兵诀）。开窗/到期/发奖集中在 tick，
+  // 不在 killMob 里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickZonekill(w) {
+    const P = C.ZONEKILL;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.zonekillNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.zonekillActive) {
+      if (!isFinite(w.zonekillNeed) || w.zonekillNeed <= 0) {
+        w.zonekillActive = 0;
+        w.zonekillFailed = (w.zonekillFailed || 0) + 1;
+        w.events.push({ type: 'zonekill_fail', need: w.zonekillNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前三十九件同一时序口径）。
+      if (w.time < w.zonekillDeadline) return;
+      w.zonekillActive = 0;
+      if (w.zonekillKills >= w.zonekillNeed) {
+        w.zonekillDone = (w.zonekillDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'zonekill_done', got: w.zonekillKills, need: w.zonekillNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.zonekillFailed = (w.zonekillFailed || 0) + 1;
+      w.events.push({
+        type: 'zonekill_fail', need: w.zonekillNeed, got: w.zonekillKills,
+        left: Math.max(0, w.zonekillNeed - w.zonekillKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.zonekillNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.zonekillNextTick) return;
+
+    w.zonekillRounds = (w.zonekillRounds || 0) + 1;
+    w.zonekillActive = 1;
+    w.zonekillNeed = zonekillNeedFor(w.zonekillRounds - 1);
+    w.zonekillKills = 0;
+    w.zonekillHalfNoted = 0;
+    w.zonekillDeadline = w.time + P.windowSec;
+    w.zonekillNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'zonekill_start', need: w.zonekillNeed, sec: P.windowSec,
+      round: w.zonekillRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit) {
     if (!m.alive) return;
     m.alive = false;
@@ -6195,6 +6327,9 @@
     // 乘胜诀的击杀计数（第九十轮）。同处并列，但按**出手前是否正在血怒**判：
     // ★触发血怒的那一刀、冷却期、天火白送都不算；只认真·爆发期输出。
     onMomentumKill(w, wasRaging, isWorld, src, directKill);
+    // 借势诀的击杀计数（第九十六轮）。同处并列，但按**击杀瞬间妖物是否在生效地面圈里**判：
+    // ★只认真武器的直接击杀——天火/灵泉/灯收尾、荆棘反伤、灼烧磨死都不算。
+    onZoneKill(w, m, isWorld, src, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -12705,6 +12840,11 @@
     //   分支按相邻 src 记账，这里统一开窗/到期发奖；只读现成字段，零实体、零随机。
     tickRelay(w);
 
+    // 【借势诀】目标制零实体第四十件，紧挨轮兵诀 —— 前面问「换了几把兵器」，
+    //   这里问「收尾时妖物是不是站在生效的地面圈里」。★击杀钩子在 killMob 漏斗按
+    //   圈半径与武器来源记账，这里统一开窗/到期发奖；只读现成 zones，零实体、零随机。
+    tickZonekill(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13627,6 +13767,11 @@
     relayNeedFor: relayNeedFor,
     onRelayHit: onRelayHit,
     tickRelay: tickRelay,
+    // 第九十六轮：借势诀（在生效地面阵内用真武器收尾）——三入口导出，
+    //   测试既能精确喂击杀（验四道闸），也能走真实 step 钉住开窗调用点与 deadline 结算。
+    zonekillNeedFor: zonekillNeedFor,
+    onZoneKill: onZoneKill,
+    tickZonekill: tickZonekill,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验

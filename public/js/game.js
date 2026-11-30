@@ -2781,6 +2781,23 @@ function goLobby(why) {
     } else if (e.type === 'relay_fail') {
       // 到期：★不责备玩家——只陈述"还差几次"这个事实。
       pushToast('轮兵诀到期：还差 ' + (e.left || 0) + ' 次换手，赏金散去', false);
+    } else if (e.type === 'zonekill_start') {
+      // 借势诀（第九十六轮）：目标制零实体第四十件——第一次问「在哪收尾」。
+      // ★一次说清：多久 / 要在圈里收几只 / 哪几类不算 —— 否则玩家会以为随便杀也算。
+      pushToast((C.ZONEKILL ? C.ZONEKILL.name : '借势诀') + '：' + (e.sec || 0) +
+        ' 秒内在地面圈里亲手收掉 ' + (e.need || 0) +
+        ' 只妖才算（第 ' + (e.round || 1) +
+        ' 轮；圈要还在生效，天火/反伤/灼烧磨死都不算），达成赏宝箱与金币', true);
+    } else if (e.type === 'zonekill_half') {
+      // 过半：只报进度，用普通提示，别和达成混成同一件事。
+      pushToast('借势诀：已在圈内收掉 ' + (e.got || 0) + '/' + (e.need || 0) + ' 只', false);
+    } else if (e.type === 'zonekill_done') {
+      // 达成：报清圈内收尾数与落点，与前三十九件同一口径。
+      pushToast('借势诀成！圈内收掉 ' + (e.got || 0) +
+        ' 只，宝箱与金币已落在脚下', true);
+    } else if (e.type === 'zonekill_fail') {
+      // 到期：★不责备玩家——只陈述"还差几只"这个事实。
+      pushToast('借势诀到期：还差 ' + (e.left || 0) + ' 只圈内收尾，赏金散去', false);
     } else if (e.type === 'lantern') {
       // 引魂灯（第四十六轮）：全项目第一个**要求一条路线**的点位（一次三盏、散在三个方向）。
       // 【提示条必须一次说清四件事】几盏、往哪走、多久、点齐给什么 ——
