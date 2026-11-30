@@ -1725,6 +1725,22 @@
       emberDone: 0,
       emberFailed: 0,
 
+      // ---------- 扫庭诀（产品第 99 轮：妖王压阵时清杂兵）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.sweepNextTick`）
+      sweepNextTick: 0,
+      sweepActive: 0,
+      // 本轮需要在妖王在场时清掉几只杂妖 / 实测清掉几只
+      sweepNeed: 0,
+      sweepKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      sweepDeadline: 0,
+      sweepHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      sweepRounds: 0,
+      sweepDone: 0,
+      sweepFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6391,6 +6407,114 @@
     });
   }
 
+  // 扫庭诀：第几轮要在妖王在场时清掉几只杂妖（纯函数、零随机）。
+  function sweepNeedFor(roundIndex) {
+    const P = C.SWEEP;
+    const n = roundIndex || 0;
+    return Math.min(P.maxKills, P.needKills + n * P.killStep);
+  }
+
+  // 妖王是否还在场。★killMob 一进来就把 m.alive 置 false，所以这里必须按
+  //   对象身份排除被杀的那只，否则「杀妖王本体」会被它自己当成妖王在场而白送一次。
+  function hasAliveBossForSweep(w, exclude) {
+    const list = w.mobs;
+    if (!list) return false;
+    for (let i = 0; i < list.length; i++) {
+      const o = list[i];
+      if (!o || o === exclude || !o.alive) continue;
+      if (o.def && o.def.tier === 'boss') return true;
+    }
+    return false;
+  }
+
+  // 杂妖收尾钩子：只在 killMob 漏斗里调用。
+  // ★五道闸：窗口外 / 剧情关 / 世界伤害或非直接击杀 / 非真兵器来源 /
+  //   杀的是妖王本体或此刻根本没有别的活妖王。
+  //   灼烧磨死（tickBurn 不传 directKill）不算，荆棘反伤（src 不是兵器 id）不算。
+  function onSweepKill(w, m, isWorld, src, directKill) {
+    if (!w.sweepActive || w.storyStage) return;
+    if (isWorld || !directKill) return;
+    if (!src || !C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (!m || !m.def || m.def.tier === 'boss') return;
+    if (!hasAliveBossForSweep(w, m)) return;
+    w.sweepKills = (w.sweepKills || 0) + 1;
+    // 整数次逐次 +1：过半播报只是提醒，真正要防的是标记位缺失刷屏。
+    if (!w.sweepHalfNoted && isFinite(w.sweepNeed) && w.sweepNeed > 0 &&
+        w.sweepKills >= w.sweepNeed / 2) {
+      w.sweepHalfNoted = 1;
+      w.events.push({ type: 'sweep_half', got: w.sweepKills, need: w.sweepNeed });
+    }
+  }
+
+  // 每帧调一次（step 紧挨余烬诀）。开窗/到期/发奖集中在 tick，
+  // 不在击杀钩子里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickSweep(w) {
+    const P = C.SWEEP;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.sweepNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.sweepActive) {
+      if (!isFinite(w.sweepNeed) || w.sweepNeed <= 0) {
+        w.sweepActive = 0;
+        w.sweepFailed = (w.sweepFailed || 0) + 1;
+        w.events.push({ type: 'sweep_fail', need: w.sweepNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前面四十一件同一时序口径）。
+      if (w.time < w.sweepDeadline) return;
+      w.sweepActive = 0;
+      if (w.sweepKills >= w.sweepNeed) {
+        w.sweepDone = (w.sweepDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'sweep_done', got: w.sweepKills, need: w.sweepNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.sweepFailed = (w.sweepFailed || 0) + 1;
+      w.events.push({
+        type: 'sweep_fail', need: w.sweepNeed, got: w.sweepKills,
+        left: Math.max(0, w.sweepNeed - w.sweepKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.sweepNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.sweepNextTick) return;
+
+    w.sweepRounds = (w.sweepRounds || 0) + 1;
+    w.sweepActive = 1;
+    w.sweepNeed = sweepNeedFor(w.sweepRounds - 1);
+    w.sweepKills = 0;
+    w.sweepHalfNoted = 0;
+    w.sweepDeadline = w.time + P.windowSec;
+    w.sweepNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'sweep_start', need: w.sweepNeed, sec: P.windowSec,
+      round: w.sweepRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
@@ -6449,6 +6573,9 @@
     // 余烬诀的击杀计数（第九十七轮）。★与前面四十件相反：这里只认 tickBurn
     //   那一跳烧死的怪（第 8 参 byBurn），手工补刀 / 天火 / 反伤都不算。
     onEmberBurnKill(w, m, byBurn);
+    // 扫庭诀的击杀计数（产品第 99 轮）。同处并列，但按**杀杂妖的那一刻场上
+    //   有没有另一只活妖王**判：妖王本体、妖王已倒、天火/反伤/灼烧都不算。
+    onSweepKill(w, m, isWorld, src, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -12972,6 +13099,12 @@
     //   ★击杀钩子在 tickBurn→killMob 传 byBurn，本段统一开窗/到期发奖，零随机。
     tickEmber(w);
 
+    // 【扫庭诀】目标制零实体第四十二件，紧挨余烬诀 —— 前面问「火收尾」，
+    //   这里问「妖王压阵时有没有先把杂妖扫干净」。★击杀钩子在 killMob 漏斗按
+    //   「别的活妖王还在场 + 真兵器直接收掉杂妖」记账，本段统一开窗/到期发奖，
+    //   零实体、零随机；妖王本体与妖王倒下之后的击杀一分不算。
+    tickSweep(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13904,6 +14037,13 @@
     emberNeedFor: emberNeedFor,
     onEmberBurnKill: onEmberBurnKill,
     tickEmber: tickEmber,
+    // 产品第 99 轮：扫庭诀（妖王压阵时清杂兵）——四入口导出，
+    //   测试既能精确喂「活妖王 + 杂妖」场面（验五道闸），也能走真实
+    //   killMob / step 钉住调用点与 deadline 结算。
+    sweepNeedFor: sweepNeedFor,
+    hasAliveBossForSweep: hasAliveBossForSweep,
+    onSweepKill: onSweepKill,
+    tickSweep: tickSweep,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
