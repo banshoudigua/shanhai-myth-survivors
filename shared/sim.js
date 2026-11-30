@@ -1741,6 +1741,22 @@
       sweepDone: 0,
       sweepFailed: 0,
 
+      // ---------- 截妖诀（产品第 100 轮：刚刷出来的妖趁早收掉）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.interceptNextTick`）
+      interceptNextTick: 0,
+      interceptActive: 0,
+      // 本轮要在「出生 6 秒内」收掉几只 / 实测收掉几只
+      interceptNeed: 0,
+      interceptKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      interceptDeadline: 0,
+      interceptHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      interceptRounds: 0,
+      interceptDone: 0,
+      interceptFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6515,6 +6531,103 @@
     });
   }
 
+  // 截妖诀：第几轮要在妖物刚出生时收掉几只（纯函数、零随机）。
+  function interceptNeedFor(roundIndex) {
+    const P = C.INTERCEPT;
+    const n = roundIndex || 0;
+    return Math.min(P.maxKills, P.needKills + n * P.killStep);
+  }
+
+  // 截妖钩子：只在 killMob 漏斗里调用。
+  // ★五道闸：窗口外 / 剧情关 / 世界伤害或非直接击杀 / 非真兵器来源 /
+  //   怪没有 bornAt 或已出生超过 freshSec（含负年龄：未来时间不算）。
+  //   灼烧磨死（tickBurn 不传 directKill）不算，荆棘反伤（src 不是兵器 id）不算。
+  function onInterceptKill(w, m, isWorld, src, directKill) {
+    const P = C.INTERCEPT;
+    if (!P || !w.interceptActive || w.storyStage) return;
+    if (isWorld || !directKill) return;
+    if (!src || !C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (!m || typeof m.bornAt !== 'number' || !isFinite(m.bornAt)) return;
+    const age = w.time - m.bornAt;
+    if (age < 0 || age > P.freshSec) return;
+    w.interceptKills = (w.interceptKills || 0) + 1;
+    // 整数次逐次 +1：过半播报只是提醒，真正要防的是标记位缺失刷屏。
+    if (!w.interceptHalfNoted && isFinite(w.interceptNeed) && w.interceptNeed > 0 &&
+        w.interceptKills >= w.interceptNeed / 2) {
+      w.interceptHalfNoted = 1;
+      w.events.push({ type: 'intercept_half', got: w.interceptKills, need: w.interceptNeed });
+    }
+  }
+
+  // 每帧调一次（step 紧挨扫庭诀）。开窗/到期/发奖集中在 tick，
+  // 不在击杀钩子里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickIntercept(w) {
+    const P = C.INTERCEPT;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.interceptNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.interceptActive) {
+      if (!isFinite(w.interceptNeed) || w.interceptNeed <= 0) {
+        w.interceptActive = 0;
+        w.interceptFailed = (w.interceptFailed || 0) + 1;
+        w.events.push({ type: 'intercept_fail', need: w.interceptNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前面四十二件同一时序口径）。
+      if (w.time < w.interceptDeadline) return;
+      w.interceptActive = 0;
+      if (w.interceptKills >= w.interceptNeed) {
+        w.interceptDone = (w.interceptDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'intercept_done', got: w.interceptKills, need: w.interceptNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.interceptFailed = (w.interceptFailed || 0) + 1;
+      w.events.push({
+        type: 'intercept_fail', need: w.interceptNeed, got: w.interceptKills,
+        left: Math.max(0, w.interceptNeed - w.interceptKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.interceptNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.interceptNextTick) return;
+
+    w.interceptRounds = (w.interceptRounds || 0) + 1;
+    w.interceptActive = 1;
+    w.interceptNeed = interceptNeedFor(w.interceptRounds - 1);
+    w.interceptKills = 0;
+    w.interceptHalfNoted = 0;
+    w.interceptDeadline = w.time + P.windowSec;
+    w.interceptNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'intercept_start', need: w.interceptNeed, sec: P.windowSec,
+      fresh: P.freshSec, round: w.interceptRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
@@ -6576,6 +6689,10 @@
     // 扫庭诀的击杀计数（产品第 99 轮）。同处并列，但按**杀杂妖的那一刻场上
     //   有没有另一只活妖王**判：妖王本体、妖王已倒、天火/反伤/灼烧都不算。
     onSweepKill(w, m, isWorld, src, directKill);
+    // 截妖诀的击杀计数（产品第 100 轮）。同处并列，但按**妖物出生到被收掉
+    //   过了几秒**判：刚刷出来就出手才算，等它走到脸上再杀一分不算；
+    //   天火/反伤/灼烧/无 bornAt 的手搓怪都不算。
+    onInterceptKill(w, m, isWorld, src, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -6943,6 +7060,9 @@
       maxHp: hp,
       r: def.r,
       alive: true,
+      // 截妖诀（产品第 100 轮）的出生时刻：服务端事实，不进快照、不消耗随机。
+      // ★只由 spawnMob 写入；测试手拼的怪没有这个字段，闸门天然不算。
+      bornAt: w.time,
       vx: 0, vy: 0,
       kx: 0, ky: 0,          // 击退速度
       hitCd: 0,              // 接触伤害冷却
@@ -13105,6 +13225,11 @@
     //   零实体、零随机；妖王本体与妖王倒下之后的击杀一分不算。
     tickSweep(w);
 
+    // 【截妖诀】目标制零实体第四十三件，紧挨扫庭诀 —— 前面问「妖王压阵时
+    //   先扫杂兵」，这里问「刚刷出来的妖有没有趁早收掉」。★击杀钩子在 killMob
+    //   漏斗按 bornAt 与 freshSec 记账，本段统一开窗/到期发奖，零随机。
+    tickIntercept(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14044,6 +14169,12 @@
     hasAliveBossForSweep: hasAliveBossForSweep,
     onSweepKill: onSweepKill,
     tickSweep: tickSweep,
+    // 产品第 100 轮：截妖诀（刚出生 6 秒内真兵器收掉）——四入口导出，
+    //   测试既能精确喂击杀（验五道闸），也能走真实 spawnMob/killMob/step
+    //   钉住出生时刻写入、钩子调用点与 deadline 结算。
+    interceptNeedFor: interceptNeedFor,
+    onInterceptKill: onInterceptKill,
+    tickIntercept: tickIntercept,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验

@@ -2830,6 +2830,23 @@ function goLobby(why) {
     } else if (e.type === 'sweep_fail') {
       // 到期：★不责备玩家——只陈述"还差几只"这个事实。
       pushToast('扫庭诀到期：还差 ' + (e.left || 0) + ' 只杂妖，赏金散去', false);
+    } else if (e.type === 'intercept_start') {
+      // 截妖诀（产品第 100 轮）：目标制零实体第四十三件——第一次给妖物计「出生年龄」。
+      // ★一次说清四件事：多久 / 出生几秒内 / 要收几只 / 达成给什么。
+      pushToast((C.INTERCEPT ? C.INTERCEPT.name : '截妖诀') + '：' + (e.sec || 0) +
+        ' 秒内抢在妖物出生 ' + (e.fresh || 6) + ' 秒内、用真兵器收掉 ' +
+        (e.need || 0) + ' 只才算（第 ' + (e.round || 1) +
+        ' 轮；等它走近、天火/反伤/灼烧都不算），达成赏宝箱与金币', true);
+    } else if (e.type === 'intercept_half') {
+      // 过半：只报进度，用普通提示，别和达成混成同一件事。
+      pushToast('截妖诀：已趁早收掉 ' + (e.got || 0) + '/' + (e.need || 0) + ' 只新妖', false);
+    } else if (e.type === 'intercept_done') {
+      // 达成：报清截妖数与落点，与前面四十二件同一口径。
+      pushToast('截妖诀成！趁早收掉 ' + (e.got || 0) +
+        ' 只新妖，宝箱与金币已落在脚下', true);
+    } else if (e.type === 'intercept_fail') {
+      // 到期：★不责备玩家——只陈述"还差几只"这个事实。
+      pushToast('截妖诀到期：还差 ' + (e.left || 0) + ' 只刚刷出来的妖，赏金散去', false);
     } else if (e.type === 'lantern') {
       // 引魂灯（第四十六轮）：全项目第一个**要求一条路线**的点位（一次三盏、散在三个方向）。
       // 【提示条必须一次说清四件事】几盏、往哪走、多久、点齐给什么 ——
