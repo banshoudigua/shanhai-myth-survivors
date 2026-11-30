@@ -1757,6 +1757,22 @@
       interceptDone: 0,
       interceptFailed: 0,
 
+      // ---------- 独行诀（产品第 101 轮：落单的妖才算）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.loneNextTick`）
+      loneNextTick: 0,
+      loneActive: 0,
+      // 本轮要收几只落单妖 / 实测收掉几只
+      loneNeed: 0,
+      loneKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      loneDeadline: 0,
+      loneHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      loneRounds: 0,
+      loneDone: 0,
+      loneFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6628,6 +6644,122 @@
     });
   }
 
+  // 独行诀：第几轮要收掉几只落单妖（纯函数、零随机）。
+  function loneNeedFor(roundIndex) {
+    const P = C.LONE;
+    const n = roundIndex || 0;
+    return Math.min(P.maxKills, P.needKills + n * P.killStep);
+  }
+
+  // 目标妖物是否「落单」：周围 loneRadius 内没有任何其他活妖。
+  // ★killMob 一进来就把被杀者 m.alive 置 false，这里仍按对象身份排除它，
+  //   防止「它自己」被当成同伴（或将来钩子挪到置位前时误判）。
+  // ★平方距离比较含边界：正好 loneRadius 算有同伴（不算落单）。
+  // ★只读现成的 w.mobs 坐标，零实体、零随机、零快照字段。
+  function mobIsLonely(w, m, exclude) {
+    const P = C.LONE;
+    const r = P ? P.loneRadius : 150;
+    const list = w.mobs;
+    if (!list || !m) return false;
+    const rr = r * r;
+    for (let i = 0; i < list.length; i++) {
+      const o = list[i];
+      if (!o || o === exclude || o === m || !o.alive) continue;
+      const dx = m.x - o.x;
+      const dy = m.y - o.y;
+      if (dx * dx + dy * dy <= rr) return false;
+    }
+    return true;
+  }
+
+  // 独行钩子：只在 killMob 漏斗里调用。
+  // ★五道闸：窗口外 / 剧情关 / 世界伤害或非直接击杀 / 非真兵器来源 /
+  //   被杀妖身边还有别的活妖。灼烧磨死（tickBurn 不传 directKill）不算、
+  //   荆棘反伤（src 不是兵器 id）不算。
+  function onLoneKill(w, m, isWorld, src, directKill) {
+    const P = C.LONE;
+    if (!P || !w.loneActive || w.storyStage) return;
+    if (isWorld || !directKill) return;
+    if (!src || !C.WEAPON_MAP || !C.WEAPON_MAP[src]) return;
+    if (!mobIsLonely(w, m, m)) return;
+    w.loneKills = (w.loneKills || 0) + 1;
+    // 整数次逐次 +1：过半播报只是提醒，真正要防的是标记位缺失刷屏。
+    if (!w.loneHalfNoted && isFinite(w.loneNeed) && w.loneNeed > 0 &&
+        w.loneKills >= w.loneNeed / 2) {
+      w.loneHalfNoted = 1;
+      w.events.push({ type: 'lone_half', got: w.loneKills, need: w.loneNeed });
+    }
+  }
+
+  // 每帧调一次（step 紧挨截妖诀）。开窗/到期/发奖集中在 tick，
+  // 不在击杀钩子里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickLone(w) {
+    const P = C.LONE;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.loneNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.loneActive) {
+      if (!isFinite(w.loneNeed) || w.loneNeed <= 0) {
+        w.loneActive = 0;
+        w.loneFailed = (w.loneFailed || 0) + 1;
+        w.events.push({ type: 'lone_fail', need: w.loneNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前面四十三件同一时序口径）。
+      if (w.time < w.loneDeadline) return;
+      w.loneActive = 0;
+      if (w.loneKills >= w.loneNeed) {
+        w.loneDone = (w.loneDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'lone_done', got: w.loneKills, need: w.loneNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.loneFailed = (w.loneFailed || 0) + 1;
+      w.events.push({
+        type: 'lone_fail', need: w.loneNeed, got: w.loneKills,
+        left: Math.max(0, w.loneNeed - w.loneKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.loneNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.loneNextTick) return;
+
+    w.loneRounds = (w.loneRounds || 0) + 1;
+    w.loneActive = 1;
+    w.loneNeed = loneNeedFor(w.loneRounds - 1);
+    w.loneKills = 0;
+    w.loneHalfNoted = 0;
+    w.loneDeadline = w.time + P.windowSec;
+    w.loneNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'lone_start', need: w.loneNeed, sec: P.windowSec,
+      radius: P.loneRadius, round: w.loneRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
@@ -6693,6 +6825,10 @@
     //   过了几秒**判：刚刷出来就出手才算，等它走到脸上再杀一分不算；
     //   天火/反伤/灼烧/无 bornAt 的手搓怪都不算。
     onInterceptKill(w, m, isWorld, src, directKill);
+    // 独行诀的击杀计数（产品第 101 轮）。同处并列，但按**击杀瞬间妖物身边
+    //   有没有别的活妖**判：落单的才算，被怪围着再杀一分不算；
+    //   天火/反伤/灼烧/剧情关都不算。
+    onLoneKill(w, m, isWorld, src, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -13230,6 +13366,12 @@
     //   漏斗按 bornAt 与 freshSec 记账，本段统一开窗/到期发奖，零随机。
     tickIntercept(w);
 
+    // 【独行诀】目标制零实体第四十四件，紧挨截妖诀 —— 前面问「刚刷出来的妖
+    //   有没有趁早收掉」，这里问「收掉的那只身边有没有别的活妖」。★击杀钩子
+    //   在 killMob 漏斗按 loneRadius 内是否有同伴记账，本段统一开窗/到期发奖，
+    //   零实体、零随机；被怪围着的击杀一分不算。
+    tickLone(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14175,6 +14317,12 @@
     interceptNeedFor: interceptNeedFor,
     onInterceptKill: onInterceptKill,
     tickIntercept: tickIntercept,
+    // 产品第 101 轮：独行诀（落单妖才算）——四入口导出，测试既能精确喂击杀
+    //   （验五道闸 + mobIsLonely 半径边界），也能走真实 killMob/step 钉住钩子调用点。
+    loneNeedFor: loneNeedFor,
+    mobIsLonely: mobIsLonely,
+    onLoneKill: onLoneKill,
+    tickLone: tickLone,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
