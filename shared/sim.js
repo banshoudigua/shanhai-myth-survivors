@@ -1709,6 +1709,22 @@
       zonekillDone: 0,
       zonekillFailed: 0,
 
+      // ---------- 余烬诀（第九十七轮：只认灼烧那一跳把妖物烧死）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要四条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.emberNextTick`）
+      emberNextTick: 0,
+      emberActive: 0,
+      // 本轮需要烧死几只 / 实测烧死几只
+      emberNeed: 0,
+      emberKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）/ 过半播报只发一次
+      emberDeadline: 0,
+      emberHalfNoted: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      emberRounds: 0,
+      emberDone: 0,
+      emberFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6275,7 +6291,107 @@
     });
   }
 
-  function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit) {
+  // 余烬诀：第几轮要烧死几只（纯函数、零随机）。
+  function emberNeedFor(roundIndex) {
+    const P = C.EMBER;
+    const n = roundIndex || 0;
+    return Math.min(P.maxKills, P.needKills + n * P.killStep);
+  }
+
+  // 灼烧收尾钩子：只在 tickBurn 把怪烧死那一跳调用（第 8 参 byBurn=true）。
+  // ★四道闸：窗口外 / 剧情关 / 不是灼烧致死 / 不是自己点的真兵器火。
+  //   手工补刀走 damageMob（byBurn 为空）不算；天火/灵泉/灯收尾是世界伤害不算；
+  //   荆棘反伤没有 burnSrc 不算；队友的火轮点的火烧死也不算。
+  function onEmberBurnKill(w, m, byBurn) {
+    if (!w.emberActive || w.storyStage) return;
+    if (!byBurn || !m) return;
+    const src = m.burnSrc;
+    if (!src || typeof src !== 'string') return;
+    const def = C.WEAPON_MAP && C.WEAPON_MAP[src];
+    // ★★只看「这把兵器本来就有点火能力」：'meteor' 既是兵器件名也是天火世界伤害的
+    //   src，单靠 WEAPON_MAP  membership 会让天火冒充余烬（首跑 1 条红）。
+    if (!def || !(def.burnSec > 0)) return;
+    // ★归属：点火的人必须就是当前镜头玩家自己（tickBurn 已按 burnOwner 切过 ctx）。
+    if (m.burnOwner !== w.self && (m.burnOwner || w.player !== w.self)) return;
+    w.emberKills = (w.emberKills || 0) + 1;
+    // 整数次逐次 +1：过半播报只是提醒进度，真正要防的是标记位缺失刷屏。
+    if (!w.emberHalfNoted && isFinite(w.emberNeed) && w.emberNeed > 0 &&
+        w.emberKills >= w.emberNeed / 2) {
+      w.emberHalfNoted = 1;
+      w.events.push({ type: 'ember_half', got: w.emberKills, need: w.emberNeed });
+    }
+  }
+
+  // 每帧调一次（紧挨借势诀）。开窗/到期/发奖集中在 tick，
+  // 不在灼烧钩子里 spawnPickup（漏斗里造掉落会污染当帧的击杀统计）。
+  // ★剧情关逐关手工配平，不挂本件；异常 need 一律不发奖。
+  function tickEmber(w) {
+    const P = C.EMBER;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.emberNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.emberActive) {
+      if (!isFinite(w.emberNeed) || w.emberNeed <= 0) {
+        w.emberActive = 0;
+        w.emberFailed = (w.emberFailed || 0) + 1;
+        w.events.push({ type: 'ember_fail', need: w.emberNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点（与前四十件同一时序口径）。
+      if (w.time < w.emberDeadline) return;
+      w.emberActive = 0;
+      if (w.emberKills >= w.emberNeed) {
+        w.emberDone = (w.emberDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励与后续击杀都不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'ember_done', got: w.emberKills, need: w.emberNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 落空：★什么都不给，也不责备（只陈述差额）。
+      w.emberFailed = (w.emberFailed || 0) + 1;
+      w.events.push({
+        type: 'ember_fail', need: w.emberNeed, got: w.emberKills,
+        left: Math.max(0, w.emberNeed - w.emberKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.emberNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.emberNextTick) return;
+
+    w.emberRounds = (w.emberRounds || 0) + 1;
+    w.emberActive = 1;
+    w.emberNeed = emberNeedFor(w.emberRounds - 1);
+    w.emberKills = 0;
+    w.emberHalfNoted = 0;
+    w.emberDeadline = w.time + P.windowSec;
+    w.emberNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'ember_start', need: w.emberNeed, sec: P.windowSec,
+      round: w.emberRounds
+    });
+  }
+
+  function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
     w.stats.kills += 1;
@@ -6330,6 +6446,9 @@
     // 借势诀的击杀计数（第九十六轮）。同处并列，但按**击杀瞬间妖物是否在生效地面圈里**判：
     // ★只认真武器的直接击杀——天火/灵泉/灯收尾、荆棘反伤、灼烧磨死都不算。
     onZoneKill(w, m, isWorld, src, directKill);
+    // 余烬诀的击杀计数（第九十七轮）。★与前面四十件相反：这里只认 tickBurn
+    //   那一跳烧死的怪（第 8 参 byBurn），手工补刀 / 天火 / 反伤都不算。
+    onEmberBurnKill(w, m, byBurn);
 
     // 掉落经验球
     const def = m.def;
@@ -10650,7 +10769,10 @@
       life: 0.15, maxLife: 0.15, color: '#ff8c42'
     });
 
-    if (m.hp <= 0) killMob(w, m);
+    // ★第 8 参 byBurn=true 是余烬诀唯一的判据来源：前面四十件目标制都靠
+    //   这里「不传来源」把灼烧磨死排除掉，本件反过来只认这一条路径。
+    //   其余参数显式传假值，语义与原来的 undefined 完全一致（都不计那些机制）。
+    if (m.hp <= 0) killMob(w, m, false, false, '', false, false, true);
   }
 
   // ============================================================
@@ -12845,6 +12967,11 @@
     //   圈半径与武器来源记账，这里统一开窗/到期发奖；只读现成 zones，零实体、零随机。
     tickZonekill(w);
 
+    // 【余烬诀】目标制零实体第四十一件，紧挨借势诀 —— 前面四十件都把
+    //   「灼烧磨死」排除在外，这里反过来只认幽冥火轮那一跳烧死的妖物。
+    //   ★击杀钩子在 tickBurn→killMob 传 byBurn，本段统一开窗/到期发奖，零随机。
+    tickEmber(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -13772,6 +13899,11 @@
     zonekillNeedFor: zonekillNeedFor,
     onZoneKill: onZoneKill,
     tickZonekill: tickZonekill,
+    // 第九十七轮：余烬诀（只认灼烧收尾）——四入口导出，
+    //   测试既能精确喂烧死事件（验四道闸），也能走真实 tickBurn/step 钉调用点。
+    emberNeedFor: emberNeedFor,
+    onEmberBurnKill: onEmberBurnKill,
+    tickEmber: tickEmber,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
