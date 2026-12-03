@@ -1446,6 +1446,7 @@ testSweep();console.log('');
 testIntercept();console.log('');
 testLone();console.log('');
 testConcert();console.log('');
+testForms();console.log('');
 
 // ============================================================
 // 第八十一轮：踏罡诀（目标制零实体第二十五件，全新轴「四方站位覆盖」）
@@ -1472,6 +1473,7 @@ function testTaga() {
     // 所有既有机制的排期一律推远，隔离本件的观测窗口。
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -3189,6 +3191,7 @@ function testRage() {
     w.player.attrs.crit = 0;
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
     w.strideNextTick = 1e9;  // 第五十九轮：逐日步 354s 开窗，默认推远
@@ -3401,6 +3404,7 @@ function testMoon() {
     w.player.attrs.crit = 0;
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
     w.strideNextTick = 1e9;  // 第五十九轮：逐日步 354s 开窗，默认推远
@@ -3664,6 +3668,7 @@ function testMeteor() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     SIM.setSelf(w, p);
     return w;
@@ -4293,6 +4298,7 @@ function testLey() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -4712,6 +4718,7 @@ function testPact() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5019,6 +5026,7 @@ function testTwins() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5321,6 +5329,7 @@ function testLantern() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5725,6 +5734,7 @@ function testDevourer() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -6118,6 +6128,7 @@ function testBoon() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -6546,6 +6557,7 @@ function testBell() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -7072,6 +7084,7 @@ function testMerge() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -7602,6 +7615,7 @@ function testEscort() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8016,6 +8030,7 @@ function testMarket() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8445,6 +8460,7 @@ function testCauldron() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8825,6 +8841,7 @@ function testBounty() {
     p.attrs.goldMul = 0;          // 怪不掉金币 → 场上的金币只可能来自悬赏奖励
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -9118,6 +9135,7 @@ function testHealer() {
     p.hp = 99999;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -9413,6 +9431,7 @@ function testSerenity() {
     p.attrs.goldMul = 0;          // 怪不掉金币 → 场上的金币只可能来自守心奖励
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -9688,6 +9707,7 @@ function testGlean() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10013,6 +10033,7 @@ function testForge() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10345,6 +10366,7 @@ function testStride() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10690,6 +10712,7 @@ function testMend() {
     p.attrs.regen = 0;        // 关掉苔藓护符，避免它每帧偷回血污染计数
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11041,6 +11064,7 @@ function testThunder() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11389,6 +11413,7 @@ function testPeril() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11737,6 +11762,7 @@ function testDew() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12082,6 +12108,7 @@ function testStreak() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12474,6 +12501,7 @@ function testBestiary() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12842,6 +12870,7 @@ function testSkillDiff() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13245,6 +13274,7 @@ function testShoot() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13590,6 +13620,7 @@ function testGeneral() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13962,6 +13993,7 @@ function testEvade() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -14315,6 +14347,7 @@ function testTemper() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -14709,6 +14742,7 @@ function testSwarm() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -15120,6 +15154,7 @@ function testHunt() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -15503,6 +15538,7 @@ function testVenge() {
     w.time = w.tick / HZ;
     w.vengeNextTick = 0;
     w.ascendNextTick = 1e9;   // 登云诀 522s：testVenge 把 tick 推过 522，关掉免得开窗落箱
+    w.formsNextTick = 1e9;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
@@ -15883,6 +15919,7 @@ function testAscend() {
     w.time = w.tick / HZ;
     w.ascendNextTick = 0;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
+    w.formsNextTick = 1e9;
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
@@ -16241,6 +16278,7 @@ function testUnseal() {
     p.invuln = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -16579,6 +16617,7 @@ function testYongjin() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -16946,6 +16985,7 @@ function testJuling() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -17299,6 +17339,7 @@ function testOnehit() {
     w.time = w.tick / HZ;
     w.onehitNextTick = 0;
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀默认推远
+    w.formsNextTick = 1e9;
     SIM.tickOnehit(w);
   }
   function finish(w, kills) {
@@ -17716,6 +17757,7 @@ function testRetaliate() {
     p.attrs.crit = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18077,6 +18119,7 @@ function testStill() {
     // 所有既有机制（含踏罡诀）的排期一律推远，隔离本件的观测窗口。
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18452,6 +18495,7 @@ function testChain() {
     // 所有既有机制（含磐石诀）的排期一律推远，隔离本件的观测窗口。
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18812,6 +18856,7 @@ function testMelee() {
     p.rage = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19177,6 +19222,7 @@ function testArsenal() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19537,6 +19583,7 @@ function testHex() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19925,6 +19972,7 @@ function testCrush() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -20308,6 +20356,7 @@ function testEvolve() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -20705,6 +20754,7 @@ function testFinish() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -21117,6 +21167,7 @@ function testMomentum() {
     p.attrs.exec = 0;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -21535,6 +21586,7 @@ function testPurge() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -21973,6 +22025,7 @@ function testVigor() {
     p.hp = p.maxHp;
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -22368,6 +22421,7 @@ function testEdge() {
     p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -22744,6 +22798,7 @@ function testHoard() {
     p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -23169,6 +23224,7 @@ function testRelay() {
     p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -23566,6 +23622,7 @@ function testZonekill() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -23981,6 +24038,7 @@ function testEmber() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -24423,6 +24481,7 @@ function testSweep() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -24952,6 +25011,7 @@ function testIntercept() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -25445,6 +25505,7 @@ function testLone() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -25951,6 +26012,7 @@ function testConcert() {
     p.attrs.crit = 0;         // 不掺进暴击随机
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
+    w.formsNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -26372,4 +26434,356 @@ function testConcert() {
     wStepBefore.concertActive === 1 && wStepBefore.concertDone === 0 &&
     wStepBefore.pickups.length === 0,
     'active=' + wStepBefore.concertActive + ' done=' + wStepBefore.concertDone);
+}
+
+function testForms() {
+  console.log('[产品第 103 轮] 万象诀：到期清点武器槽里的攻击形态种类（形态广度轴）');
+  const P = C.FORMS;
+  const HZ = C.TICK_HZ;
+  const startTick = Math.round(P.startSec * HZ);
+  // 九种真实形态各取一把；第一把飞刃故意与后两把飞刃同 kind，用来验去重。
+  const FORM_IDS = [
+    'whip', 'nail', 'garlic', 'holy_water', 'thunder',
+    'homing_orb', 'boomerang', 'scripture', 'judge_hammer'
+  ];
+  const GATES = [
+    'meteor', 'challenger', 'summoner', 'healer', 'ley', 'pact', 'twin',
+    'lantern', 'devourer', 'boon', 'bell', 'merge', 'escort', 'market',
+    'cauldron', 'bounty', 'serenity', 'glean', 'forge', 'stride', 'mend',
+    'thunder', 'peril', 'dew', 'streak', 'bestiary', 'shoot', 'general',
+    'evade', 'temper', 'swarm', 'hunt', 'venge', 'ascend', 'unseal',
+    'yongjin', 'juling', 'onehit', 'retaliate', 'taga', 'still', 'chain',
+    'melee', 'arsenal', 'hex', 'crush', 'evolve', 'finish', 'momentum',
+    'purge', 'vigor', 'edge', 'hoard', 'relay', 'zonekill', 'ember',
+    'sweep', 'intercept', 'lone', 'concert', 'forms'
+  ];
+
+  function evs(w, t) {
+    return w.events.filter(function (e) { return e.type === t; });
+  }
+  function byKind(w, kind) {
+    return w.pickups.filter(function (it) { return it.kind === kind; });
+  }
+  // 隔离世界：其它机制全推远、清空武器槽，只留万象诀这一条轴。
+  function cleanWorld(seed) {
+    const w = SIM.createWorld({ seed: seed });
+    const p = w.player;
+    p.weapons.length = 0;
+    p.combos.length = 0;
+    p.passives.length = 0;
+    p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
+    p.invuln = 1e9;           // 怪碰不到玩家，排除受伤干扰
+    p.attrs.crit = 0;         // 不掺进暴击随机
+    w.nextWaveTick = 1e9;
+    for (let i = 0; i < GATES.length; i++) {
+      w[GATES[i] + 'NextTick'] = 1e9;
+    }
+    w.mobs.length = 0;
+    w.pickups.length = 0;
+    w.zones.length = 0;
+    w.events.length = 0;
+    SIM.setSelf(w, p);
+    return w;
+  }
+  function openWindow(w) {
+    w.tick = startTick;
+    w.time = w.tick / HZ;
+    w.formsNextTick = 0;
+    SIM.tickForms(w);
+  }
+  // 往自己的武器槽塞指定 id，默认 1 级：本件只看形态，不看等级。
+  function setForms(w, ids) {
+    const p = w.self || w.player;
+    p.weapons.length = 0;
+    for (let i = 0; i < ids.length; i++) {
+      p.weapons.push({ id: ids[i], level: 1, timer: 0, rt: {} });
+    }
+  }
+  function needForms(w, n) {
+    const ids = [];
+    for (let i = 0; i < n && i < FORM_IDS.length; i++) ids.push(FORM_IDS[i]);
+    setForms(w, ids);
+  }
+  function finish(w) {
+    w.time = w.formsDeadline + 0.01;
+    SIM.tickForms(w);
+  }
+  const kinds = {};
+  for (let i = 0; i < C.WEAPONS.length; i++) {
+    const k = C.WEAPON_MAP[C.WEAPONS[i].id].kind;
+    if (k) kinds[k] = 1;
+  }
+  const kindCount = Object.keys(kinds).length;
+
+  // ---------- 1. 表自洽 ----------
+  expect('首发帧不压在 30 秒波次网格上', P.startSec % 30 !== 0,
+    P.startSec + ' % 30 = ' + (P.startSec % 30));
+  expect('★同周期 132 秒的相位唯一（不与任何目标制挤在同一帧开窗）',
+    Object.keys(C).every(function (k) {
+      const t = C[k];
+      if (!t || typeof t !== 'object' || k === 'FORMS') return true;
+      return t.everySec !== 132 || !t.startSec ||
+        t.startSec % 132 !== P.startSec % 132;
+    }), 'phase=' + (P.startSec % 132));
+  expect('★★首发对局内必遇且晚于最长剧情关（不是假排期）',
+    P.startSec > 540 && P.startSec + P.windowSec < C.MATCH_SEC,
+    'start=' + P.startSec + ' match=' + C.MATCH_SEC);
+  expect('★形态门槛在真实武器表容量内（不是不可能完成的目标）',
+    P.needForms >= 2 && P.needForms <= kindCount && P.maxForms <= kindCount,
+    'need=' + P.needForms + ' max=' + P.maxForms + ' kinds=' + kindCount);
+  expect('形态目标按轮递增且封顶',
+    SIM.formsNeedFor(0) === P.needForms &&
+    SIM.formsNeedFor(1) === P.needForms + P.formStep &&
+    SIM.formsNeedFor(99) === P.maxForms,
+    '0=' + SIM.formsNeedFor(0) + ' 99=' + SIM.formsNeedFor(99));
+  expect('目标合法（首轮 3 种、逐轮 +1、6 种封顶）',
+    P.needForms >= 3 && P.formStep > 0 && P.maxForms >= P.needForms &&
+    P.windowSec === 30, 'need=' + P.needForms + ' max=' + P.maxForms);
+  expect('奖励仍是"一箱 + 零钱"（与前四十五件同口径）',
+    P.rewardChest >= 1 && P.rewardChest <= 2 && P.goldDrops >= 1 &&
+    P.rewardGold >= 1 && P.rewardGold <= 5,
+    'chest=' + P.rewardChest + ' gold=' + P.goldDrops + '×' + P.rewardGold);
+  expect('中文表名（与既有目标制一族一致）', P.name === '万象诀', P.name);
+  expect('★★与相邻目标制 EDGE/HOARD/CHAIN/CONCERT 相位都不同',
+    C.EDGE.startSec % 132 !== P.startSec % 132 &&
+    C.HOARD.startSec % 132 !== P.startSec % 132 &&
+    C.CHAIN.startSec % 132 !== P.startSec % 132 &&
+    C.CONCERT.startSec % 132 !== P.startSec % 132,
+    'forms=' + (P.startSec % 132));
+  const simSrc = FS.readFileSync(PATH.join(__dirname, '../shared/sim.js'), 'utf8');
+  expect('★九个服务端字段都被逻辑读到（没有写了没人读的死字段）',
+    ['formsNextTick', 'formsActive', 'formsNeed', 'formsKinds',
+      'formsDeadline', 'formsRounds', 'formsDone', 'formsFailed'].every(function (f) {
+      return (simSrc.match(new RegExp('w\\.' + f + '\\b', 'g')) || []).length >= 2;
+    }), 'src=' + simSrc.length);
+
+  // ---------- 2. 清点判据：只数自己的武器槽形态 ----------
+  const wJudge = cleanWorld(27300);
+  expect('空背包清点 0 种', SIM.countWeaponForms(wJudge) === 0);
+  needForms(wJudge, 1);
+  expect('一把一级武器也算一种（本件不问等级）',
+    SIM.countWeaponForms(wJudge) === 1, 'n=' + SIM.countWeaponForms(wJudge));
+  needForms(wJudge, P.needForms);
+  expect('★★三种不同形态达标', SIM.countWeaponForms(wJudge) >= P.needForms,
+    'n=' + SIM.countWeaponForms(wJudge));
+  setForms(wJudge, ['nail', 'heavy_ball', 'spirit_chain']);
+  expect('★★三把飞刃只算一种形态（按 kind 去重，不按兵器 id）',
+    SIM.countWeaponForms(wJudge) === 1, 'n=' + SIM.countWeaponForms(wJudge));
+  setForms(wJudge, ['whip', 'nail', 'heavy_ball', 'garlic']);
+  expect('★混合清点：飞刃去重后加近战弧与光环共三种',
+    SIM.countWeaponForms(wJudge) === 3, 'n=' + SIM.countWeaponForms(wJudge));
+  setForms(wJudge, ['whip', 'whip']);
+  expect('★同一把兵器重复带两把也只算一种',
+    SIM.countWeaponForms(wJudge) === 1, 'n=' + SIM.countWeaponForms(wJudge));
+  setForms(wJudge, ['blood_whip', 'nail', 'garlic']);
+  expect('★进化兵器占着武器槽，它的形态照样算一种',
+    SIM.countWeaponForms(wJudge) === 3, 'n=' + SIM.countWeaponForms(wJudge));
+  setForms(wJudge, ['no_such_weapon', 'no_such_weapon_2']);
+  expect('★未知兵器 id 不算形态', SIM.countWeaponForms(wJudge) === 0);
+  // 表里存在但没写 kind 的残缺条目也要挡住：否则「按 kind 去重」会把它当一种。
+  C.WEAPON_MAP.kindless_form_probe = { id: 'kindless_form_probe', name: '残缺兵器探针' };
+  setForms(wJudge, ['kindless_form_probe', 'whip']);
+  expect('★★兵器表里没写 kind 的残缺条目不算形态',
+    SIM.countWeaponForms(wJudge) === 1, 'n=' + SIM.countWeaponForms(wJudge));
+  delete C.WEAPON_MAP.kindless_form_probe;
+  setForms(wJudge, []);
+  wJudge.self.combos.push({ id: C.COMBOS[0].id, level: 3, timer: 0, rt: {} });
+  wJudge.self.passives.push({ id: C.PASSIVES[0].id, level: 3 });
+  expect('★★组合技与被动都不算（它们不占武器槽）',
+    SIM.countWeaponForms(wJudge) === 0, 'n=' + SIM.countWeaponForms(wJudge));
+  wJudge.players.push({ weapons: FORM_IDS.map(function (id) {
+    return { id: id, level: 1 };
+  }) });
+  expect('★★队友凑齐九种形态也不帮玩家达标',
+    SIM.countWeaponForms(wJudge) === 0, 'n=' + SIM.countWeaponForms(wJudge));
+
+  // ---------- 3. 时序与零实体 ----------
+  const wEarly = cleanWorld(27301);
+  SIM.tickForms(wEarly);
+  expect('到点前零轮零播报', wEarly.formsRounds === 0 &&
+    evs(wEarly, 'forms_start').length === 0);
+  wEarly.tick = startTick - 1;
+  wEarly.time = wEarly.tick / HZ;
+  wEarly.formsNextTick = 0;
+  SIM.tickForms(wEarly);
+  expect('★★首发前一帧即使排期归零也不开窗', wEarly.formsActive === 0 &&
+    evs(wEarly, 'forms_start').length === 0);
+  const wOpen = cleanWorld(27302);
+  openWindow(wOpen);
+  expect('到点开窗一次', wOpen.formsActive === 1 && wOpen.formsRounds === 1 &&
+    evs(wOpen, 'forms_start').length === 1);
+  const st = evs(wOpen, 'forms_start')[0];
+  expect('开局提示一次说清三件事（事件恰好四键）',
+    st && Object.keys(st).length === 4 && st.need === P.needForms &&
+    st.sec === P.windowSec && st.round === 1, JSON.stringify(st));
+  expect('deadline 零漂移 + 下一轮排期正确',
+    wOpen.formsDeadline === startTick / HZ + P.windowSec &&
+    wOpen.formsNextTick === startTick + Math.round(P.everySec * HZ),
+    'deadline=' + wOpen.formsDeadline + ' next=' + wOpen.formsNextTick);
+  expect('★★开窗不生成怪球圈（零实体）',
+    wOpen.mobs.length === 0 && wOpen.pickups.length === 0 && wOpen.zones.length === 0);
+  SIM.tickForms(wOpen);
+  expect('同帧不重复开窗', wOpen.formsRounds === 1 &&
+    evs(wOpen, 'forms_start').length === 1);
+  const wNull = cleanWorld(27303);
+  wNull.tick = startTick;
+  wNull.time = wNull.tick / HZ;
+  wNull.formsNextTick = null;
+  SIM.tickForms(wNull);
+  expect('★null 排期字段不开窗', wNull.formsRounds === 0 &&
+    wNull.formsActive === 0);
+  const wBad = cleanWorld(27304);
+  openWindow(wBad);
+  wBad.formsNeed = 0;
+  needForms(wBad, kindCount);
+  finish(wBad);
+  expect('★异常 need=0 不开赏不误判达成', wBad.formsDone === 0 &&
+    wBad.formsFailed === 1 && wBad.pickups.length === 0);
+  const wBad2 = cleanWorld(27305);
+  openWindow(wBad2);
+  wBad2.formsNeed = Infinity;
+  needForms(wBad2, kindCount);
+  finish(wBad2);
+  expect('★异常 need=Infinity 也不白送', wBad2.formsDone === 0 &&
+    wBad2.pickups.length === 0, 'done=' + wBad2.formsDone);
+
+  // ---------- 4. 只认到期那一刻 ----------
+  const wOut = cleanWorld(27306);
+  needForms(wOut, kindCount);
+  SIM.tickForms(wOut);
+  expect('★★窗口外背包再满也不给奖',
+    wOut.formsDone === 0 && wOut.formsActive === 0 && wOut.pickups.length === 0);
+  const wMid = cleanWorld(27307);
+  openWindow(wMid);
+  needForms(wMid, P.needForms);
+  SIM.tickForms(wMid);
+  expect('★★到期前一帧不结算（中途凑齐不算）',
+    wMid.formsDone === 0 && wMid.formsActive === 1 &&
+    wMid.pickups.length === 0, 'done=' + wMid.formsDone);
+  const wSwap = cleanWorld(27308);
+  openWindow(wSwap);
+  needForms(wSwap, P.needForms);
+  setForms(wSwap, ['whip']);
+  finish(wSwap);
+  expect('★★中途换掉形态，到期只剩一种照样落空',
+    wSwap.formsDone === 0 && wSwap.formsFailed === 1 &&
+    wSwap.pickups.length === 0, 'kinds=' + wSwap.formsKinds);
+  const wSame = cleanWorld(27309);
+  openWindow(wSame);
+  setForms(wSame, ['nail', 'heavy_ball', 'spirit_chain']);
+  finish(wSame);
+  expect('★★三把飞刃凑不出三种形态（本件最核心反向断言）',
+    wSame.formsDone === 0 && wSame.formsKinds === 1 &&
+    wSame.pickups.length === 0, 'kinds=' + wSame.formsKinds);
+  const wShort = cleanWorld(27310);
+  openWindow(wShort);
+  needForms(wShort, P.needForms - 1);
+  finish(wShort);
+  expect('★★达标前一步不提前发奖', wShort.formsDone === 0 &&
+    wShort.pickups.length === 0, 'done=' + wShort.formsDone);
+  const wDone = cleanWorld(27311);
+  openWindow(wDone);
+  needForms(wDone, P.needForms);
+  finish(wDone);
+  expect('★达标当帧恰好一箱四金币且落脚下',
+    wDone.formsDone === 1 && byKind(wDone, 'chest').length === P.rewardChest &&
+    byKind(wDone, 'gold').length === P.goldDrops &&
+    Math.round(byKind(wDone, 'chest')[0].x) === Math.round(wDone.self.x),
+    'chest=' + byKind(wDone, 'chest').length + ' gold=' + byKind(wDone, 'gold').length);
+  const dEv = evs(wDone, 'forms_done')[0];
+  expect('达成播报数字来自事件本身（事件恰好七键）',
+    dEv && Object.keys(dEv).length === 7 && dEv.got === P.needForms &&
+    dEv.need === P.needForms && dEv.gold === P.goldDrops * P.rewardGold,
+    JSON.stringify(dEv));
+  expect('★★达标后再清点不二次发',
+    wDone.formsDone === 1 && byKind(wDone, 'chest').length === P.rewardChest);
+  SIM.tickForms(wDone);
+  expect('★★到期同帧不重开（nextTick 闸）',
+    wDone.formsRounds === 1 && wDone.formsActive === 0 &&
+    evs(wDone, 'forms_start').length === 1,
+    'rounds=' + wDone.formsRounds + ' active=' + wDone.formsActive);
+  const wNext = cleanWorld(27312);
+  openWindow(wNext);
+  needForms(wNext, P.needForms);
+  finish(wNext);
+  wNext.tick = wNext.formsNextTick;
+  wNext.time = wNext.tick / HZ;
+  SIM.tickForms(wNext);
+  expect('下一轮目标递增且计数清零',
+    wNext.formsActive === 1 &&
+    wNext.formsNeed === P.needForms + P.formStep &&
+    wNext.formsKinds === 0, 'need=' + wNext.formsNeed);
+  const wFail = cleanWorld(27313);
+  openWindow(wFail);
+  finish(wFail);
+  expect('落空零奖励不责备',
+    wFail.formsFailed === 1 && wFail.formsDone === 0 &&
+    wFail.pickups.length === 0 &&
+    evs(wFail, 'forms_fail')[0].left === P.needForms);
+  needForms(wFail, kindCount);
+  finish(wFail);
+  expect('★★落空后再凑齐也不补发', wFail.formsDone === 0 &&
+    wFail.pickups.length === 0);
+  const wStory = cleanWorld(27314);
+  wStory.storyStage = { id: 'ch6' };
+  wStory.tick = startTick;
+  wStory.time = wStory.tick / HZ;
+  wStory.formsNextTick = 0;
+  SIM.tickForms(wStory);
+  expect('★★剧情关连开窗都没有', wStory.formsRounds === 0 &&
+    evs(wStory, 'forms_start').length === 0);
+  const wStory2 = cleanWorld(27315);
+  openWindow(wStory2);
+  wStory2.storyStage = { id: 'ch6' };
+  needForms(wStory2, kindCount);
+  finish(wStory2);
+  expect('★★强行开窗后剧情关也不结算（两个闸门都钉）',
+    wStory2.formsDone === 0 && wStory2.formsFailed === 0 &&
+    wStory2.pickups.length === 0,
+    'done=' + wStory2.formsDone + ' fail=' + wStory2.formsFailed);
+
+  // ---------- 5. 零随机与真实 step 调用点 ----------
+  const wRng = cleanWorld(27316);
+  const rng0 = wRng.rngState;
+  openWindow(wRng);
+  needForms(wRng, kindCount);
+  finish(wRng);
+  expect('★开窗/清点/达标发奖全过程一个 nextRand 都不抽',
+    wRng.rngState === rng0, 'rng=' + wRng.rngState);
+  const wStep = cleanWorld(27317);
+  wStep.formsNextTick = 0;
+  wStep.tick = startTick - 1;
+  wStep.time = wStep.tick / HZ;
+  SIM.step(wStep, { mx: 0, my: 0 });
+  expect('★真实 step 跨首发帧也开窗（钉 step 调用点）',
+    wStep.formsActive === 1 && evs(wStep, 'forms_start').length === 1,
+    'active=' + wStep.formsActive);
+  const wStepMid = cleanWorld(27318);
+  openWindow(wStepMid);
+  needForms(wStepMid, P.needForms);
+  // ★step 自己先把 tick +1 再换算 time，所以 "-2" 才是「到期前的最后一帧」。
+  wStepMid.tick = Math.round(wStepMid.formsDeadline * HZ) - 2;
+  SIM.step(wStepMid, { mx: 0, my: 0 });
+  expect('★★真实 step 在到期前不结算',
+    wStepMid.formsActive === 1 && wStepMid.formsDone === 0 &&
+    wStepMid.pickups.length === 0,
+    'active=' + wStepMid.formsActive + ' done=' + wStepMid.formsDone);
+  const wStepDone = cleanWorld(27319);
+  openWindow(wStepDone);
+  needForms(wStepDone, P.needForms);
+  wStepDone.tick = Math.round(wStepDone.formsDeadline * HZ);
+  SIM.step(wStepDone, { mx: 0, my: 0 });
+  expect('★★真实 step 走到 deadline 按形态数结算（钉调用点）',
+    wStepDone.formsActive === 0 && wStepDone.formsDone === 1 &&
+    wStepDone.formsFailed === 0,
+    'active=' + wStepDone.formsActive + ' done=' + wStepDone.formsDone);
+  const wStepFail = cleanWorld(27320);
+  openWindow(wStepFail);
+  needForms(wStepFail, P.needForms - 1);
+  wStepFail.tick = Math.round(wStepFail.formsDeadline * HZ);
+  SIM.step(wStepFail, { mx: 0, my: 0 });
+  expect('★★真实 step 到期形态不够只落空不白送',
+    wStepFail.formsActive === 0 && wStepFail.formsDone === 0 &&
+    wStepFail.formsFailed === 1 && wStepFail.pickups.length === 0,
+    'fail=' + wStepFail.formsFailed);
 }

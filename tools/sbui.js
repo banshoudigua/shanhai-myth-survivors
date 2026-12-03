@@ -221,7 +221,7 @@ async function main() {
   // 造一个「配方已齐」的场景：直接给玩家发两件 5 级武器
   await evalJS(send, `(function(){
     var g = window.VS_GAME;
-    g.hud.weapons = [{id:'whip',name:'铁鞭',level:5,evolved:false},{id:'garlic',name:'蒜雾',level:5,evolved:false}];
+    g.hud.weapons = [{id:'whip',name:'刑天干戚',level:5,evolved:false},{id:'garlic',name:'艾草熏烟',level:5,evolved:false}];
     return 1;
   })()`);
   await sleep(400);
@@ -238,14 +238,16 @@ async function main() {
   const whipRow = await evalJS(send, `(function(){
     var l = Array.prototype.slice.call(document.querySelectorAll(".sb-item"));
     for (var i=0;i<l.length;i++){
-      if ((l[i].innerText||"").indexOf("铁鞭") >= 0 && l[i].className.indexOf("owned") >= 0) {
+      if ((l[i].innerText||"").indexOf("刑天干戚") >= 0 && l[i].className.indexOf("owned") >= 0) {
         return l[i].innerText.replace(/\\s+/g," ").trim().slice(0,160);
       }
     }
     return null;
   })()`);
-  ok('铁鞭那条显示 Lv5、且带出「起始」与「组合」交叉信息',
-    !!whipRow && whipRow.indexOf('Lv5') >= 0 && whipRow.indexOf('猎魔人') >= 0 &&
+  // ★神话化后武器/角色都改了名：断言必须钉现名，不能靠旧名"恰好找不到"来假绿。
+  ok('刑天干戚那条显示 Lv5、且带出「起始」与「组合」交叉信息',
+    !!whipRow && whipRow.indexOf('Lv5') >= 0 &&
+    whipRow.indexOf('起始刑天 的初始武器') >= 0 &&
     whipRow.indexOf('血雾领域') >= 0, whipRow);
 
   // 回组合技页验配方
@@ -267,7 +269,7 @@ async function main() {
   })()`);
   ok('血雾领域被标成「已齐」（两件 5 级齐了）', comboReady && comboReady.ready === true,
     JSON.stringify(comboReady));
-  ok('血雾领域条目的文案正确', comboReady && comboReady.text.indexOf('铁鞭 Lv5') >= 0 &&
+  ok('血雾领域条目的文案正确', comboReady && comboReady.text.indexOf('刑天干戚 Lv5') >= 0 &&
     comboReady.text.indexOf('已齐') >= 0, comboReady && comboReady.text);
 
   const shot2 = await send('Page.captureScreenshot', { format: 'png' });

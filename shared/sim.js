@@ -1789,6 +1789,21 @@
       concertDone: 0,
       concertFailed: 0,
 
+      // ---------- 万象诀（产品第 103 轮：到期清点武器形态种类）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.formsNextTick`）
+      formsNextTick: 0,
+      formsActive: 0,
+      // 本轮要几种形态 / 到期实测几种形态
+      formsNeed: 0,
+      formsKinds: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      formsDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      formsRounds: 0,
+      formsDone: 0,
+      formsFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -6884,6 +6899,106 @@
     w.events.push({
       type: 'concert_start', need: w.concertNeed, sec: P.windowSec,
       sources: P.needSources, round: w.concertRounds
+    });
+  }
+
+  // ============================================================
+  // 万象诀（产品第 103 轮：到期那一刻背包里有几种攻击形态）
+  // ============================================================
+
+  // 某一轮要凑齐几种形态：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function formsNeedFor(roundIndex) {
+    const P = C.FORMS;
+    if (!P) return 0;
+    return Math.min(P.maxForms, P.needForms + (roundIndex || 0) * P.formStep);
+  }
+
+  // 只数**当前上下文玩家自己**的武器槽形态：
+  // ★按 WEAPON_MAP[id].kind 去重（三把飞刃只算一种），不按兵器 id、不看等级；
+  // ★组合技在 p.combos、被动在 p.passives、队友在 w.players，三者都不算；
+  // ★未知 id 与没写 kind 的残缺兵器不算；不用映射，直接数组去重。
+  function countWeaponForms(w) {
+    const p = w.self || w.player;
+    if (!p || !p.weapons || !C.WEAPON_MAP) return 0;
+    const seen = [];
+    for (let i = 0; i < p.weapons.length; i++) {
+      const own = p.weapons[i];
+      if (!own) continue;
+      const def = C.WEAPON_MAP[own.id];
+      if (!def || !def.kind) continue;
+      if (seen.indexOf(def.kind) < 0) seen.push(def.kind);
+    }
+    return seen.length;
+  }
+
+  // 每帧调一次（step 紧挨合兵诀）。开窗/到期结算/发奖都在这里。
+  // ★与前四十五件里所有"数击杀"的件不同：本件一眼都不看战斗过程，
+  //   只在 deadline 那一帧清点背包；窗口第一秒凑齐、到期前换掉，照样落空。
+  // ★剧情关逐关手工配平，一律不挂；整段不许碰 nextRand。
+  function tickForms(w) {
+    const P = C.FORMS;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.formsNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.formsActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.formsNeed) || w.formsNeed <= 0) {
+        w.formsActive = 0;
+        w.formsFailed = (w.formsFailed || 0) + 1;
+        w.events.push({ type: 'forms_fail', need: w.formsNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点：中途凑齐又换掉不算数。
+      if (w.time < w.formsDeadline) return;
+      w.formsKinds = countWeaponForms(w);
+      w.formsActive = 0;
+      if (w.formsKinds >= w.formsNeed) {
+        w.formsDone = (w.formsDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'forms_done', got: w.formsKinds, need: w.formsNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 到期没凑齐：★什么都不给，且不责备（与前面四十五件同口径）。
+      w.formsFailed = (w.formsFailed || 0) + 1;
+      w.events.push({
+        type: 'forms_fail', need: w.formsNeed, got: w.formsKinds,
+        left: Math.max(0, w.formsNeed - w.formsKinds)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.formsNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.formsNextTick) return;
+
+    w.formsRounds = (w.formsRounds || 0) + 1;
+    w.formsActive = 1;
+    w.formsNeed = formsNeedFor(w.formsRounds - 1);
+    w.formsKinds = 0;
+    w.formsDeadline = w.time + P.windowSec;
+    w.formsNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'forms_start', need: w.formsNeed, sec: P.windowSec,
+      round: w.formsRounds
     });
   }
 
@@ -13508,6 +13623,11 @@
     //   本段统一开窗/到期发奖，零实体、零随机；一把兵器打到底不算。
     tickConcert(w);
 
+    // 【万象诀】目标制零实体第四十六件，紧挨合兵诀 —— 前面全在数击杀过程，
+    //   这里只问到期那一刻自己的武器槽里凑齐几种攻击形态。★不看成色、不看等级、
+    //   不问队友；按 WEAPON_MAP 的 kind 去重，本段统一开窗/到期发奖，零随机。
+    tickForms(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14466,6 +14586,12 @@
     onConcertHit: onConcertHit,
     onConcertKill: onConcertKill,
     tickConcert: tickConcert,
+    // 产品第 103 轮：万象诀（到期清点武器形态种类）——三入口导出，测试既能
+    //   精确喂背包验去重/队友/组合技/被动这些闸门，也能走真实 step 钉住
+    //   调用点与 deadline 结算。
+    formsNeedFor: formsNeedFor,
+    countWeaponForms: countWeaponForms,
+    tickForms: tickForms,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
