@@ -1447,6 +1447,7 @@ testIntercept();console.log('');
 testLone();console.log('');
 testConcert();console.log('');
 testForms();console.log('');
+testSynergy();console.log('');
 
 // ============================================================
 // 第八十一轮：踏罡诀（目标制零实体第二十五件，全新轴「四方站位覆盖」）
@@ -1474,6 +1475,7 @@ function testTaga() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -3192,6 +3194,7 @@ function testRage() {
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
     w.strideNextTick = 1e9;  // 第五十九轮：逐日步 354s 开窗，默认推远
@@ -3405,6 +3408,7 @@ function testMoon() {
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
     w.strideNextTick = 1e9;  // 第五十九轮：逐日步 354s 开窗，默认推远
@@ -3669,6 +3673,7 @@ function testMeteor() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     SIM.setSelf(w, p);
     return w;
@@ -4299,6 +4304,7 @@ function testLey() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -4719,6 +4725,7 @@ function testPact() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5027,6 +5034,7 @@ function testTwins() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5330,6 +5338,7 @@ function testLantern() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -5735,6 +5744,7 @@ function testDevourer() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -6129,6 +6139,7 @@ function testBoon() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -6558,6 +6569,7 @@ function testBell() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -7085,6 +7097,7 @@ function testMerge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -7616,6 +7629,7 @@ function testEscort() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8031,6 +8045,7 @@ function testMarket() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8461,6 +8476,7 @@ function testCauldron() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -8842,6 +8858,7 @@ function testBounty() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -9136,6 +9153,7 @@ function testHealer() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.leyNextTick = 1e9;
@@ -9432,6 +9450,7 @@ function testSerenity() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -9708,6 +9727,7 @@ function testGlean() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10034,6 +10054,7 @@ function testForge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10367,6 +10388,7 @@ function testStride() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -10713,6 +10735,7 @@ function testMend() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11065,6 +11088,7 @@ function testThunder() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11414,6 +11438,7 @@ function testPeril() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -11763,6 +11788,7 @@ function testDew() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12109,6 +12135,7 @@ function testStreak() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12502,6 +12529,7 @@ function testBestiary() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -12871,6 +12899,7 @@ function testSkillDiff() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13275,6 +13304,7 @@ function testShoot() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13621,6 +13651,7 @@ function testGeneral() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -13994,6 +14025,7 @@ function testEvade() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -14348,6 +14380,7 @@ function testTemper() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -14743,6 +14776,7 @@ function testSwarm() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -15155,6 +15189,7 @@ function testHunt() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -15539,6 +15574,7 @@ function testVenge() {
     w.vengeNextTick = 0;
     w.ascendNextTick = 1e9;   // 登云诀 522s：testVenge 把 tick 推过 522，关掉免得开窗落箱
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
@@ -15920,6 +15956,7 @@ function testAscend() {
     w.ascendNextTick = 0;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
     w.onehitNextTick = 1e9; // 第七十八轮：崩山诀 576s 开窗，默认推远
@@ -16279,6 +16316,7 @@ function testUnseal() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -16618,6 +16656,7 @@ function testYongjin() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -16986,6 +17025,7 @@ function testJuling() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -17340,6 +17380,7 @@ function testOnehit() {
     w.onehitNextTick = 0;
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀默认推远
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     SIM.tickOnehit(w);
   }
   function finish(w, kills) {
@@ -17758,6 +17799,7 @@ function testRetaliate() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18120,6 +18162,7 @@ function testStill() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18496,6 +18539,7 @@ function testChain() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -18857,6 +18901,7 @@ function testMelee() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19223,6 +19268,7 @@ function testArsenal() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19584,6 +19630,7 @@ function testHex() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -19973,6 +20020,7 @@ function testCrush() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -20357,6 +20405,7 @@ function testEvolve() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -20755,6 +20804,7 @@ function testFinish() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -21168,6 +21218,7 @@ function testMomentum() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -21587,6 +21638,7 @@ function testPurge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -22026,6 +22078,7 @@ function testVigor() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -22422,6 +22475,7 @@ function testEdge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -22799,6 +22853,7 @@ function testHoard() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -23225,6 +23280,7 @@ function testRelay() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -23623,6 +23679,7 @@ function testZonekill() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -24039,6 +24096,7 @@ function testEmber() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -24482,6 +24540,7 @@ function testSweep() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -25012,6 +25071,7 @@ function testIntercept() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -25506,6 +25566,7 @@ function testLone() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -26013,6 +26074,7 @@ function testConcert() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
     w.healerNextTick = 1e9;
@@ -26786,4 +26848,388 @@ function testForms() {
     wStepFail.formsActive === 0 && wStepFail.formsDone === 0 &&
     wStepFail.formsFailed === 1 && wStepFail.pickups.length === 0,
     'fail=' + wStepFail.formsFailed);
+}
+
+function testSynergy() {
+  console.log('[产品第 104 轮] 同心诀：只用组合技亲手收妖（组合技专属轴）');
+  const P = C.SYNERGY;
+  const HZ = C.TICK_HZ;
+  const startTick = Math.round(P.startSec * HZ);
+  // 真实组合技表前五件：第五轮封顶要 5 只，表容量够用。
+  const COMBO_IDS = [
+    'combo_blood_mist', 'combo_holy_storm', 'combo_blade_cyclone',
+    'combo_starfall', 'combo_orbit_guard'
+  ];
+  const GATES = [
+    'meteor', 'challenger', 'summoner', 'healer', 'ley', 'pact', 'twin',
+    'lantern', 'devourer', 'boon', 'bell', 'merge', 'escort', 'market',
+    'cauldron', 'bounty', 'serenity', 'glean', 'forge', 'stride', 'mend',
+    'thunder', 'peril', 'dew', 'streak', 'bestiary', 'shoot', 'general',
+    'evade', 'temper', 'swarm', 'hunt', 'venge', 'ascend', 'unseal',
+    'yongjin', 'juling', 'onehit', 'retaliate', 'taga', 'still', 'chain',
+    'melee', 'arsenal', 'hex', 'crush', 'evolve', 'finish', 'momentum',
+    'purge', 'vigor', 'edge', 'hoard', 'relay', 'zonekill', 'ember',
+    'sweep', 'intercept', 'lone', 'concert', 'forms', 'synergy'
+  ];
+
+  function evs(w, t) {
+    return w.events.filter(function (e) { return e.type === t; });
+  }
+  function byKind(w, kind) {
+    return w.pickups.filter(function (it) { return it.kind === kind; });
+  }
+  // 隔离世界：其它机制全推远、清空武器与组合技，只留同心诀这一条轴。
+  function cleanWorld(seed) {
+    const w = SIM.createWorld({ seed: seed });
+    const p = w.player;
+    p.weapons.length = 0;
+    p.combos.length = 0;
+    p.passives.length = 0;
+    p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
+    p.invuln = 1e9;           // 怪碰不到玩家，排除受伤干扰
+    p.attrs.crit = 0;         // 不掺进暴击随机
+    w.nextWaveTick = 1e9;
+    for (let i = 0; i < GATES.length; i++) {
+      w[GATES[i] + 'NextTick'] = 1e9;
+    }
+    w.mobs.length = 0;
+    w.pickups.length = 0;
+    w.zones.length = 0;
+    w.events.length = 0;
+    SIM.setSelf(w, p);
+    return w;
+  }
+  function openWindow(w) {
+    w.tick = startTick;
+    w.time = w.tick / HZ;
+    w.synergyNextTick = 0;
+    SIM.tickSynergy(w);
+  }
+  // 精确喂击杀：验状态机与闸门本身，不掺掉落/暴击这些无关随机。
+  function feed(w, opt) {
+    const o = opt || {};
+    SIM.onSynergyKill(w,
+      o.src === undefined ? COMBO_IDS[0] : o.src,
+      !!o.isWorld,
+      o.directKill === undefined ? true : o.directKill);
+  }
+  function feedNeed(w, n) {
+    for (let i = 0; i < n; i++) feed(w);
+  }
+  function finish(w) {
+    w.time = w.synergyDeadline + 0.01;
+    SIM.tickSynergy(w);
+  }
+  function mob(w) {
+    return {
+      def: { id: 'corpse', tier: 'normal' }, alive: true,
+      x: w.self.x + 60, y: w.self.y, hp: 100, maxHp: 100
+    };
+  }
+  // 真实 damageMob→killMob 链路：一击收掉，专验来源与调用点。
+  function realKill(w, src) {
+    const m = mob(w);
+    w.mobs.length = 0;
+    w.mobs.push(m);
+    SIM.damageMob(w, m, 99999, 0, 0, src);
+    return m;
+  }
+
+  // ---------- 1. 表自洽 ----------
+  expect('首发帧不压在 30 秒波次网格上', P.startSec % 30 !== 0,
+    P.startSec + ' % 30 = ' + (P.startSec % 30));
+  expect('★同周期 132 秒的相位唯一（不与任何目标制挤在同一帧开窗）',
+    Object.keys(C).every(function (k) {
+      const t = C[k];
+      if (!t || typeof t !== 'object' || k === 'SYNERGY') return true;
+      return t.everySec !== 132 || !t.startSec ||
+        t.startSec % 132 !== P.startSec % 132;
+    }), 'phase=' + (P.startSec % 132));
+  expect('★★首发对局内必遇且晚于最长剧情关（不是假排期）',
+    P.startSec > 540 && P.startSec + P.windowSec < C.MATCH_SEC,
+    'start=' + P.startSec + ' match=' + C.MATCH_SEC);
+  expect('★目标在真实组合技表容量内（不是不可能完成的目标）',
+    P.needKills >= 2 && P.needKills <= C.COMBOS.length &&
+    P.maxKills <= C.COMBOS.length && COMBO_IDS.length >= P.maxKills,
+    'need=' + P.needKills + ' max=' + P.maxKills + ' combos=' + C.COMBOS.length);
+  expect('同心目标按轮递增且封顶',
+    SIM.synergyNeedFor(0) === P.needKills &&
+    SIM.synergyNeedFor(1) === P.needKills + P.killStep &&
+    SIM.synergyNeedFor(99) === P.maxKills,
+    '0=' + SIM.synergyNeedFor(0) + ' 99=' + SIM.synergyNeedFor(99));
+  expect('目标合法（首轮 2 只、逐轮 +1、5 只封顶）',
+    P.needKills >= 2 && P.killStep > 0 && P.maxKills >= P.needKills &&
+    P.windowSec === 30, 'need=' + P.needKills + ' max=' + P.maxKills);
+  expect('奖励仍是"一箱 + 零钱"（与同族一致）',
+    P.rewardChest >= 1 && P.rewardChest <= 2 && P.goldDrops >= 1 &&
+    P.rewardGold >= 1 && P.rewardGold <= 5,
+    'chest=' + P.rewardChest + ' gold=' + P.goldDrops + '×' + P.rewardGold);
+  expect('中文表名（与既有目标制一族一致）', P.name === '同心诀', P.name);
+  expect('★★与相邻窗口事件 FORMS/CHAIN/EVOLVE/CONCERT 相位都不同',
+    C.FORMS.startSec % 132 !== P.startSec % 132 &&
+    C.CHAIN.startSec % 132 !== P.startSec % 132 &&
+    C.EVOLVE.startSec % 132 !== P.startSec % 132 &&
+    C.CONCERT.startSec % 132 !== P.startSec % 132,
+    'synergy=' + (P.startSec % 132));
+  const simSrc = FS.readFileSync(PATH.join(__dirname, '../shared/sim.js'), 'utf8');
+  expect('★八个服务端字段都被逻辑读到（没有写了没人读的死字段）',
+    ['synergyNextTick', 'synergyActive', 'synergyNeed', 'synergyKills',
+      'synergyDeadline', 'synergyRounds', 'synergyDone', 'synergyFailed'].every(function (f) {
+      return (simSrc.match(new RegExp('w\\.' + f + '\\b', 'g')) || []).length >= 2;
+    }), 'src=' + simSrc.length);
+
+  // ---------- 2. 来源判据本身 ----------
+  expect('★真实组合技 id 算组合技来源', SIM.comboSourceOk(COMBO_IDS[0]));
+  expect('★★基础兵器不算组合技来源', !SIM.comboSourceOk('whip') &&
+    !SIM.comboSourceOk('bone_spike'));
+  expect('★★进化兵器不算组合技来源（与化形诀正面对照）',
+    !SIM.comboSourceOk('blood_whip'));
+  expect('★★天火/灵泉/引魂灯收尾不算组合技来源',
+    !SIM.comboSourceOk('meteor') && !SIM.comboSourceOk('ley') &&
+    !SIM.comboSourceOk('lantern'));
+  expect('★★荆棘/空来源/未知来源都不算组合技来源',
+    !SIM.comboSourceOk('thorns') && !SIM.comboSourceOk('') &&
+    !SIM.comboSourceOk('unknown_weapon'));
+
+  // ---------- 3. 时序与零实体 ----------
+  const wEarly = cleanWorld(27400);
+  SIM.tickSynergy(wEarly);
+  expect('到点前零轮零播报', wEarly.synergyRounds === 0 &&
+    evs(wEarly, 'synergy_start').length === 0);
+  wEarly.tick = startTick - 1;
+  wEarly.time = wEarly.tick / HZ;
+  wEarly.synergyNextTick = 0;
+  SIM.tickSynergy(wEarly);
+  expect('★★首发前一帧即使排期归零也不开窗', wEarly.synergyActive === 0 &&
+    evs(wEarly, 'synergy_start').length === 0);
+  const wOpen = cleanWorld(27401);
+  openWindow(wOpen);
+  expect('到点开窗一次', wOpen.synergyActive === 1 &&
+    wOpen.synergyRounds === 1 && evs(wOpen, 'synergy_start').length === 1);
+  const st = evs(wOpen, 'synergy_start')[0];
+  expect('开局提示一次说清三件事（事件恰好四键）',
+    st && Object.keys(st).length === 4 && st.need === P.needKills &&
+    st.sec === P.windowSec && st.round === 1, JSON.stringify(st));
+  expect('deadline 零漂移 + 下一轮排期正确',
+    wOpen.synergyDeadline === startTick / HZ + P.windowSec &&
+    wOpen.synergyNextTick === startTick + Math.round(P.everySec * HZ),
+    'deadline=' + wOpen.synergyDeadline + ' next=' + wOpen.synergyNextTick);
+  expect('★★开窗不生成怪球圈（零实体）',
+    wOpen.mobs.length === 0 && wOpen.pickups.length === 0 && wOpen.zones.length === 0);
+  SIM.tickSynergy(wOpen);
+  expect('同帧不重复开窗', wOpen.synergyRounds === 1 &&
+    evs(wOpen, 'synergy_start').length === 1);
+  const wNull = cleanWorld(27402);
+  wNull.tick = startTick;
+  wNull.time = wNull.tick / HZ;
+  wNull.synergyNextTick = null;
+  SIM.tickSynergy(wNull);
+  expect('★null 排期字段不开窗', wNull.synergyRounds === 0 &&
+    wNull.synergyActive === 0);
+  const wBad = cleanWorld(27403);
+  openWindow(wBad);
+  wBad.synergyNeed = 0;
+  feed(wBad);
+  finish(wBad);
+  expect('★异常 need=0 不开赏不误判达成，钩子也不计数', wBad.synergyDone === 0 &&
+    wBad.synergyFailed === 1 && wBad.synergyKills === 0 &&
+    wBad.pickups.length === 0, 'kills=' + wBad.synergyKills);
+  const wBad2 = cleanWorld(27404);
+  openWindow(wBad2);
+  wBad2.synergyNeed = Infinity;
+  feedNeed(wBad2, P.needKills);
+  finish(wBad2);
+  expect('★异常 need=Infinity 也不白送', wBad2.synergyDone === 0 &&
+    wBad2.pickups.length === 0, 'done=' + wBad2.synergyDone);
+
+  // ---------- 4. 五道闸与进度 ----------
+  const wOut = cleanWorld(27405);
+  feedNeed(wOut, P.needKills);
+  expect('★★窗口外组合技击杀不算', wOut.synergyKills === 0,
+    'kills=' + wOut.synergyKills);
+  const wStory = cleanWorld(27406);
+  openWindow(wStory);
+  wStory.storyStage = { id: 'ch6' };
+  feed(wStory);
+  expect('★★剧情关钩子不算', wStory.synergyKills === 0,
+    'kills=' + wStory.synergyKills);
+  const wWorld = cleanWorld(27407);
+  openWindow(wWorld);
+  feed(wWorld, { isWorld: true });
+  expect('★★世界伤害收尾不算白送', wWorld.synergyKills === 0,
+    'kills=' + wWorld.synergyKills);
+  const wIndirect = cleanWorld(27408);
+  openWindow(wIndirect);
+  feed(wIndirect, { directKill: false });
+  expect('★★非直接击杀不算（灼烧磨死天然走这条路）',
+    wIndirect.synergyKills === 0, 'kills=' + wIndirect.synergyKills);
+  const wBase = cleanWorld(27409);
+  openWindow(wBase);
+  feed(wBase, { src: 'whip' });
+  feed(wBase, { src: 'blood_whip' });
+  expect('★★基础兵器与进化兵器收妖都不算（本件核心反向断言）',
+    wBase.synergyKills === 0, 'kills=' + wBase.synergyKills);
+  const wSrc = cleanWorld(27410);
+  openWindow(wSrc);
+  feed(wSrc, { src: 'thorns' });
+  feed(wSrc, { src: '' });
+  feed(wSrc, { src: 'unknown_weapon' });
+  feed(wSrc, { src: 'meteor' });
+  expect('★★荆棘/空/未知/天火来源收尾都不算',
+    wSrc.synergyKills === 0, 'kills=' + wSrc.synergyKills);
+  const wCombo = cleanWorld(27411);
+  openWindow(wCombo);
+  feed(wCombo, { src: COMBO_IDS[1] });
+  expect('正向对照：真组合技收掉一只算一只',
+    wCombo.synergyKills === 1, 'kills=' + wCombo.synergyKills);
+  feed(wCombo, { src: COMBO_IDS[0] });
+  expect('★换一种组合技继续累计，不按 id 去重',
+    wCombo.synergyKills === 2, 'kills=' + wCombo.synergyKills);
+  finish(wCombo);
+  const afterRound = wCombo.synergyKills;
+  feedNeed(wCombo, 3);
+  expect('本轮结束后再喂不计数', wCombo.synergyKills === afterRound,
+    'kills=' + wCombo.synergyKills);
+
+  // ---------- 5. 达标 / 落空 / 异常 ----------
+  const wDone = cleanWorld(27412);
+  openWindow(wDone);
+  feedNeed(wDone, P.needKills - 1);
+  finish(wDone);
+  expect('★★达标前一步不提前发奖', wDone.synergyDone === 0 &&
+    wDone.pickups.length === 0, 'done=' + wDone.synergyDone);
+  const wDone2 = cleanWorld(27413);
+  openWindow(wDone2);
+  feedNeed(wDone2, P.needKills);
+  finish(wDone2);
+  expect('★达标当帧恰好一箱四金币且落脚下',
+    wDone2.synergyDone === 1 &&
+    byKind(wDone2, 'chest').length === P.rewardChest &&
+    byKind(wDone2, 'gold').length === P.goldDrops &&
+    Math.round(byKind(wDone2, 'chest')[0].x) === Math.round(wDone2.self.x),
+    'chest=' + byKind(wDone2, 'chest').length + ' gold=' + byKind(wDone2, 'gold').length);
+  const dEv = evs(wDone2, 'synergy_done')[0];
+  expect('达成播报数字来自事件本身（事件恰好七键）',
+    dEv && Object.keys(dEv).length === 7 && dEv.got === P.needKills &&
+    dEv.need === P.needKills && dEv.gold === P.goldDrops * P.rewardGold,
+    JSON.stringify(dEv));
+  expect('★★达标后再喂不二次发', wDone2.synergyDone === 1 &&
+    byKind(wDone2, 'chest').length === P.rewardChest);
+  SIM.tickSynergy(wDone2);
+  expect('★★到期同帧不重开（nextTick 闸）',
+    wDone2.synergyRounds === 1 && wDone2.synergyActive === 0 &&
+    evs(wDone2, 'synergy_start').length === 1,
+    'rounds=' + wDone2.synergyRounds + ' active=' + wDone2.synergyActive);
+  const wNext = cleanWorld(27414);
+  openWindow(wNext);
+  feedNeed(wNext, P.needKills);
+  finish(wNext);
+  wNext.tick = wNext.synergyNextTick;
+  wNext.time = wNext.tick / HZ;
+  SIM.tickSynergy(wNext);
+  expect('下一轮目标递增且计数清零',
+    wNext.synergyActive === 1 &&
+    wNext.synergyNeed === P.needKills + P.killStep &&
+    wNext.synergyKills === 0, 'need=' + wNext.synergyNeed);
+  const wFail = cleanWorld(27415);
+  openWindow(wFail);
+  finish(wFail);
+  expect('落空零奖励不责备',
+    wFail.synergyFailed === 1 && wFail.synergyDone === 0 &&
+    wFail.pickups.length === 0 &&
+    evs(wFail, 'synergy_fail')[0].left === P.needKills);
+  feedNeed(wFail, P.needKills);
+  finish(wFail);
+  expect('★★落空后再凑齐也不补发', wFail.synergyDone === 0 &&
+    wFail.pickups.length === 0);
+  const wStory2 = cleanWorld(27416);
+  openWindow(wStory2);
+  wStory2.storyStage = { id: 'ch6' };
+  feedNeed(wStory2, P.needKills);
+  finish(wStory2);
+  expect('★★强行开窗后剧情关也不结算（两个闸门都钉）',
+    wStory2.synergyDone === 0 && wStory2.synergyFailed === 0 &&
+    wStory2.pickups.length === 0,
+    'done=' + wStory2.synergyDone + ' fail=' + wStory2.synergyFailed);
+
+  // ---------- 6. 零随机与真实链路 ----------
+  const wRng = cleanWorld(27417);
+  const rng0 = wRng.rngState;
+  openWindow(wRng);
+  feedNeed(wRng, P.needKills);
+  finish(wRng);
+  expect('★开窗/击杀/发奖全过程一个 nextRand 都不抽',
+    wRng.rngState === rng0, 'rng=' + wRng.rngState);
+  const wReal = cleanWorld(27418);
+  openWindow(wReal);
+  const mReal = realKill(wReal, COMBO_IDS[0]);
+  expect('★★真实 damageMob→killMob：组合技收妖才算（钉两个调用点）',
+    wReal.synergyKills === 1 && !mReal.alive,
+    'kills=' + wReal.synergyKills);
+  const wRealBase = cleanWorld(27419);
+  openWindow(wRealBase);
+  realKill(wRealBase, 'whip');
+  expect('★★真实链路：基础兵器收妖一分不算',
+    wRealBase.synergyKills === 0, 'kills=' + wRealBase.synergyKills);
+  const wRealEvo = cleanWorld(27420);
+  openWindow(wRealEvo);
+  realKill(wRealEvo, 'blood_whip');
+  expect('★★真实链路：进化兵器收妖一分不算',
+    wRealEvo.synergyKills === 0, 'kills=' + wRealEvo.synergyKills);
+  const wRealWorld = cleanWorld(27421);
+  openWindow(wRealWorld);
+  realKill(wRealWorld, 'meteor');
+  expect('★★真实世界伤害收妖一分不算',
+    wRealWorld.synergyKills === 0, 'kills=' + wRealWorld.synergyKills);
+  const wBurn = cleanWorld(27422);
+  openWindow(wBurn);
+  const mBurn = mob(wBurn);
+  mBurn.hp = 3;
+  mBurn.burnT = 1;
+  mBurn.burnTick = 0.01;
+  mBurn.burnDmg = 10;
+  mBurn.burnTickSec = 0.5;
+  mBurn.burnSrc = COMBO_IDS[0];
+  mBurn.burnOwner = wBurn.self;
+  wBurn.mobs.push(mBurn);
+  SIM.step(wBurn, { mx: 0, my: 0 });
+  expect('★★真实灼烧磨死不算（tickBurn 不传 directKill）',
+    wBurn.synergyKills === 0 && !mBurn.alive,
+    'kills=' + wBurn.synergyKills + ' alive=' + mBurn.alive);
+  const wStep = cleanWorld(27423);
+  wStep.synergyNextTick = 0;
+  wStep.tick = startTick - 1;
+  wStep.time = wStep.tick / HZ;
+  SIM.step(wStep, { mx: 0, my: 0 });
+  expect('★真实 step 跨首发帧也开窗（钉 step 调用点）',
+    wStep.synergyActive === 1 && evs(wStep, 'synergy_start').length === 1,
+    'active=' + wStep.synergyActive);
+  const wStepMid = cleanWorld(27424);
+  openWindow(wStepMid);
+  feedNeed(wStepMid, P.needKills);
+  // step 先把 tick +1 再换算 time，所以 "-2" 才是到期前最后一帧。
+  wStepMid.tick = Math.round(wStepMid.synergyDeadline * HZ) - 2;
+  SIM.step(wStepMid, { mx: 0, my: 0 });
+  expect('★★真实 step 在到期前不结算',
+    wStepMid.synergyActive === 1 && wStepMid.synergyDone === 0 &&
+    wStepMid.pickups.length === 0,
+    'active=' + wStepMid.synergyActive + ' done=' + wStepMid.synergyDone);
+  const wStepDone = cleanWorld(27425);
+  openWindow(wStepDone);
+  feedNeed(wStepDone, P.needKills);
+  wStepDone.tick = Math.round(wStepDone.synergyDeadline * HZ);
+  SIM.step(wStepDone, { mx: 0, my: 0 });
+  expect('★★真实 step 走到 deadline 按组合技收妖数结算（钉调用点）',
+    wStepDone.synergyActive === 0 && wStepDone.synergyDone === 1 &&
+    wStepDone.synergyFailed === 0,
+    'active=' + wStepDone.synergyActive + ' done=' + wStepDone.synergyDone);
+  const wStepFail = cleanWorld(27426);
+  openWindow(wStepFail);
+  feedNeed(wStepFail, P.needKills - 1);
+  wStepFail.tick = Math.round(wStepFail.synergyDeadline * HZ);
+  SIM.step(wStepFail, { mx: 0, my: 0 });
+  expect('★★真实 step 到期数量不够只落空不白送',
+    wStepFail.synergyActive === 0 && wStepFail.synergyDone === 0 &&
+    wStepFail.synergyFailed === 1 && wStepFail.pickups.length === 0,
+    'fail=' + wStepFail.synergyFailed);
 }

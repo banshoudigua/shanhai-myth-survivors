@@ -1804,6 +1804,21 @@
       formsDone: 0,
       formsFailed: 0,
 
+      // ---------- 同心诀（产品第 104 轮：只认组合技亲手收妖）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.synergyNextTick`）
+      synergyNextTick: 0,
+      synergyActive: 0,
+      // 本轮要组合技收掉几只 / 实测收掉几只
+      synergyNeed: 0,
+      synergyKills: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      synergyDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      synergyRounds: 0,
+      synergyDone: 0,
+      synergyFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -7002,6 +7017,106 @@
     });
   }
 
+  // ============================================================
+  // 同心诀（产品第 104 轮：只认组合技亲手收掉的妖）
+  // ============================================================
+
+  // 某一轮要几只：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function synergyNeedFor(roundIndex) {
+    const P = C.SYNERGY;
+    if (!P) return 0;
+    return Math.min(P.maxKills, P.needKills + (roundIndex || 0) * P.killStep);
+  }
+
+  // 只认真·组合技：COMBO_MAP 里没有的一律不算。
+  // ★进化兵器虽然是 WEAPON_MAP 里的高级形态，但不属于组合技；
+  //   天火/灵泉/灯收尾、荆棘反伤这些来源同样进不了这张表。
+  function comboSourceOk(src) {
+    if (!src || !C.COMBO_MAP) return false;
+    return !!C.COMBO_MAP[src];
+  }
+
+  // 击杀钩子：挂在 killMob 唯一漏斗里，紧挨合兵诀。
+  // ★五道闸：窗口外 / 剧情关 / need 异常 / 世界伤害 / 非直接击杀；
+  //   再加「最后一击必须是组合技」这道本件核心闸。
+  function onSynergyKill(w, src, isWorld, directKill) {
+    const P = C.SYNERGY;
+    if (!P || !w.synergyActive || w.storyStage) return;
+    if (!(w.synergyNeed > 0)) return;
+    if (isWorld) return;
+    if (!directKill) return;
+    if (!comboSourceOk(src)) return;
+    w.synergyKills = (w.synergyKills || 0) + 1;
+  }
+
+  // 每帧调一次（step 紧挨万象诀）。开窗/到期结算/发奖都在这里。
+  // ★窗口内只用组合技收妖；达标和落空都在 deadline 那一帧统一结算，
+  //   剧情关不挂，整段不许碰 nextRand。
+  function tickSynergy(w) {
+    const P = C.SYNERGY;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.synergyNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.synergyActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.synergyNeed) || w.synergyNeed <= 0) {
+        w.synergyActive = 0;
+        w.synergyFailed = (w.synergyFailed || 0) + 1;
+        w.events.push({ type: 'synergy_fail', need: w.synergyNeed, got: 0, left: 0 });
+        return;
+      }
+      if (w.time < w.synergyDeadline) return;
+      w.synergyActive = 0;
+      if (w.synergyKills >= w.synergyNeed) {
+        w.synergyDone = (w.synergyDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'synergy_done', got: w.synergyKills, need: w.synergyNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 到期没凑齐：★什么都不给，且不责备（与同族一致）。
+      w.synergyFailed = (w.synergyFailed || 0) + 1;
+      w.events.push({
+        type: 'synergy_fail', need: w.synergyNeed, got: w.synergyKills,
+        left: Math.max(0, w.synergyNeed - w.synergyKills)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.synergyNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.synergyNextTick) return;
+
+    w.synergyRounds = (w.synergyRounds || 0) + 1;
+    w.synergyActive = 1;
+    w.synergyNeed = synergyNeedFor(w.synergyRounds - 1);
+    w.synergyKills = 0;
+    w.synergyDeadline = w.time + P.windowSec;
+    w.synergyNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'synergy_start', need: w.synergyNeed, sec: P.windowSec,
+      round: w.synergyRounds
+    });
+  }
+
   function killMob(w, m, wasFullBeforeHit, isWorld, src, directKill, wasLowBeforeHit, byBurn) {
     if (!m.alive) return;
     m.alive = false;
@@ -7074,6 +7189,9 @@
     // 合兵诀的击杀计数（产品第 102 轮）。同处并列，但按**同一只妖生前吃过的
     //   真兵器种类数**判：一把兵器打到底不算，天火/反伤/灼烧/剧情关都不算。
     onConcertKill(w, m, isWorld, src, directKill);
+    // 同心诀的击杀计数（产品第 104 轮）。同处并列，但按**最后一击是不是
+    //   组合技**判：基础兵器/进化兵器不算，天火/反伤/灼烧/剧情关都不算。
+    onSynergyKill(w, src, isWorld, directKill);
 
     // 掉落经验球
     const def = m.def;
@@ -13628,6 +13746,11 @@
     //   不问队友；按 WEAPON_MAP 的 kind 去重，本段统一开窗/到期发奖，零随机。
     tickForms(w);
 
+    // 【同心诀】目标制零实体第四十七件，紧挨万象诀 —— 前面问「背包里有几种
+    //   攻击形态」，这里只问「窗口内有没有真的用组合技收妖」。★基础兵器、
+    //   进化兵器、天火/反伤/灼烧都不算；击杀钩子在 killMob，末段统一开窗结算。
+    tickSynergy(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14592,6 +14715,12 @@
     formsNeedFor: formsNeedFor,
     countWeaponForms: countWeaponForms,
     tickForms: tickForms,
+    // 产品第 104 轮：同心诀（只认组合技收妖）——四入口导出，测试既能精确喂
+    //   击杀验五道闸，也能走真实 damageMob/killMob/step 钉住调用点。
+    synergyNeedFor: synergyNeedFor,
+    comboSourceOk: comboSourceOk,
+    onSynergyKill: onSynergyKill,
+    tickSynergy: tickSynergy,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
