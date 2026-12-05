@@ -1448,6 +1448,7 @@ testLone();console.log('');
 testConcert();console.log('');
 testForms();console.log('');
 testSynergy();console.log('');
+testFoundation();console.log('');
 
 // ============================================================
 // 第八十一轮：踏罡诀（目标制零实体第二十五件，全新轴「四方站位覆盖」）
@@ -1475,6 +1476,7 @@ function testTaga() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -3194,6 +3196,7 @@ function testRage() {
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
@@ -3408,6 +3411,7 @@ function testMoon() {
     w.player.attrs.exec = 0;
     w.serenityNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.gleanNextTick = 1e9;   // 第五十七轮：拾荒令 204s 开窗，默认推远
     w.forgeNextTick = 1e9;   // 第五十八轮：破军令 342s 开窗，默认推远
@@ -3673,6 +3677,7 @@ function testMeteor() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     SIM.setSelf(w, p);
@@ -4304,6 +4309,7 @@ function testLey() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -4725,6 +4731,7 @@ function testPact() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -5034,6 +5041,7 @@ function testTwins() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -5338,6 +5346,7 @@ function testLantern() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -5744,6 +5753,7 @@ function testDevourer() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -6139,6 +6149,7 @@ function testBoon() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -6569,6 +6580,7 @@ function testBell() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -7097,6 +7109,7 @@ function testMerge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -7629,6 +7642,7 @@ function testEscort() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -8045,6 +8059,7 @@ function testMarket() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -8476,6 +8491,7 @@ function testCauldron() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -8858,6 +8874,7 @@ function testBounty() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -9153,6 +9170,7 @@ function testHealer() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -9450,6 +9468,7 @@ function testSerenity() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -9727,6 +9746,7 @@ function testGlean() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -10054,6 +10074,7 @@ function testForge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -10388,6 +10409,7 @@ function testStride() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -10735,6 +10757,7 @@ function testMend() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -11088,6 +11111,7 @@ function testThunder() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -11438,6 +11462,7 @@ function testPeril() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -11788,6 +11813,7 @@ function testDew() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -12135,6 +12161,7 @@ function testStreak() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -12529,6 +12556,7 @@ function testBestiary() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -12899,6 +12927,7 @@ function testSkillDiff() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -13304,6 +13333,7 @@ function testShoot() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -13651,6 +13681,7 @@ function testGeneral() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -14025,6 +14056,7 @@ function testEvade() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -14380,6 +14412,7 @@ function testTemper() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -14776,6 +14809,7 @@ function testSwarm() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -15189,6 +15223,7 @@ function testHunt() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -15574,6 +15609,7 @@ function testVenge() {
     w.vengeNextTick = 0;
     w.ascendNextTick = 1e9;   // 登云诀 522s：testVenge 把 tick 推过 522，关掉免得开窗落箱
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
@@ -15956,6 +15992,7 @@ function testAscend() {
     w.ascendNextTick = 0;
     w.unsealNextTick = 1e9; // 第七十五轮：启匣诀 546s 开窗，默认推远
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.yongjinNextTick = 1e9; // 第七十六轮：涌金诀 558s 开窗，默认推远
     w.julingNextTick = 1e9; // 第七十七轮：聚灵诀 564s 开窗，默认推远
@@ -16316,6 +16353,7 @@ function testUnseal() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -16656,6 +16694,7 @@ function testYongjin() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -17025,6 +17064,7 @@ function testJuling() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -17380,6 +17420,7 @@ function testOnehit() {
     w.onehitNextTick = 0;
     w.retaliateNextTick = 1e9; // 第八十轮：反击诀默认推远
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     SIM.tickOnehit(w);
   }
@@ -17799,6 +17840,7 @@ function testRetaliate() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -18162,6 +18204,7 @@ function testStill() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -18539,6 +18582,7 @@ function testChain() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -18901,6 +18945,7 @@ function testMelee() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -19268,6 +19313,7 @@ function testArsenal() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -19630,6 +19676,7 @@ function testHex() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -20020,6 +20067,7 @@ function testCrush() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -20405,6 +20453,7 @@ function testEvolve() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -20804,6 +20853,7 @@ function testFinish() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -21218,6 +21268,7 @@ function testMomentum() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -21638,6 +21689,7 @@ function testPurge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -22078,6 +22130,7 @@ function testVigor() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -22475,6 +22528,7 @@ function testEdge() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -22853,6 +22907,7 @@ function testHoard() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -23280,6 +23335,7 @@ function testRelay() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -23679,6 +23735,7 @@ function testZonekill() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -24096,6 +24153,7 @@ function testEmber() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -24540,6 +24598,7 @@ function testSweep() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -25071,6 +25130,7 @@ function testIntercept() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -25566,6 +25626,7 @@ function testLone() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -26074,6 +26135,7 @@ function testConcert() {
     w.nextWaveTick = 1e9;
     w.meteorNextTick = 1e9;
     w.formsNextTick = 1e9;
+    w.foundationNextTick = 1e9; // 第 105 轮筑基诀：旧世界不跨 721 秒开窗落箱
     w.synergyNextTick = 1e9;
     w.challengerNextTick = 1e9;
     w.summonerNextTick = 1e9;
@@ -26869,7 +26931,7 @@ function testSynergy() {
     'yongjin', 'juling', 'onehit', 'retaliate', 'taga', 'still', 'chain',
     'melee', 'arsenal', 'hex', 'crush', 'evolve', 'finish', 'momentum',
     'purge', 'vigor', 'edge', 'hoard', 'relay', 'zonekill', 'ember',
-    'sweep', 'intercept', 'lone', 'concert', 'forms', 'synergy'
+    'sweep', 'intercept', 'lone', 'concert', 'forms', 'synergy', 'foundation'
   ];
 
   function evs(w, t) {
@@ -27232,4 +27294,348 @@ function testSynergy() {
     wStepFail.synergyActive === 0 && wStepFail.synergyDone === 0 &&
     wStepFail.synergyFailed === 1 && wStepFail.pickups.length === 0,
     'fail=' + wStepFail.synergyFailed);
+}
+
+function testFoundation() {
+  console.log('[产品第 105 轮] 筑基诀：到期清点被动槽里的不同被动种类（被动广度轴）');
+  const P = C.FOUNDATION;
+  const HZ = C.TICK_HZ;
+  const startTick = Math.round(P.startSec * HZ);
+  // 真实被动表前六件；第五轮封顶要 6 种，表容量 14 件足够。
+  const PASSIVE_IDS = C.PASSIVES.slice(0, P.maxKinds).map(function (x) { return x.id; });
+  const GATES = [
+    'challenger', 'summoner', 'meteor', 'ley', 'pact', 'twin',
+    'lantern', 'devourer', 'boon', 'bell', 'merge', 'escort', 'market',
+    'cauldron', 'bounty', 'healer', 'serenity', 'glean', 'forge', 'stride', 'mend',
+    'thunder', 'peril', 'dew', 'streak', 'bestiary', 'shoot', 'general',
+    'evade', 'temper', 'swarm', 'hunt', 'venge', 'ascend', 'unseal',
+    'yongjin', 'juling', 'onehit', 'retaliate', 'taga', 'still', 'chain',
+    'melee', 'arsenal', 'hex', 'crush', 'evolve', 'finish', 'momentum',
+    'purge', 'vigor', 'edge', 'hoard', 'relay', 'zonekill', 'ember',
+    'sweep', 'intercept', 'lone', 'concert', 'forms', 'synergy', 'foundation'
+  ];
+
+  function evs(w, t) {
+    return w.events.filter(function (e) { return e.type === t; });
+  }
+  function byKind(w, kind) {
+    return w.pickups.filter(function (it) { return it.kind === kind; });
+  }
+  // 隔离世界：其它六十三件事件全推远、清空武器/组合技/被动，只留筑基诀这一条轴。
+  function cleanWorld(seed) {
+    const w = SIM.createWorld({ seed: seed });
+    const p = w.player;
+    p.weapons.length = 0;
+    p.combos.length = 0;
+    p.passives.length = 0;
+    p.expNext = 1e9;          // 吃球不弹升级面板，世界不会定格
+    p.invuln = 1e9;           // 怪碰不到玩家，排除受伤干扰
+    p.attrs.crit = 0;         // 不掺进暴击随机
+    w.nextWaveTick = 1e9;
+    for (let i = 0; i < GATES.length; i++) {
+      w[GATES[i] + 'NextTick'] = 1e9;
+    }
+    w.mobs.length = 0;
+    w.pickups.length = 0;
+    w.zones.length = 0;
+    w.events.length = 0;
+    SIM.setSelf(w, p);
+    return w;
+  }
+  function openWindow(w) {
+    w.tick = startTick;
+    w.time = w.tick / HZ;
+    w.foundationNextTick = 0;
+    SIM.tickFoundation(w);
+  }
+  // 往自己的被动槽塞指定 id，默认 1 级：本件只看种类，不看等级。
+  function setPassives(w, ids) {
+    const p = w.self || w.player;
+    p.passives.length = 0;
+    for (let i = 0; i < ids.length; i++) {
+      p.passives.push({ id: ids[i], level: 1 });
+    }
+  }
+  function needPassives(w, n) {
+    const ids = [];
+    for (let i = 0; i < n && i < PASSIVE_IDS.length; i++) ids.push(PASSIVE_IDS[i]);
+    setPassives(w, ids);
+  }
+  function finish(w) {
+    w.time = w.foundationDeadline + 0.01;
+    SIM.tickFoundation(w);
+  }
+
+  // ---------- 1. 表自洽 ----------
+  expect('首发帧不压在 30 秒波次网格上', P.startSec % 30 !== 0,
+    P.startSec + ' % 30 = ' + (P.startSec % 30));
+  expect('★同周期 132 秒的相位唯一（不与任何目标制挤在同一帧开窗）',
+    Object.keys(C).every(function (k) {
+      const t = C[k];
+      if (!t || typeof t !== 'object' || k === 'FOUNDATION') return true;
+      return t.everySec !== 132 || !t.startSec ||
+        t.startSec % 132 !== P.startSec % 132;
+    }), 'phase=' + (P.startSec % 132));
+  expect('★★首发对局内必遇且晚于最长剧情关（不是假排期）',
+    P.startSec > 540 && P.startSec + P.windowSec < C.MATCH_SEC,
+    'start=' + P.startSec + ' match=' + C.MATCH_SEC);
+  expect('★被动门槛在真实被动表容量内（不是不可能完成的目标）',
+    P.needKinds >= 2 && P.needKinds <= C.PASSIVES.length &&
+    P.maxKinds <= C.PASSIVES.length && PASSIVE_IDS.length >= P.maxKinds,
+    'need=' + P.needKinds + ' max=' + P.maxKinds + ' passives=' + C.PASSIVES.length);
+  expect('被动目标按轮递增且封顶',
+    SIM.foundationNeedFor(0) === P.needKinds &&
+    SIM.foundationNeedFor(1) === P.needKinds + P.kindStep &&
+    SIM.foundationNeedFor(99) === P.maxKinds,
+    '0=' + SIM.foundationNeedFor(0) + ' 99=' + SIM.foundationNeedFor(99));
+  expect('目标合法（首轮 3 种、逐轮 +1、6 种封顶）',
+    P.needKinds >= 3 && P.kindStep > 0 && P.maxKinds >= P.needKinds &&
+    P.windowSec === 30, 'need=' + P.needKinds + ' max=' + P.maxKinds);
+  expect('奖励仍是"一箱 + 零钱"（与同族一致）',
+    P.rewardChest >= 1 && P.rewardChest <= 2 && P.goldDrops >= 1 &&
+    P.rewardGold >= 1 && P.rewardGold <= 5,
+    'chest=' + P.rewardChest + ' gold=' + P.goldDrops + '×' + P.rewardGold);
+  expect('中文表名（与既有目标制一族一致）', P.name === '筑基诀', P.name);
+  expect('★★与相邻目标制 FORMS/SYNERGY/HOARD/EDGE 相位都不同',
+    C.FORMS.startSec % 132 !== P.startSec % 132 &&
+    C.SYNERGY.startSec % 132 !== P.startSec % 132 &&
+    C.HOARD.startSec % 132 !== P.startSec % 132 &&
+    C.EDGE.startSec % 132 !== P.startSec % 132,
+    'foundation=' + (P.startSec % 132));
+  const simSrc = FS.readFileSync(PATH.join(__dirname, '../shared/sim.js'), 'utf8');
+  expect('★八个服务端字段都被逻辑读到（没有写了没人读的死字段）',
+    ['foundationNextTick', 'foundationActive', 'foundationNeed', 'foundationKinds',
+      'foundationDeadline', 'foundationRounds', 'foundationDone', 'foundationFailed'].every(function (f) {
+      return (simSrc.match(new RegExp('w\\.' + f + '\\b', 'g')) || []).length >= 2;
+    }), 'src=' + simSrc.length);
+
+  // ---------- 2. 清点判据：只数自己的被动槽 ----------
+  const wJudge = cleanWorld(27500);
+  expect('空被动槽清点 0 种', SIM.countPassiveKinds(wJudge) === 0);
+  needPassives(wJudge, 1);
+  expect('一种一级被动也算一种（本件不问等级）',
+    SIM.countPassiveKinds(wJudge) === 1, 'n=' + SIM.countPassiveKinds(wJudge));
+  needPassives(wJudge, P.needKinds);
+  expect('★★三种不同被动达标', SIM.countPassiveKinds(wJudge) >= P.needKinds,
+    'n=' + SIM.countPassiveKinds(wJudge));
+  wJudge.self.passives[0].level = 5;
+  expect('★堆到 5 级仍然是同一种（本件不问成色）',
+    SIM.countPassiveKinds(wJudge) === P.needKinds,
+    'n=' + SIM.countPassiveKinds(wJudge));
+  setPassives(wJudge, [PASSIVE_IDS[0], PASSIVE_IDS[0], PASSIVE_IDS[0]]);
+  expect('★★三个同名被动只算一种（本件核心去重断言）',
+    SIM.countPassiveKinds(wJudge) === 1, 'n=' + SIM.countPassiveKinds(wJudge));
+  setPassives(wJudge, [PASSIVE_IDS[0], PASSIVE_IDS[0], PASSIVE_IDS[1], PASSIVE_IDS[2]]);
+  expect('★混合清点：同名去重后加两种共三种',
+    SIM.countPassiveKinds(wJudge) === 3, 'n=' + SIM.countPassiveKinds(wJudge));
+  setPassives(wJudge, PASSIVE_IDS);
+  expect('★六种真实被动清点六种', SIM.countPassiveKinds(wJudge) === 6,
+    'n=' + SIM.countPassiveKinds(wJudge));
+  setPassives(wJudge, ['no_such_passive', 'no_such_passive_2']);
+  expect('★未知被动 id 不算种类', SIM.countPassiveKinds(wJudge) === 0);
+  setPassives(wJudge, [null, undefined, '']);
+  expect('★★空 id 的残缺被动槽不算种类',
+    SIM.countPassiveKinds(wJudge) === 0, 'n=' + SIM.countPassiveKinds(wJudge));
+  setPassives(wJudge, []);
+  wJudge.self.weapons.push({ id: C.WEAPONS[0].id, level: 1 });
+  wJudge.self.combos.push({ id: C.COMBOS[0].id, level: 3 });
+  expect('★★兵器与组合技都不算（它们不占被动槽）',
+    SIM.countPassiveKinds(wJudge) === 0, 'n=' + SIM.countPassiveKinds(wJudge));
+  // ★把队友放到 0 号位：w.players[0] 平时是主角，放在后面会让
+  //   「误读 w.players[0]」这个坏实现照样通过，等于没钉住自己/队友的边界。
+  wJudge.players.unshift({ passives: PASSIVE_IDS.map(function (id) {
+    return { id: id, level: 5 };
+  }) });
+  expect('★★队友凑齐六种被动也不帮玩家达标',
+    SIM.countPassiveKinds(wJudge) === 0, 'n=' + SIM.countPassiveKinds(wJudge));
+
+  // ---------- 3. 时序与零实体 ----------
+  const wEarly = cleanWorld(27501);
+  SIM.tickFoundation(wEarly);
+  expect('到点前零轮零播报', wEarly.foundationRounds === 0 &&
+    evs(wEarly, 'foundation_start').length === 0);
+  wEarly.tick = startTick - 1;
+  wEarly.time = wEarly.tick / HZ;
+  wEarly.foundationNextTick = 0;
+  SIM.tickFoundation(wEarly);
+  expect('★★首发前一帧即使排期归零也不开窗', wEarly.foundationActive === 0 &&
+    evs(wEarly, 'foundation_start').length === 0);
+  const wOpen = cleanWorld(27502);
+  openWindow(wOpen);
+  expect('到点开窗一次', wOpen.foundationActive === 1 && wOpen.foundationRounds === 1 &&
+    evs(wOpen, 'foundation_start').length === 1);
+  const st = evs(wOpen, 'foundation_start')[0];
+  expect('开局提示一次说清三件事（事件恰好四键）',
+    st && Object.keys(st).length === 4 && st.need === P.needKinds &&
+    st.sec === P.windowSec && st.round === 1, JSON.stringify(st));
+  expect('deadline 零漂移 + 下一轮排期正确',
+    wOpen.foundationDeadline === startTick / HZ + P.windowSec &&
+    wOpen.foundationNextTick === startTick + Math.round(P.everySec * HZ),
+    'deadline=' + wOpen.foundationDeadline + ' next=' + wOpen.foundationNextTick);
+  expect('★★开窗不生成怪球圈（零实体）',
+    wOpen.mobs.length === 0 && wOpen.pickups.length === 0 && wOpen.zones.length === 0);
+  SIM.tickFoundation(wOpen);
+  expect('同帧不重复开窗', wOpen.foundationRounds === 1 &&
+    evs(wOpen, 'foundation_start').length === 1);
+  const wNull = cleanWorld(27503);
+  wNull.tick = startTick;
+  wNull.time = wNull.tick / HZ;
+  wNull.foundationNextTick = null;
+  SIM.tickFoundation(wNull);
+  expect('★null 排期字段不开窗', wNull.foundationRounds === 0 &&
+    wNull.foundationActive === 0);
+  const wBad = cleanWorld(27504);
+  openWindow(wBad);
+  wBad.foundationNeed = 0;
+  needPassives(wBad, P.maxKinds);
+  finish(wBad);
+  expect('★异常 need=0 不开赏不误判达成', wBad.foundationDone === 0 &&
+    wBad.foundationFailed === 1 && wBad.pickups.length === 0);
+  const wBad2 = cleanWorld(27505);
+  openWindow(wBad2);
+  wBad2.foundationNeed = Infinity;
+  needPassives(wBad2, P.maxKinds);
+  finish(wBad2);
+  expect('★异常 need=Infinity 也不白送', wBad2.foundationDone === 0 &&
+    wBad2.pickups.length === 0, 'done=' + wBad2.foundationDone);
+
+  // ---------- 4. 只认到期那一刻 ----------
+  const wOut = cleanWorld(27506);
+  needPassives(wOut, P.maxKinds);
+  SIM.tickFoundation(wOut);
+  expect('★★窗口外被动槽再满也不给奖',
+    wOut.foundationDone === 0 && wOut.foundationActive === 0 && wOut.pickups.length === 0);
+  const wMid = cleanWorld(27507);
+  openWindow(wMid);
+  needPassives(wMid, P.needKinds);
+  SIM.tickFoundation(wMid);
+  expect('★★到期前一帧不结算（中途凑齐不算）',
+    wMid.foundationDone === 0 && wMid.foundationActive === 1 &&
+    wMid.pickups.length === 0, 'done=' + wMid.foundationDone);
+  const wSwap = cleanWorld(27508);
+  openWindow(wSwap);
+  needPassives(wSwap, P.needKinds);
+  setPassives(wSwap, [PASSIVE_IDS[0]]);
+  finish(wSwap);
+  expect('★★中途换掉被动，到期只剩一种照样落空',
+    wSwap.foundationDone === 0 && wSwap.foundationFailed === 1 &&
+    wSwap.pickups.length === 0, 'kinds=' + wSwap.foundationKinds);
+  const wSame = cleanWorld(27509);
+  openWindow(wSame);
+  setPassives(wSame, [PASSIVE_IDS[0], PASSIVE_IDS[0], PASSIVE_IDS[0]]);
+  finish(wSame);
+  expect('★★三个同名被动凑不出三种（核心反向断言）',
+    wSame.foundationDone === 0 && wSame.foundationKinds === 1 &&
+    wSame.pickups.length === 0, 'kinds=' + wSame.foundationKinds);
+  const wShort = cleanWorld(27510);
+  openWindow(wShort);
+  needPassives(wShort, P.needKinds - 1);
+  finish(wShort);
+  expect('★★达标前一步不提前发奖', wShort.foundationDone === 0 &&
+    wShort.pickups.length === 0, 'done=' + wShort.foundationDone);
+  const wDone = cleanWorld(27511);
+  openWindow(wDone);
+  needPassives(wDone, P.needKinds);
+  finish(wDone);
+  expect('★达标当帧恰好一箱四金币且落脚下',
+    wDone.foundationDone === 1 && byKind(wDone, 'chest').length === P.rewardChest &&
+    byKind(wDone, 'gold').length === P.goldDrops &&
+    Math.round(byKind(wDone, 'chest')[0].x) === Math.round(wDone.self.x),
+    'chest=' + byKind(wDone, 'chest').length + ' gold=' + byKind(wDone, 'gold').length);
+  const dEv = evs(wDone, 'foundation_done')[0];
+  expect('达成播报数字来自事件本身（事件恰好七键）',
+    dEv && Object.keys(dEv).length === 7 && dEv.got === P.needKinds &&
+    dEv.need === P.needKinds && dEv.gold === P.goldDrops * P.rewardGold,
+    JSON.stringify(dEv));
+  expect('★★达标后再清点不二次发',
+    wDone.foundationDone === 1 && byKind(wDone, 'chest').length === P.rewardChest);
+  SIM.tickFoundation(wDone);
+  expect('★★到期同帧不重开（nextTick 闸）',
+    wDone.foundationRounds === 1 && wDone.foundationActive === 0 &&
+    evs(wDone, 'foundation_start').length === 1,
+    'rounds=' + wDone.foundationRounds + ' active=' + wDone.foundationActive);
+  const wNext = cleanWorld(27512);
+  openWindow(wNext);
+  needPassives(wNext, P.needKinds);
+  finish(wNext);
+  wNext.tick = wNext.foundationNextTick;
+  wNext.time = wNext.tick / HZ;
+  SIM.tickFoundation(wNext);
+  expect('下一轮目标递增且计数清零',
+    wNext.foundationActive === 1 &&
+    wNext.foundationNeed === P.needKinds + P.kindStep &&
+    wNext.foundationKinds === 0, 'need=' + wNext.foundationNeed);
+  const wFail = cleanWorld(27513);
+  openWindow(wFail);
+  finish(wFail);
+  expect('落空零奖励不责备',
+    wFail.foundationFailed === 1 && wFail.foundationDone === 0 &&
+    wFail.pickups.length === 0 &&
+    evs(wFail, 'foundation_fail')[0].left === P.needKinds);
+  needPassives(wFail, P.maxKinds);
+  finish(wFail);
+  expect('★★落空后再凑齐也不补发', wFail.foundationDone === 0 &&
+    wFail.pickups.length === 0);
+  const wStory = cleanWorld(27514);
+  wStory.storyStage = { id: 'ch6' };
+  wStory.tick = startTick;
+  wStory.time = wStory.tick / HZ;
+  wStory.foundationNextTick = 0;
+  SIM.tickFoundation(wStory);
+  expect('★★剧情关连开窗都没有', wStory.foundationRounds === 0 &&
+    evs(wStory, 'foundation_start').length === 0);
+  const wStory2 = cleanWorld(27515);
+  openWindow(wStory2);
+  wStory2.storyStage = { id: 'ch6' };
+  needPassives(wStory2, P.maxKinds);
+  finish(wStory2);
+  expect('★★强行开窗后剧情关也不结算（两个闸门都钉）',
+    wStory2.foundationDone === 0 && wStory2.foundationFailed === 0 &&
+    wStory2.pickups.length === 0,
+    'done=' + wStory2.foundationDone + ' fail=' + wStory2.foundationFailed);
+
+  // ---------- 5. 零随机与真实 step 调用点 ----------
+  const wRng = cleanWorld(27516);
+  const rng0 = wRng.rngState;
+  openWindow(wRng);
+  needPassives(wRng, P.needKinds);
+  finish(wRng);
+  expect('★开窗/清点/达标发奖全过程一个 nextRand 都不抽',
+    wRng.rngState === rng0, 'rng=' + wRng.rngState);
+  const wStep = cleanWorld(27517);
+  wStep.foundationNextTick = 0;
+  wStep.tick = startTick - 1;
+  wStep.time = wStep.tick / HZ;
+  SIM.step(wStep, { mx: 0, my: 0 });
+  expect('★真实 step 跨首发帧也开窗（钉 step 调用点）',
+    wStep.foundationActive === 1 && evs(wStep, 'foundation_start').length === 1,
+    'active=' + wStep.foundationActive);
+  const wStepMid = cleanWorld(27518);
+  openWindow(wStepMid);
+  needPassives(wStepMid, P.needKinds);
+  // ★step 自己先把 tick +1 再换算 time，所以 "-2" 才是「到期前的最后一帧」。
+  wStepMid.tick = Math.round(wStepMid.foundationDeadline * HZ) - 2;
+  SIM.step(wStepMid, { mx: 0, my: 0 });
+  expect('★★真实 step 在到期前不结算',
+    wStepMid.foundationActive === 1 && wStepMid.foundationDone === 0 &&
+    wStepMid.pickups.length === 0,
+    'active=' + wStepMid.foundationActive + ' done=' + wStepMid.foundationDone);
+  const wStepDone = cleanWorld(27519);
+  openWindow(wStepDone);
+  needPassives(wStepDone, P.needKinds);
+  wStepDone.tick = Math.round(wStepDone.foundationDeadline * HZ);
+  SIM.step(wStepDone, { mx: 0, my: 0 });
+  expect('★★真实 step 走到 deadline 按被动种类结算（钉调用点）',
+    wStepDone.foundationActive === 0 && wStepDone.foundationDone === 1 &&
+    wStepDone.foundationFailed === 0,
+    'active=' + wStepDone.foundationActive + ' done=' + wStepDone.foundationDone);
+  const wStepFail = cleanWorld(27520);
+  openWindow(wStepFail);
+  needPassives(wStepFail, P.needKinds - 1);
+  wStepFail.tick = Math.round(wStepFail.foundationDeadline * HZ);
+  SIM.step(wStepFail, { mx: 0, my: 0 });
+  expect('★★真实 step 到期种类不够只落空不白送',
+    wStepFail.foundationActive === 0 && wStepFail.foundationDone === 0 &&
+    wStepFail.foundationFailed === 1 && wStepFail.pickups.length === 0,
+    'fail=' + wStepFail.foundationFailed);
 }

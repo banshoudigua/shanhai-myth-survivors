@@ -1819,6 +1819,21 @@
       synergyDone: 0,
       synergyFailed: 0,
 
+      // ---------- 筑基诀（产品第 105 轮：到期清点被动种类）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.foundationNextTick`）
+      foundationNextTick: 0,
+      foundationActive: 0,
+      // 本轮要几种被动 / 到期实测几种被动
+      foundationNeed: 0,
+      foundationKinds: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      foundationDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      foundationRounds: 0,
+      foundationDone: 0,
+      foundationFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -7114,6 +7129,108 @@
     w.events.push({
       type: 'synergy_start', need: w.synergyNeed, sec: P.windowSec,
       round: w.synergyRounds
+    });
+  }
+
+  // ============================================================
+  // 筑基诀（产品第 105 轮：到期那一刻被动槽里有几种不同被动）
+  // ============================================================
+
+  // 某一轮要凑齐几种被动：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function foundationNeedFor(roundIndex) {
+    const P = C.FOUNDATION;
+    if (!P) return 0;
+    return Math.min(P.maxKinds, P.needKinds + (roundIndex || 0) * P.kindStep);
+  }
+
+  // 只数**当前上下文玩家自己**的被动槽：按真实被动表里的 id 去重。
+  // ★不按等级（一级也算一种，堆到五级还是一种）；
+  // ★兵器在 p.weapons、组合技在 p.combos、队友在 w.players，三者都不算；
+  // ★未知 id 不算；直接扫被动表数组，不用映射，也不用 nextRand。
+  function countPassiveKinds(w) {
+    const p = w.self || w.player;
+    if (!p || !p.passives || !C.PASSIVES) return 0;
+    const seen = [];
+    for (let i = 0; i < p.passives.length; i++) {
+      const own = p.passives[i];
+      if (!own || !own.id) continue;
+      let known = false;
+      for (let j = 0; j < C.PASSIVES.length; j++) {
+        if (C.PASSIVES[j].id === own.id) { known = true; break; }
+      }
+      if (!known) continue;
+      if (seen.indexOf(own.id) < 0) seen.push(own.id);
+    }
+    return seen.length;
+  }
+
+  // 每帧调一次（step 紧挨同心诀）。开窗/到期结算/发奖都在这里。
+  // ★窗口内什么都不记，只在 deadline 那一帧数自己的被动种类；
+  //   剧情关不挂，整段不许碰 nextRand。
+  function tickFoundation(w) {
+    const P = C.FOUNDATION;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.foundationNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.foundationActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.foundationNeed) || w.foundationNeed <= 0) {
+        w.foundationActive = 0;
+        w.foundationFailed = (w.foundationFailed || 0) + 1;
+        w.events.push({ type: 'foundation_fail', need: w.foundationNeed, got: 0, left: 0 });
+        return;
+      }
+      // ★到期前绝不清点：中途凑齐又换掉不算数。
+      if (w.time < w.foundationDeadline) return;
+      w.foundationKinds = countPassiveKinds(w);
+      w.foundationActive = 0;
+      if (w.foundationKinds >= w.foundationNeed) {
+        w.foundationDone = (w.foundationDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不改变本轮已清点的结果。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'foundation_done', got: w.foundationKinds, need: w.foundationNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      // 到期没凑齐：★什么都不给，且不责备（与同族一致）。
+      w.foundationFailed = (w.foundationFailed || 0) + 1;
+      w.events.push({
+        type: 'foundation_fail', need: w.foundationNeed, got: w.foundationKinds,
+        left: Math.max(0, w.foundationNeed - w.foundationKinds)
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.foundationNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.foundationNextTick) return;
+
+    w.foundationRounds = (w.foundationRounds || 0) + 1;
+    w.foundationActive = 1;
+    w.foundationNeed = foundationNeedFor(w.foundationRounds - 1);
+    w.foundationKinds = 0;
+    w.foundationDeadline = w.time + P.windowSec;
+    w.foundationNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'foundation_start', need: w.foundationNeed, sec: P.windowSec,
+      round: w.foundationRounds
     });
   }
 
@@ -13751,6 +13868,11 @@
     //   进化兵器、天火/反伤/灼烧都不算；击杀钩子在 killMob，末段统一开窗结算。
     tickSynergy(w);
 
+    // 【筑基诀】目标制零实体第四十八件，紧挨同心诀 —— 前面问「窗口内有没有
+    //   用组合技收妖」，这里只问到期那一刻自己的被动槽里有几种不同被动。
+    //   ★不看等级、不看队友、不看成色；只读 p.passives，零实体、零随机。
+    tickFoundation(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14721,6 +14843,11 @@
     comboSourceOk: comboSourceOk,
     onSynergyKill: onSynergyKill,
     tickSynergy: tickSynergy,
+    // 产品第 105 轮：筑基诀（到期清点被动种类）——三入口导出，测试既能精确喂
+    //   被动槽验去重/队友/兵器/组合技这些闸门，也能走真实 step 钉住调用点。
+    foundationNeedFor: foundationNeedFor,
+    countPassiveKinds: countPassiveKinds,
+    tickFoundation: tickFoundation,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
