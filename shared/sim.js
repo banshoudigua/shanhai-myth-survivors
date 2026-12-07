@@ -1834,6 +1834,23 @@
       foundationDone: 0,
       foundationFailed: 0,
 
+      // ---------- 回春诀（产品第 106 轮：低血后救回安全线的次数）----------
+      // ★全是服务端事实，一个都不进快照——客户端只要三条播报。
+      // 下一轮排期 tick（初值 0，只能靠 tick 比较，不能写 `!w.resurgeNextTick`）
+      resurgeNextTick: 0,
+      resurgeActive: 0,
+      // 本轮要救回几次 / 已救回几次
+      resurgeNeed: 0,
+      resurgeCount: 0,
+      // 低血标记：跌破 lowRatio 后挂上，回到 highRatio 才 +1 并清掉
+      resurgeLow: 0,
+      // 本轮到期时刻（w.time 口径，秒）
+      resurgeDeadline: 0,
+      // 本局发过几轮 / 达成几次 / 落空几次（只用于观察与测试，不参与逻辑）
+      resurgeRounds: 0,
+      resurgeDone: 0,
+      resurgeFailed: 0,
+
       // 当前所在关卡 id。开局为 null，第一波会立刻把「踏入荒村墓园」推成事件。
       // 存 id 而不是波次数字：调关卡区间时这里不用跟着改（见 spawnWave）。
       stageId: null,
@@ -7231,6 +7248,117 @@
     w.events.push({
       type: 'foundation_start', need: w.foundationNeed, sec: P.windowSec,
       round: w.foundationRounds
+    });
+  }
+
+  // ============================================================
+  // 回春诀（产品第 106 轮：从低血被救回安全线）
+  // ============================================================
+
+  // 某一轮要救回几次：按轮号线性增长并封顶。抽出来给表自洽断言单独验。
+  function resurgeNeedFor(roundIndex) {
+    const P = C.RESURGE;
+    if (!P) return 0;
+    return Math.min(P.maxRecovers, P.needRecovers + (roundIndex || 0) * P.recoverStep);
+  }
+
+  // 每帧调一次（step 紧挨筑基诀），只读当前玩家实时血量，不生成实体。
+  // ★「先跌破低血线、再回到安全线」才算一次：低血标记只在窗口内有效，
+  //   开窗时清零；阵亡清标记（复活后不许把这次算成救回）；队友的血不看。
+  // ★按当前 maxHp 算比例（血契坛压低上限后判据跟着走）；只加计数不发奖，
+  //   开窗/到期/结算全在 tickResurge 里，整段不抽 nextRand。
+  function onResurgeTime(w) {
+    const P = C.RESURGE;
+    if (!P || !w.resurgeActive || w.storyStage) return;
+    if (!isFinite(w.resurgeNeed) || w.resurgeNeed <= 0) return;
+    const p = w.self || w.player;
+    if (!p || !(p.hp > 0)) {
+      w.resurgeLow = 0;
+      return;
+    }
+    if (!(p.maxHp > 0)) return;
+    const ratio = p.hp / p.maxHp;
+    if (ratio <= P.lowRatio) {
+      w.resurgeLow = 1;
+      return;
+    }
+    if (w.resurgeLow && ratio >= P.highRatio) {
+      w.resurgeCount += 1;
+      w.resurgeLow = 0;
+    }
+    // 两条线之间（例如 50%）什么都不做：标记保持，等真正回到安全线再计。
+  }
+
+  // 每帧调一次（step 里在 onResurgeTime 之后）。开窗/到期结算/发奖都在这里。
+  // ★达标优先于到期：最后一帧刚救回够也算数；过期没够只落空、不责备。
+  // ★剧情关一律不挂：主线逐关手工配平，凭空多一道血量闸门会冲掉配平。
+  function tickResurge(w) {
+    const P = C.RESURGE;
+    if (!P) return;
+    // ★手搓的极简测试世界没有这个字段：不该被新事件突然落箱污染旧断言。
+    if (w.resurgeNextTick == null) return;
+    if (w.storyStage) return;
+
+    if (w.resurgeActive) {
+      // ★异常残留（need 为负 / NaN / 无限大）绝不白送奖励。
+      if (!isFinite(w.resurgeNeed) || w.resurgeNeed <= 0) {
+        w.resurgeActive = 0;
+        w.resurgeFailed = (w.resurgeFailed || 0) + 1;
+        w.events.push({
+          type: 'resurge_fail', need: w.resurgeNeed,
+          got: w.resurgeCount || 0, left: 0
+        });
+        return;
+      }
+      if (w.resurgeCount >= w.resurgeNeed) {
+        w.resurgeActive = 0;
+        w.resurgeDone = (w.resurgeDone || 0) + 1;
+        const p = w.self || w.player;
+        const x = p ? p.x : w.map.w / 2;
+        const y = p ? p.y : w.map.h / 2;
+        // ★先清 active 再发奖：奖励球当帧被拾取也不算进本轮。
+        for (let i = 0; i < (P.rewardChest || 0); i++) {
+          spawnPickup(w, 'chest', x, y, 1, C.DROPS.chest.life);
+        }
+        const gn = P.goldDrops || 0;
+        for (let i = 0; i < gn; i++) {
+          const ang = (Math.PI * 2 / (gn || 1)) * i + 0.4;
+          spawnPickup(w, 'gold',
+            x + Math.cos(ang) * 14, y + Math.sin(ang) * 14, P.rewardGold);
+        }
+        w.events.push({
+          type: 'resurge_done', got: w.resurgeCount, need: w.resurgeNeed,
+          chest: P.rewardChest || 0,
+          gold: gn * (P.rewardGold || 0),
+          x: Math.round(x), y: Math.round(y)
+        });
+        return;
+      }
+      if (w.time < w.resurgeDeadline) return;
+      // 到期没救回够：★什么都不给，且不责备（与前四十八件同口径）。
+      w.resurgeActive = 0;
+      w.resurgeFailed = (w.resurgeFailed || 0) + 1;
+      w.events.push({
+        type: 'resurge_fail', need: w.resurgeNeed, got: w.resurgeCount || 0,
+        left: Math.max(0, w.resurgeNeed - (w.resurgeCount || 0))
+      });
+      return;
+    }
+
+    // ★首发闸：初值 0 必须靠 tick 比较，不能写 `!w.resurgeNextTick`。
+    if (w.tick < Math.round(P.startSec * C.TICK_HZ)) return;
+    if (w.tick < w.resurgeNextTick) return;
+
+    w.resurgeRounds = (w.resurgeRounds || 0) + 1;
+    w.resurgeActive = 1;
+    w.resurgeCount = 0;
+    w.resurgeLow = 0;
+    w.resurgeNeed = resurgeNeedFor(w.resurgeRounds - 1);
+    w.resurgeDeadline = w.time + P.windowSec;
+    w.resurgeNextTick = w.tick + Math.round(P.everySec * C.TICK_HZ);
+    w.events.push({
+      type: 'resurge_start', need: w.resurgeNeed, sec: P.windowSec,
+      low: P.lowRatio, high: P.highRatio, round: w.resurgeRounds
     });
   }
 
@@ -13873,6 +14001,12 @@
     //   ★不看等级、不看队友、不看成色；只读 p.passives，零实体、零随机。
     tickFoundation(w);
 
+    // 【回春诀】目标制零实体第四十九件，紧挨筑基诀 —— 前面问「被动槽有几种」，
+    //   这里问「窗口内跌进低血后有没有救回安全线」。★钩子先按本帧实时血量
+    //   记低→高的次数，再由 tick 开窗/到期发奖；高血一路满、剧情关一分不算。
+    onResurgeTime(w);
+    tickResurge(w);
+
     // ---------- 2.6 剧情节拍 ----------
     // 【为什么不放在 spawnWave 里】节拍是「时间到了就说一句」，
     // 与波次无关；而 spawnWave 只在波次到来时跑，两者节奏不同。
@@ -14848,6 +14982,11 @@
     foundationNeedFor: foundationNeedFor,
     countPassiveKinds: countPassiveKinds,
     tickFoundation: tickFoundation,
+    // 产品第 106 轮：回春诀（低血后救回安全线）——三入口导出，测试既能精确喂
+    //   血量验低→高判据与阵亡/队友/剧情闸，也能走真实 step 钉住调用点与结算。
+    resurgeNeedFor: resurgeNeedFor,
+    onResurgeTime: onResurgeTime,
+    tickResurge: tickResurge,
     // ★onUnsealChest 只做计数；★关键边界（队友开箱 / 剧情关 / 只认真开箱分支）
     //   必须走上面已导出的 step 才能让真实 updatePickups 走到 chest 分支。
     // ★gainExp 单独导出：宝箱白送升级不算这条灵魂边界只能在真 gainExp 上验
