@@ -272,11 +272,55 @@
     return Math.max(1, Math.floor(kills / 8) + wave * 2 + win);
   }
 
+  // ============================================================
+  // 五、每日试炼（第 107 轮 · 局外日课）
+  // ============================================================
+  // 为什么判定放 shared/codex.js、存档放 progress.js：
+  //   和天赋/成就同一条纪律 —— 规则只有一份，Node 回归能直接跑，
+  //   浏览器端不用再抄一遍。服务端不读这份存档，所以不放 shared/sim。
+  //
+  // 三道题只看**单局结算汇总**（kills / wave / won），不引入新事件、
+  // 不改对局循环；按本地日期确定性选题，不消耗任何随机流。
+  const DAILY_JADE = 25;
+  const DAILY_TRIALS = [
+    { id: 'slay', name: '斩妖试炼', desc: '单局击杀 150 只妖', metric: 'kills', need: 150 },
+    { id: 'wave', name: '渡劫试炼', desc: '单局撑过 10 波妖潮', metric: 'wave', need: 10 },
+    { id: 'win', name: '问鼎试炼', desc: '单局通关一次', metric: 'win', need: 1 }
+  ];
+
+  // 日期字符串直接折整数取模。★不用 Date.now/随机：同一天任何设备、任何时刻
+  // 打开都是同一道题，跨天自动换题；手改系统时间也算那个日期的题，不额外惩罚。
+  function dailyHash(day) {
+    let h = 0;
+    const s = String(day || '');
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 48 && c <= 57) h = (h * 10 + (c - 48)) % 1000003;
+    }
+    return h;
+  }
+
+  function dailyTrialOf(day) {
+    return DAILY_TRIALS[dailyHash(day) % DAILY_TRIALS.length];
+  }
+
+  // 达标判定。★只认这一局的真实数字：字符串、负数、未知 metric 一律不算，
+  // 防止脏存档/手改 summary 白拿灵玉。
+  function dailyTrialMet(def, summary) {
+    if (!def || !def.metric) return false;
+    const s = summary || {};
+    if (def.metric === 'win') return s.won === true;
+    if (def.metric !== 'kills' && def.metric !== 'wave') return false;
+    const v = s[def.metric];
+    return typeof v === 'number' && v >= def.need;
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
     MOB_LIST, TIER_LABEL, KIND_LABEL,
     MASTERY_STEPS, masteryOf,
-    srcLabel, jadeOf
+    srcLabel, jadeOf,
+    DAILY_JADE, DAILY_TRIALS, dailyTrialOf, dailyTrialMet
   };
 });

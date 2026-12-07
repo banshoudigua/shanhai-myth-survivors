@@ -70,7 +70,9 @@
   const RUN_KEEP = 60;
 
   function emptyMeta() {
-    return { v: 1, jade: 0, totalJade: 0, tal: {} };
+    // daily = { day:'YYYY-MM-DD', id:'试炼 id', done:1 }，当天领过才有。
+    // ★不把 daily 塞进 codex：它是「奖励发放记录」，和战绩/图鉴是两笔账。
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -99,6 +101,13 @@
     if (typeof raw.jade === 'number' && raw.jade >= 0) out.jade = Math.floor(raw.jade);
     if (typeof raw.totalJade === 'number' && raw.totalJade >= 0) out.totalJade = Math.floor(raw.totalJade);
     if (raw.tal && typeof raw.tal === 'object') out.tal = raw.tal;
+    // ★脏存档不沿用：日期格式不对 / done 不是 1 一律当没领过，
+    // 否则手改一行就能把今天的试炼跳过（或永远领不到）。
+    if (raw.daily && typeof raw.daily === 'object' &&
+        typeof raw.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.day) &&
+        raw.daily.done === 1) {
+      out.daily = { day: raw.daily.day, id: raw.daily.id || '', done: 1 };
+    }
     return out;
   }
 
@@ -108,6 +117,34 @@
 
   function saveCodex() { return writeJson(KEY_CODEX, codex); }
   function saveMeta() { return writeJson(KEY_META, meta); }
+
+  // ---------- 每日试炼（第 107 轮）----------
+  // 日期一律取**本机本地日**（玩家心里的「今天」），不是 UTC；
+  // opts.day 只给回归脚本注入用，正常结算永远传 undefined。
+  function localDay(day) {
+    if (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+    const d = new Date();
+    const m = d.getMonth() + 1;
+    const q = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (q < 10 ? '0' : '') + q;
+  }
+
+  // 当天的题 + 当天有没有领过。★只有 day 与 id 都对得上才算已完成：
+  // 老存档、跨天残留、手改的未知 id 都不会把今天的奖励吞掉。
+  function dailyTrialState(day) {
+    const d = localDay(day);
+    const def = CODEX ? CODEX.dailyTrialOf(d) : null;
+    const st = meta.daily;
+    const done = !!(st && st.day === d && st.done === 1 && def && st.id === def.id);
+    return {
+      day: d,
+      id: def ? def.id : '',
+      name: def ? def.name : '',
+      desc: def ? def.desc : '',
+      reward: CODEX ? CODEX.DAILY_JADE : 0,
+      done: done
+    };
+  }
 
   // ---------- 累计上下文（成就判定用） ----------
   // mastered = 精通及以上的武器件数（lv >= 3，见 codex.js 的 MASTERY_STEPS）
@@ -209,6 +246,29 @@
       meta.totalJade += jade;
     }
 
+    // 每日试炼：当天只发一次，联机局一律不发（与灵玉同口径）。
+    // ★先检查已领记录再发，顺序反了会出现「同日第二局再送一份」。
+    const dailyState = dailyTrialState(opts && opts.day);
+    const dailyDef = CODEX ? CODEX.dailyTrialOf(dailyState.day) : null;
+    const daily = {
+      day: dailyState.day,
+      id: dailyState.id,
+      name: dailyState.name,
+      reward: 0,
+      done: dailyState.done,
+      justDone: false
+    };
+    if (!online && !daily.done && dailyDef &&
+        CODEX.dailyTrialMet(dailyDef, s)) {
+      daily.reward = CODEX.DAILY_JADE;
+      daily.justDone = true;
+      daily.done = true;
+      meta.daily = { day: dailyState.day, id: dailyDef.id, done: 1 };
+      jade += daily.reward;
+      meta.jade += daily.reward;
+      meta.totalJade += daily.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -261,6 +321,8 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
+      // 局志只记「这局领过哪道日课」，不存整份状态（跨天状态由 day 决定）
+      daily: daily.justDone ? daily.id : '',
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -274,7 +336,10 @@
 
     saveCodex();
     saveMeta();
-    return { jade: jade, newAch: newAch, before: before, codex: codex, meta: meta };
+    return {
+      jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
+      daily: daily
+    };
   }
 
   // ---------- 山海谱：买一级 ----------
@@ -358,6 +423,7 @@
     history: history,
     unlockedList: unlockedList,
     settle: settle,
+    dailyTrialState: dailyTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

@@ -922,6 +922,10 @@
             本局获得 <b>灵玉 +{{ runJade }}</b>
             <span class="rr-hint">（大厅「山海榜」里点天赋）</span>
           </div>
+          <!-- 今日试炼的额外奖励单独一行，玩家才知道这 25 灵玉不是算错 -->
+          <div class="rr-jade" v-if="runDaily && runDaily.justDone">
+            今日试炼「{{ runDaily.name }}」达成，额外 <b>灵玉 +{{ runDaily.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

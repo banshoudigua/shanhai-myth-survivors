@@ -185,6 +185,37 @@ async function main () {
   await sleep(250);
   ok('★点遮罩空白处也能关闭', await evalJS('!document.querySelector(".mob-card")'));
 
+  // ---------- ④b 每日试炼页签（第 107 轮）----------
+  // ★钉「不该发生的事」：日课说明必须写清联机不算，不能出现「联机也算」。
+  await evalJS('window.VS_LOBBY.openHall("daily"); true');
+  await sleep(350);
+  const daily = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var row = box.querySelector('.hall-body .hall-row.ach');
+    var st = window.VS_PROGRESS ? window.VS_PROGRESS.dailyTrialState() : null;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      row: row ? row.textContent.replace(/\\s+/g, ' ').trim() : '',
+      state: st
+    };
+  })()`);
+  console.log('  日课：' + JSON.stringify(daily));
+  ok('★山海榜多出「日课」页签且当前选中', daily && !daily.err &&
+    daily.tabs.indexOf('日课') >= 0 &&
+    // ★调试句柄只暴露 hall.tab（不是 hallTab 本体），读错位置会假红。
+    (await evalJS('window.VS_LOBBY.hall.tab')) === 'daily', daily && JSON.stringify(daily.tabs));
+  ok('★日课页渲染今天日期与题面', daily && daily.state &&
+    daily.text.indexOf(daily.state.day) >= 0 && daily.text.indexOf(daily.state.name) >= 0 &&
+    daily.text.indexOf(daily.state.desc) >= 0, daily && daily.row);
+  ok('★日课奖励说明写清「联机局不算」', daily && daily.text.indexOf('联机局不算') >= 0 &&
+    daily.text.indexOf('当天只发一次') >= 0, daily && daily.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_daily_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');

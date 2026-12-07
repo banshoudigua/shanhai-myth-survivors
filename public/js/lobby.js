@@ -162,7 +162,7 @@ createApp({
       //   带参调用 computed 会白屏（项目踩过）。所以「打开面板 / 买完天赋」时
       //   一次性把要显示的东西算成数组，模板只负责 v-for。
       hallOpen: false,
-      hallTab: 'codex',      // codex / ach / tal
+      hallTab: 'codex',      // codex / ach / tal / daily
       hallJade: 0,
       hallMobs: [],
       hallWeapons: [],
@@ -173,6 +173,8 @@ createApp({
       hallAchDone: 0,
       hallTalSpent: 0,
       hallTalTotal: 0,
+      // 今日试炼（第 107 轮）：打开山海榜时一次算好，模板只读取不计算。
+      hallDaily: null,
       mobDetail: null,   // 妖物图鉴详情（点击某一行后填入整条记录）
 
       // ---------- 我的档案（第三十七轮：改成本机生涯 + 局志）----------
@@ -1547,6 +1549,10 @@ createApp({
       this.hallAchDone = achDone;
       this.hallTalSpent = X.talSpent(meta.tal);
       this.hallTalTotal = talLevels;
+
+      // ---- 今日试炼 ----
+      // ★模板里不调带参函数（项目踩过白屏），所以这里一次算成纯对象。
+      this.hallDaily = P.dailyTrialState ? P.dailyTrialState() : null;
     },
 
     // 买一级天赋。失败一定说出原因（还差多少灵玉 / 已满），

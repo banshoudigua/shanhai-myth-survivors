@@ -820,6 +820,7 @@
           <button class="hall-tab" :class="{ on: hallTab === 'codex' }" @click="hallTab = 'codex'">图鉴</button>
           <button class="hall-tab" :class="{ on: hallTab === 'ach' }" @click="hallTab = 'ach'">成就</button>
           <button class="hall-tab" :class="{ on: hallTab === 'tal' }" @click="hallTab = 'tal'">山海谱</button>
+          <button class="hall-tab" :class="{ on: hallTab === 'daily' }" @click="hallTab = 'daily'">日课</button>
         </div>
 
         <!-- ---------- 图鉴：妖物 + 武器精通 ---------- -->
@@ -887,6 +888,21 @@
             </button>
           </div>
           <p class="hall-tip dim">累计投入 {{ hallTalSpent }} 灵玉 · 一共 {{ hallTalTotal }} 级</p>
+        </div>
+
+        <!-- ---------- 日课：每天一道试炼，当天只发一次灵玉 ---------- -->
+        <div class="hall-body" v-if="hallTab === 'daily'">
+          <p class="hall-tip">
+            每天一道试炼，按本机日期换题。单人或剧情达标后，结算另给灵玉；
+            <b>当天只发一次</b>，联机局不算。
+          </p>
+          <div class="hall-sec">今日试炼 <b>{{ hallDaily ? hallDaily.day : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallDaily">
+            <span class="hr-name">{{ hallDaily.name }}</span>
+            <span class="hr-num">{{ hallDaily.desc }}</span>
+            <span class="hr-tag">{{ hallDaily.done ? '今日已完成' : ('达成 +' + hallDaily.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">换日自动刷新，不用领取；没达标也不扣什么。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->
