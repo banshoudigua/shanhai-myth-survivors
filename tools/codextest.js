@@ -257,10 +257,58 @@ async function main () {
     require('node:fs').writeFileSync(TMP + '/vs_weekly_tab.png', Buffer.from(s.data, 'base64'));
   });
 
+  // ---------- ④d 山海月令页签（第 109 轮）----------
+  // ★钉「不该发生的事」：说明必须写清联机不算、同一阶本月只发一次；
+  //   同时验证打开页签时 hallSeason 真的算好了（不是被 CDP 序列化成 {} 的空壳）。
+  await evalJS('window.VS_LOBBY.openHall("season"); true');
+  await sleep(350);
+  const season = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var rows = body ? Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach')) : [];
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.seasonTrialState ? window.VS_PROGRESS.seasonTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      rows: rows.map(function(r){ return r.textContent.replace(/\\s+/g, ' ').trim(); }),
+      state: st,
+      hallSeason: hall.season
+    };
+  })()`);
+  console.log('  月令：' + JSON.stringify(season));
+  ok('★山海榜多出「月令」页签且本月数据一次算好', season && !season.err &&
+    season.tabs.indexOf('月令') >= 0 &&
+    (await evalJS('window.VS_LOBBY.hall.tab')) === 'season' &&
+    season.hallSeason && season.state && season.hallSeason.month === season.state.month,
+    season && JSON.stringify(season.tabs));
+  ok('★月令页渲染本月日期 / 题名 / 三阶纪录',
+    season && season.state && season.state.tiers.length === 3 &&
+    season.rows.length === 4 &&
+    season.text.indexOf(season.state.month) >= 0 &&
+    season.text.indexOf(season.state.name) >= 0 &&
+    season.text.indexOf(season.state.desc) >= 0, season && JSON.stringify(season.rows));
+  ok('★月令说明写清「联机局不算」「同一阶本月只发一次」',
+    season && season.text.indexOf('联机局不算') >= 0 &&
+    season.text.indexOf('同一阶本月只发一次') >= 0 &&
+    season.text.indexOf('联机局也算') < 0, season && season.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_season_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');
   await sleep(500);
+  const tabsNarrow = await evalJS(`(function(){
+    var ts=Array.prototype.slice.call(document.querySelectorAll('.hall-box .hall-tab'));
+    var tops=ts.map(function(b){ return Math.round(b.getBoundingClientRect().top); });
+    return { n: ts.length, span: tops.length ? (Math.max.apply(null,tops)-Math.min.apply(null,tops)) : 999 };
+  })()`);
+  ok('★390px 下六个山海榜页签仍在同一行（月令没挤折行）',
+    tabsNarrow && tabsNarrow.n === 6 && tabsNarrow.span <= 1, tabsNarrow && JSON.stringify(tabsNarrow));
   await evalJS(`(function(){ var r=document.querySelector('.mob-list .mob-row'); if(r) r.click(); return true; })()`);
   await sleep(300);
   const narrow = await evalJS(`(function(){

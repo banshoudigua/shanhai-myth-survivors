@@ -822,6 +822,7 @@
           <button class="hall-tab" :class="{ on: hallTab === 'tal' }" @click="hallTab = 'tal'">山海谱</button>
           <button class="hall-tab" :class="{ on: hallTab === 'daily' }" @click="hallTab = 'daily'">日课</button>
           <button class="hall-tab" :class="{ on: hallTab === 'weekly' }" @click="hallTab = 'weekly'">周历</button>
+          <button class="hall-tab" :class="{ on: hallTab === 'season' }" @click="hallTab = 'season'">月令</button>
         </div>
 
         <!-- ---------- 图鉴：妖物 + 武器精通 ---------- -->
@@ -924,6 +925,26 @@
             <span class="hr-tag">{{ t.claimed ? '本周已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
           </div>
           <p class="hall-tip dim">周一自动换题并清零进度，不用手动领取；没达标也不扣什么。</p>
+        </div>
+
+        <!-- ---------- 月令：自然月最佳单局纪录，跨过一阶自动发灵玉 ---------- -->
+        <div class="hall-body" v-if="hallTab === 'season'">
+          <p class="hall-tip">
+            每月一道月令，和周历的「累加」不同：这里只看本月<b>单局最好成绩</b>；
+            每跨过一阶自动发灵玉，<b>同一阶本月只发一次</b>，联机局不算。
+          </p>
+          <div class="hall-sec">本月月令 <b>{{ hallSeason ? hallSeason.month : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallSeason">
+            <span class="hr-name">{{ hallSeason.name }}</span>
+            <span class="hr-num">{{ hallSeason.desc }}</span>
+            <span class="hr-tag">{{ hallSeason.best }} 最高</span>
+          </div>
+          <div class="hall-row ach" v-for="t in (hallSeason ? hallSeason.tiers : [])" :key="t.id">
+            <span class="hr-name">{{ t.name }}</span>
+            <span class="hr-num">{{ t.progress }} / {{ t.need }}</span>
+            <span class="hr-tag">{{ t.claimed ? '本月已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">换月自动换题并清零纪录，不用手动领取；没达标也不扣什么。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->

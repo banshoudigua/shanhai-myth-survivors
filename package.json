@@ -34,6 +34,7 @@
     "skillbooktest": "node tools/skillbooktest.js",
     "dailytest": "node tools/dailytest.js",
     "weeklytest": "node tools/weeklytest.js",
+    "seasontest": "node tools/seasontest.js",
     "sbui": "node tools/sbui.js",
     "portaltest": "node tools/portaltest.js",
     "propshot": "node tools/propshot.js",

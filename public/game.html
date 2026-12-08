@@ -930,6 +930,10 @@
           <div class="rr-jade" v-if="runWeekly && runWeekly.justDone.length">
             本周试炼「{{ runWeekly.name }}」跨过 {{ runWeekly.justDone.length }} 阶，额外 <b>灵玉 +{{ runWeekly.reward }}</b>
           </div>
+          <!-- 山海月令：只看本月单局最好成绩，奖励单独一行才对得上账 -->
+          <div class="rr-jade" v-if="runSeason && runSeason.justDone.length">
+            本月月令「{{ runSeason.name }}」跨过 {{ runSeason.justDone.length }} 阶，额外 <b>灵玉 +{{ runSeason.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

@@ -72,8 +72,9 @@
   function emptyMeta() {
     // daily = { day:'YYYY-MM-DD', id:'试炼 id', done:1 }，当天领过才有。
     // weekly = { week:'周一日期', kills, wave, wins, claimed:[阶号] }，本周累计与已领阶。
+    // season = { month:'YYYY-MM', kills, wave, time, claimed:[阶号] }，本月单局最高纪录与已领阶。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -114,6 +115,12 @@
     if (CODEX && raw.weekly && typeof raw.weekly === 'object' &&
         typeof raw.weekly.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekly.week)) {
       out.weekly = CODEX.weeklyNormalize(raw.weekly.week, raw.weekly);
+    }
+    // 月进度：月键必须是合法 YYYY-MM，其余脏值交给 codex.seasonNormalize 洗掉。
+    // ★写坏一行 claimed / 最高纪录不该让整份存档失效，更不该白拿灵玉。
+    if (CODEX && raw.season && typeof raw.season === 'object' &&
+        typeof raw.season.month === 'string' && /^\d{4}-\d{2}$/.test(raw.season.month)) {
+      out.season = CODEX.seasonNormalize(raw.season.month, raw.season);
     }
     return out;
   }
@@ -187,6 +194,45 @@
       desc: goal ? goal.desc : '',
       metric: goal ? goal.metric : '',
       progress: cur ? (cur[goal.metric] || 0) : 0,
+      tiers: tiers,
+      claimedCount: claimedCount
+    };
+  }
+
+  // ---------- 山海月令（第 109 轮）----------
+  // 本月题目 + 单局最高纪录 + 每阶领没领。和 weeklyTrialState 一样一次算成纯对象，
+  // 模板只 v-for / 读字段，不在模板里调带参函数（项目踩过白屏）。
+  function seasonTrialState(day) {
+    const d = localDay(day);
+    const month = CODEX ? CODEX.monthKeyOf(d) : '';
+    const goal = month ? CODEX.seasonGoalOf(month) : null;
+    const cur = CODEX && month ? CODEX.seasonNormalize(month, meta.season) : null;
+    const tiers = [];
+    let claimedCount = 0;
+    if (goal && cur) {
+      for (let i = 0; i < goal.tiers.length; i++) {
+        const t = goal.tiers[i];
+        const claimed = cur.claimed.indexOf(i) >= 0;
+        const best = cur[goal.metric] || 0;
+        if (claimed) claimedCount += 1;
+        tiers.push({
+          id: i,
+          name: t.name,
+          need: t.need,
+          reward: t.reward,
+          progress: best,
+          met: CODEX.seasonTierMet(goal, t, cur),
+          claimed: claimed
+        });
+      }
+    }
+    return {
+      month: month,
+      id: goal ? goal.id : '',
+      name: goal ? goal.name : '',
+      desc: goal ? goal.desc : '',
+      metric: goal ? goal.metric : '',
+      best: (goal && cur) ? (cur[goal.metric] || 0) : 0,
       tiers: tiers,
       claimedCount: claimedCount
     };
@@ -351,6 +397,48 @@
       meta.totalJade += weekly.reward;
     }
 
+    // 山海月令：只记**本月单局最高纪录**，不是累计。★先把本局纪录并进去，
+    // 再逐阶发奖；已领的阶跳过，绝不因为同一局结算两次而重复发。
+    // 联机局不并纪录、不写存档、不发奖（与灵玉/日课/周历同口径）。
+    const seasonState = seasonTrialState(dailyState.day);
+    const seasonDef = CODEX && seasonState.month ? CODEX.seasonGoalOf(seasonState.month) : null;
+    const season = {
+      month: seasonState.month,
+      name: seasonState.name,
+      justDone: [],
+      reward: 0,
+      done: false
+    };
+    if (!online && CODEX && seasonDef && seasonState.month) {
+      const sk = seasonDef.metric;
+      // ★脏 summary 的字符串/负数/NaN 一律不并，避免手改一局把月纪录刷满。
+      const val = s[sk];
+      if (typeof val === 'number' && isFinite(val) && Math.floor(val) > 0) {
+        let rec = CODEX.seasonNormalize(seasonState.month, meta.season);
+        if (Math.floor(val) > rec[sk]) rec[sk] = Math.floor(val);
+        meta.season = rec;
+      } else if (!meta.season || meta.season.month !== seasonState.month) {
+        // 本月第一局就算纪录全脏，也要把上月残留清掉，别留着跨月白送。
+        meta.season = CODEX.seasonNormalize(seasonState.month, meta.season);
+      }
+      const st = CODEX.seasonNormalize(seasonState.month, meta.season);
+      for (let i = 0; i < seasonDef.tiers.length; i++) {
+        const tier = seasonDef.tiers[i];
+        if (st.claimed.indexOf(i) >= 0) continue;
+        if (!CODEX.seasonTierMet(seasonDef, tier, st)) continue;
+        st.claimed.push(i);
+        season.justDone.push({ name: tier.name, need: tier.need, reward: tier.reward });
+        season.reward += tier.reward;
+      }
+      meta.season = st;
+      season.done = st.claimed.length > 0;
+    }
+    if (season.reward) {
+      jade += season.reward;
+      meta.jade += season.reward;
+      meta.totalJade += season.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -403,9 +491,10 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课 / 周历发了几阶」，不存整份状态
+      // 局志只记「这局领过哪道日课 / 周历 / 月令发了几阶」，不存整份状态
       daily: daily.justDone ? daily.id : '',
       weekly: weekly.reward,
+      season: season.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -421,7 +510,7 @@
     saveMeta();
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
-      daily: daily, weekly: weekly
+      daily: daily, weekly: weekly, season: season
     };
   }
 
@@ -508,6 +597,7 @@
     settle: settle,
     dailyTrialState: dailyTrialState,
     weeklyTrialState: weeklyTrialState,
+    seasonTrialState: seasonTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

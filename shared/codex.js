@@ -413,6 +413,103 @@
     return out;
   }
 
+  // ============================================================
+  // 七、山海月令（第 109 轮 · 月常最佳纪录挑战）
+  // ============================================================
+  // 日课看「今天这一局」，周历看「这周加起来多少」，月令看「这个月最好的一局」：
+  // 按本机自然月（YYYY-MM）确定性选一道题，只记录**单局最高纪录**（不累加），
+  // 跨过一阶自动发一次灵玉，同一阶本月只发一次，换月自动清零。
+  // ★规则继续只放 shared/codex.js，发放记录放 progress.js 的 vs_meta.season；
+  //   服务端不读这份存档，所以不放 shared/sim.js，也不进快照/协议。
+  // ★只认单人与剧情结算：联机局一分不算（与灵玉/日课/周历同口径）。
+  const SEASON_GOALS = [
+    {
+      id: 'slay', name: '斩月令', desc: '本月单局最高击杀', metric: 'kills',
+      tiers: [
+        { id: 0, name: '初阶', need: 250, reward: 60 },
+        { id: 1, name: '中阶', need: 500, reward: 120 },
+        { id: 2, name: '高阶', need: 900, reward: 200 }
+      ]
+    },
+    {
+      id: 'tide', name: '渡月令', desc: '本月单局最高妖潮波数', metric: 'wave',
+      tiers: [
+        { id: 0, name: '初阶', need: 15, reward: 60 },
+        { id: 1, name: '中阶', need: 25, reward: 120 },
+        { id: 2, name: '高阶', need: 40, reward: 200 }
+      ]
+    },
+    {
+      id: 'endure', name: '守月令', desc: '本月单局最长存活秒数', metric: 'time',
+      tiers: [
+        { id: 0, name: '初阶', need: 300, reward: 60 },
+        { id: 1, name: '中阶', need: 600, reward: 120 },
+        { id: 2, name: '高阶', need: 900, reward: 200 }
+      ]
+    }
+  ];
+
+  // 月键就是本机日历日的前七位。★严格校验日期：2 月 30 日这种进位假日期不给键，
+  // 免得手改系统时间后跨月结算落到不存在的月份上。
+  function monthKeyOf(day) {
+    const s = String(day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    const ms = Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+    const d = new Date(ms);
+    if (!isFinite(ms) || d.toISOString().slice(0, 10) !== s) return '';
+    return s.slice(0, 7);
+  }
+
+  // 与日课/周历同款「日期折整数」取模，但初值与步进不同：
+  // 同一个月永远同一道题，跨月自动换；零随机，不消耗任何 nextRand。
+  function seasonHash(month) {
+    let h = 17;
+    const s = String(month || '');
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 48 && c <= 57) h = (h * 10 + (c - 48) + 17) % 1000003;
+    }
+    return h;
+  }
+
+  function seasonGoalOf(month) {
+    return SEASON_GOALS[seasonHash(month) % SEASON_GOALS.length];
+  }
+
+  // 一阶是否达标：★只认数字最高纪录，字符串 / NaN / 负数都不算。
+  function seasonTierMet(goal, tier, best) {
+    if (!goal || !tier || !goal.metric) return false;
+    // ★metric 必须在本表的三个已知键里：手改一个 {metric:'ghost'} 的题，
+    //   光看 best[metric] 是数字就发奖等于开了后门。
+    if (goal.metric !== 'kills' && goal.metric !== 'wave' && goal.metric !== 'time') return false;
+    const v = best ? best[goal.metric] : 0;
+    return typeof v === 'number' && isFinite(v) && v >= tier.need;
+  }
+
+  // 把存档里的月进度洗成当前月的一份干净状态。
+  // ★月键不一致 = 上月残留，整份清零（已领的阶绝不跨月沿用）；
+  //   脏数字夹到 0，claimed 只留合法阶号且去重 —— 手改存档最多让自己少拿。
+  function seasonNormalize(month, raw) {
+    const out = { month: month || '', kills: 0, wave: 0, time: 0, claimed: [] };
+    if (!month || !raw || typeof raw !== 'object' || raw.month !== month) return out;
+    const keys = ['kills', 'wave', 'time'];
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = raw[k];
+      if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.floor(v);
+    }
+    const goal = seasonGoalOf(month);
+    const max = goal ? goal.tiers.length : 0;
+    const arr = Array.isArray(raw.claimed) ? raw.claimed : [];
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (typeof v !== 'number' || !isFinite(v) || Math.floor(v) !== v) continue;
+      if (v < 0 || v >= max || out.claimed.indexOf(v) >= 0) continue;
+      out.claimed.push(v);
+    }
+    return out;
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -420,6 +517,7 @@
     MASTERY_STEPS, masteryOf,
     srcLabel, jadeOf,
     DAILY_JADE, DAILY_TRIALS, dailyTrialOf, dailyTrialMet,
-    WEEKLY_GOALS, weekKeyOf, weeklyHash, weeklyGoalOf, weeklyTierMet, weeklyNormalize
+    WEEKLY_GOALS, weekKeyOf, weeklyHash, weeklyGoalOf, weeklyTierMet, weeklyNormalize,
+    SEASON_GOALS, monthKeyOf, seasonHash, seasonGoalOf, seasonTierMet, seasonNormalize
   };
 });
