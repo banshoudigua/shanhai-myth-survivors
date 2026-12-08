@@ -510,6 +510,88 @@
     return out;
   }
 
+  // ============================================================
+  // 八、逐日誓（第 110 轮 · 连续逐日挑战）
+  // ============================================================
+  // 日课看「今天这一局」，周历看「这周累计多少」，月令看「本月最好一局」，
+  // 逐日誓只看一件事：**有没有一天接一天地回来**。每天单人或剧情打一局算
+  // 逐日一天，连续 3 / 7 / 15 天各发一次灵玉；断一天就整份清零重新起算。
+  // ★与前三个日历玩法最大的区别：不按日期选题、没有任何随机，只有一条线。
+  // ★规则继续只放 shared/codex.js，发放记录放 progress.js 的 vs_meta.streak；
+  //   服务端不读这份存档，所以不放 shared/sim.js，也不进快照/协议。
+  const STREAK_TIERS = [
+    { id: 0, name: '三日报', need: 3, reward: 30 },
+    { id: 1, name: '七日誓', need: 7, reward: 60 },
+    { id: 2, name: '半月祭', need: 15, reward: 120 }
+  ];
+  // 连续天数留个宽上限：防止手改存档塞一个超大整数把界面撑坏。
+  const STREAK_MAX_DAYS = 9999;
+
+  // 严格校验本机日历日。非法日期（含 2 月 30 日这种被 Date 进位的假日期）返回 false。
+  function dayValid(day) {
+    const s = String(day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const ms = Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+    if (!isFinite(ms)) return false;
+    return new Date(ms).toISOString().slice(0, 10) === s;
+  }
+
+  // 日期加减整数天，仍按 UTC 算（避开本机时区让「昨天」挪一天）；非法输入返回空串。
+  function dayShift(day, n) {
+    if (!dayValid(day)) return '';
+    const ms = Date.UTC(Number(String(day).slice(0, 4)), Number(String(day).slice(5, 7)) - 1,
+      Number(String(day).slice(8, 10)));
+    const step = typeof n === 'number' && isFinite(n) ? Math.floor(n) : 0;
+    return new Date(ms + step * 86400000).toISOString().slice(0, 10);
+  }
+
+  // 一阶是否达标：★只认数字天数，字符串 / NaN / 负数都不算。
+  function streakTierMet(tier, days) {
+    if (!tier || typeof days !== 'number' || !isFinite(days)) return false;
+    return days >= tier.need;
+  }
+
+  // 把存档洗成干净状态：非法日期不沿用、脏天数夹到 0，
+  // claimed 只留合法整数阶号且去重 —— 手改存档最多让自己少拿。
+  function streakNormalize(raw) {
+    const out = { last: '', days: 0, claimed: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.last === 'string' && dayValid(raw.last)) out.last = raw.last;
+    if (typeof raw.days === 'number' && isFinite(raw.days) && raw.days > 0) {
+      out.days = Math.min(STREAK_MAX_DAYS, Math.floor(raw.days));
+    }
+    const arr = Array.isArray(raw.claimed) ? raw.claimed : [];
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (typeof v !== 'number' || !isFinite(v) || Math.floor(v) !== v) continue;
+      if (v < 0 || v >= STREAK_TIERS.length || out.claimed.indexOf(v) >= 0) continue;
+      // ★连一天都没到过却标记「已领这一阶」是矛盾存档（手改/半截写入），
+      //   绝不能让它把正常一局的奖励吞掉。
+      if (STREAK_TIERS[v].need > out.days) continue;
+      out.claimed.push(v);
+    }
+    return out;
+  }
+
+  // 一局结算推进一天。★三条硬规矩：
+  //   ① 同一天再来一局 → 原样返回（一天只算一天，也绝不重置）；
+  //   ② 上次正好是昨天 → 天数 +1；
+  //   ③ 其余情况（断签 / 上次在未来 / 首次）→ 从 1 天起算并清空已领阶，
+  //      不让「断签后回去几天」或改系统时间把旧连击接回来。
+  function streakAdvance(cur, day) {
+    const s = streakNormalize(cur);
+    if (!dayValid(day)) return s;
+    if (s.last === day) return s;
+    if (s.last && dayShift(s.last, 1) === day) {
+      s.days = Math.min(STREAK_MAX_DAYS, s.days + 1);
+    } else {
+      s.days = 1;
+      s.claimed = [];
+    }
+    s.last = day;
+    return s;
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -518,6 +600,8 @@
     srcLabel, jadeOf,
     DAILY_JADE, DAILY_TRIALS, dailyTrialOf, dailyTrialMet,
     WEEKLY_GOALS, weekKeyOf, weeklyHash, weeklyGoalOf, weeklyTierMet, weeklyNormalize,
-    SEASON_GOALS, monthKeyOf, seasonHash, seasonGoalOf, seasonTierMet, seasonNormalize
+    SEASON_GOALS, monthKeyOf, seasonHash, seasonGoalOf, seasonTierMet, seasonNormalize,
+    STREAK_TIERS, STREAK_MAX_DAYS, dayValid, dayShift,
+    streakTierMet, streakNormalize, streakAdvance
   };
 });

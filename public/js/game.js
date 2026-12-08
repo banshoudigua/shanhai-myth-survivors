@@ -400,7 +400,7 @@
     // 本局结算的「回顾」：伤害构成 / 获得的灵玉 / 新解锁的成就。
     // ready=false 表示还没结算（同一局只入账一次，见 settleRun）。
     // 【为什么放 ui】它是界面数据，不进世界、不进快照；联机时永远是 ready:false。
-    runExtra: { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null },
+    runExtra: { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null, streak: null },
     // 赤月天象（第三十九轮）：全屏暗红天幕的开关与剩余秒数。
     // 【为什么放 ui 而不是 hud】天幕是**纯表现**（一个不需要参与任何判定的 class），
     // 而 hud 那边是按字段白名单同步的：多一个每帧变的数字就要多一条签名比对。
@@ -3088,10 +3088,12 @@ function goLobby(why) {
       newAch: r.newAch || [],
       dmgList: list,
       total: sum.dmgDealt,
-      // 今日试炼 / 山海周历 / 山海月令的达成回执，只在这条分支里填；联机结算分支永远留空。
+      // 今日试炼 / 山海周历 / 山海月令 / 逐日誓的达成回执，
+      // 只在这条分支里填；联机结算分支永远留空。
       daily: r.daily || null,
       weekly: r.weekly || null,
-      season: r.season || null
+      season: r.season || null,
+      streak: r.streak || null
     };
     console.log('[codex] 本局入账：灵玉 +' + (r.jade || 0) +
       '，伤害来源 ' + list.length + ' 项，新成就 ' + ((r.newAch || []).length) + ' 个');
@@ -3130,10 +3132,11 @@ function goLobby(why) {
       newAch: [],
       dmgList: [],
       total: sum.dmgDealt,
-      // 联机结算不读日课 / 周历 / 月令回执（联机局不算试炼）
+      // 联机结算不读日课 / 周历 / 月令 / 逐日誓回执（联机局不算试炼）
       daily: null,
       weekly: null,
       season: null,
+      streak: null,
       online: true
     };
     console.log('[codex] 联机局已记入局志：击杀 ' + sum.kills + '、波次 ' + sum.wave +
@@ -3702,6 +3705,7 @@ function goLobby(why) {
         runDaily: function () { return ui.runExtra.daily; },
         runWeekly: function () { return ui.runExtra.weekly; },
         runSeason: function () { return ui.runExtra.season; },
+        runStreak: function () { return ui.runExtra.streak; },
         runAch: function () { return ui.runExtra.newAch; },
         runTotal: function () { return ui.runExtra.total; },
         // 「撑满了 N 分钟」里的 N。难度决定时长（18/20/22/25 分钟），

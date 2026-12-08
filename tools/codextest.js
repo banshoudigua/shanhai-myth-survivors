@@ -298,6 +298,48 @@ async function main () {
     require('node:fs').writeFileSync(TMP + '/vs_season_tab.png', Buffer.from(s.data, 'base64'));
   });
 
+  // ---------- ④e 逐日誓页签（第 110 轮）----------
+  // ★钉「不该发生的事」：说明必须写清断签从头算、联机不算、同一天多局只算一天；
+  //   同时验证打开页签时 hallStreak 真算出来了（不是被 CDP 序列化成 {} 的空壳）。
+  await evalJS('window.VS_LOBBY.openHall("streak"); true');
+  await sleep(350);
+  const streak = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var rows = body ? Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach')) : [];
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.streakTrialState ? window.VS_PROGRESS.streakTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      rows: rows.map(function(r){ return r.textContent.replace(/\\s+/g, ' ').trim(); }),
+      state: st,
+      hallStreak: hall.streak
+    };
+  })()`);
+  console.log('  逐日：' + JSON.stringify(streak));
+  ok('★山海榜多出「逐日」页签且连续数据一次算好', streak && !streak.err &&
+    streak.tabs.indexOf('逐日') >= 0 &&
+    (await evalJS('window.VS_LOBBY.hall.tab')) === 'streak' &&
+    streak.hallStreak && streak.state && streak.hallStreak.days === streak.state.days,
+    streak && JSON.stringify(streak.tabs));
+  ok('★逐日页渲染今天日期 / 连续天数 / 三阶门槛',
+    streak && streak.state && streak.state.tiers.length === 3 &&
+    streak.rows.length === 4 &&
+    streak.text.indexOf(streak.state.day) >= 0 &&
+    streak.text.indexOf('连续 ' + streak.state.days + ' 天') >= 0 &&
+    streak.text.indexOf(String(streak.state.tiers[2].need)) >= 0, streak && JSON.stringify(streak.rows));
+  ok('★逐日说明写清「断一天就从头算」「联机局不算」「同一天多局只算一天」',
+    streak && streak.text.indexOf('断一天就从头算') >= 0 &&
+    streak.text.indexOf('联机局不算') >= 0 &&
+    streak.text.indexOf('同一天多局只算一天') >= 0 &&
+    streak.text.indexOf('联机局也算') < 0, streak && streak.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_streak_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');
@@ -307,8 +349,8 @@ async function main () {
     var tops=ts.map(function(b){ return Math.round(b.getBoundingClientRect().top); });
     return { n: ts.length, span: tops.length ? (Math.max.apply(null,tops)-Math.min.apply(null,tops)) : 999 };
   })()`);
-  ok('★390px 下六个山海榜页签仍在同一行（月令没挤折行）',
-    tabsNarrow && tabsNarrow.n === 6 && tabsNarrow.span <= 1, tabsNarrow && JSON.stringify(tabsNarrow));
+  ok('★390px 下七个山海榜页签仍在同一行（逐日没挤折行）',
+    tabsNarrow && tabsNarrow.n === 7 && tabsNarrow.span <= 1, tabsNarrow && JSON.stringify(tabsNarrow));
   await evalJS(`(function(){ var r=document.querySelector('.mob-list .mob-row'); if(r) r.click(); return true; })()`);
   await sleep(300);
   const narrow = await evalJS(`(function(){

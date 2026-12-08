@@ -162,7 +162,7 @@ createApp({
       //   带参调用 computed 会白屏（项目踩过）。所以「打开面板 / 买完天赋」时
       //   一次性把要显示的东西算成数组，模板只负责 v-for。
       hallOpen: false,
-      hallTab: 'codex',      // codex / ach / tal / daily / weekly / season
+      hallTab: 'codex',      // codex / ach / tal / daily / weekly / season / streak
       hallJade: 0,
       hallMobs: [],
       hallWeapons: [],
@@ -173,11 +173,12 @@ createApp({
       hallAchDone: 0,
       hallTalSpent: 0,
       hallTalTotal: 0,
-      // 今日试炼（第 107 轮）/ 山海周历（第 108 轮）/ 山海月令（第 109 轮）：
-      // 打开山海榜时一次算好，模板只读取不计算。
+      // 今日试炼（第 107 轮）/ 山海周历（第 108 轮）/ 山海月令（第 109 轮）
+      // / 逐日誓（第 110 轮）：打开山海榜时一次算好，模板只读取不计算。
       hallDaily: null,
       hallWeekly: null,
       hallSeason: null,
+      hallStreak: null,
       mobDetail: null,   // 妖物图鉴详情（点击某一行后填入整条记录）
 
       // ---------- 我的档案（第三十七轮：改成本机生涯 + 局志）----------
@@ -482,7 +483,9 @@ createApp({
             //   这里洗成纯对象再给测试读，别把真数据误判成空壳。
             weekly: self.hallWeekly ? JSON.parse(JSON.stringify(self.hallWeekly)) : null,
             // 第 109 轮：同样洗成纯对象，别让 CDP 把 Vue 代理序列化成 {} 造成假红。
-            season: self.hallSeason ? JSON.parse(JSON.stringify(self.hallSeason)) : null
+            season: self.hallSeason ? JSON.parse(JSON.stringify(self.hallSeason)) : null,
+            // 第 110 轮：逐日誓也洗成纯对象给浏览器回归读。
+            streak: self.hallStreak ? JSON.parse(JSON.stringify(self.hallStreak)) : null
           };
         },
         // 买一级天赋（测试点按不到按钮时走这条；UI 上仍然是真按钮）
@@ -1564,6 +1567,7 @@ createApp({
       this.hallDaily = P.dailyTrialState ? P.dailyTrialState() : null;
       this.hallWeekly = P.weeklyTrialState ? P.weeklyTrialState() : null;
       this.hallSeason = P.seasonTrialState ? P.seasonTrialState() : null;
+      this.hallStreak = P.streakTrialState ? P.streakTrialState() : null;
     },
 
     // 买一级天赋。失败一定说出原因（还差多少灵玉 / 已满），

@@ -73,8 +73,9 @@
     // daily = { day:'YYYY-MM-DD', id:'试炼 id', done:1 }，当天领过才有。
     // weekly = { week:'周一日期', kills, wave, wins, claimed:[阶号] }，本周累计与已领阶。
     // season = { month:'YYYY-MM', kills, wave, time, claimed:[阶号] }，本月单局最高纪录与已领阶。
+    // streak = { last:'YYYY-MM-DD', days:连续天数, claimed:[阶号] }，逐日誓的连续记录。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -121,6 +122,11 @@
     if (CODEX && raw.season && typeof raw.season === 'object' &&
         typeof raw.season.month === 'string' && /^\d{4}-\d{2}$/.test(raw.season.month)) {
       out.season = CODEX.seasonNormalize(raw.season.month, raw.season);
+    }
+    // 逐日誓：日期与天数由 codex.streakNormalize 洗；★脏 claimed / 未来日期
+    // 不该让整份存档失效，最多让自己从一天重新起算。
+    if (CODEX && raw.streak && typeof raw.streak === 'object') {
+      out.streak = CODEX.streakNormalize(raw.streak);
     }
     return out;
   }
@@ -235,6 +241,46 @@
       best: (goal && cur) ? (cur[goal.metric] || 0) : 0,
       tiers: tiers,
       claimedCount: claimedCount
+    };
+  }
+
+  // ---------- 逐日誓（第 110 轮）----------
+  // 连续天数 + 三阶进度 + 断签提示，一次算成纯对象给模板读。
+  // ★模板里不调带参函数（项目踩过白屏），也不在模板里推「昨天是哪天」。
+  function streakTrialState(day) {
+    const d = localDay(day);
+    const cur = CODEX ? CODEX.streakNormalize(meta.streak) : { last: '', days: 0, claimed: [] };
+    const tiers = [];
+    let claimedCount = 0;
+    let nextNeed = 0;
+    if (CODEX) {
+      for (let i = 0; i < CODEX.STREAK_TIERS.length; i++) {
+        const t = CODEX.STREAK_TIERS[i];
+        const claimed = cur.claimed.indexOf(i) >= 0;
+        if (claimed) claimedCount += 1;
+        if (!claimed && !nextNeed) nextNeed = t.need;
+        tiers.push({
+          id: i,
+          name: t.name,
+          need: t.need,
+          reward: t.reward,
+          days: cur.days,
+          met: CODEX.streakTierMet(t, cur.days),
+          claimed: claimed
+        });
+      }
+    }
+    const yesterday = CODEX ? CODEX.dayShift(d, -1) : '';
+    const broken = cur.days > 0 && cur.last !== d && cur.last !== yesterday;
+    return {
+      day: d,
+      last: cur.last,
+      days: cur.days,
+      nextNeed: nextNeed,
+      tiers: tiers,
+      claimedCount: claimedCount,
+      broken: broken,
+      todayDone: cur.last === d
     };
   }
 
@@ -439,6 +485,39 @@
       meta.totalJade += season.reward;
     }
 
+    // 逐日誓：只看「连续几天来过」。★先把本局日期并进去再逐阶发奖；
+    // 同一天第二局 streakAdvance 原样返回，天数不加、已领的阶也不重发。
+    // 断签（含上次日期在未来）会清零重来，联机局一分不算也不写存档。
+    const streak = {
+      day: dailyState.day,
+      days: 0,
+      justDone: [],
+      reward: 0,
+      done: false,
+      reset: false
+    };
+    if (!online && CODEX) {
+      const beforeStreak = CODEX.streakNormalize(meta.streak);
+      const next = CODEX.streakAdvance(beforeStreak, streak.day);
+      streak.reset = beforeStreak.days > 0 && next.days === 1 && next.claimed.length === 0;
+      streak.days = next.days;
+      for (let i = 0; i < CODEX.STREAK_TIERS.length; i++) {
+        const tier = CODEX.STREAK_TIERS[i];
+        if (next.claimed.indexOf(i) >= 0) continue;
+        if (!CODEX.streakTierMet(tier, next.days)) continue;
+        next.claimed.push(i);
+        streak.justDone.push({ name: tier.name, need: tier.need, reward: tier.reward });
+        streak.reward += tier.reward;
+      }
+      meta.streak = next;
+      streak.done = next.claimed.length > 0;
+    }
+    if (streak.reward) {
+      jade += streak.reward;
+      meta.jade += streak.reward;
+      meta.totalJade += streak.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -491,10 +570,11 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课 / 周历 / 月令发了几阶」，不存整份状态
+      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶」，不存整份状态
       daily: daily.justDone ? daily.id : '',
       weekly: weekly.reward,
       season: season.reward,
+      streak: streak.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -510,7 +590,7 @@
     saveMeta();
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
-      daily: daily, weekly: weekly, season: season
+      daily: daily, weekly: weekly, season: season, streak: streak
     };
   }
 
@@ -598,6 +678,7 @@
     dailyTrialState: dailyTrialState,
     weeklyTrialState: weeklyTrialState,
     seasonTrialState: seasonTrialState,
+    streakTrialState: streakTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

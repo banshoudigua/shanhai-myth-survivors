@@ -823,6 +823,7 @@
           <button class="hall-tab" :class="{ on: hallTab === 'daily' }" @click="hallTab = 'daily'">日课</button>
           <button class="hall-tab" :class="{ on: hallTab === 'weekly' }" @click="hallTab = 'weekly'">周历</button>
           <button class="hall-tab" :class="{ on: hallTab === 'season' }" @click="hallTab = 'season'">月令</button>
+          <button class="hall-tab" :class="{ on: hallTab === 'streak' }" @click="hallTab = 'streak'">逐日</button>
         </div>
 
         <!-- ---------- 图鉴：妖物 + 武器精通 ---------- -->
@@ -945,6 +946,26 @@
             <span class="hr-tag">{{ t.claimed ? '本月已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
           </div>
           <p class="hall-tip dim">换月自动换题并清零纪录，不用手动领取；没达标也不扣什么。</p>
+        </div>
+
+        <!-- ---------- 逐日誓：连续每天一局，断一天从头算 ---------- -->
+        <div class="hall-body" v-if="hallTab === 'streak'">
+          <p class="hall-tip">
+            逐日誓不选题，只看一天接一天：每天单人或剧情打一局算一天，
+            连着到 <b>3 / 7 / 15 天</b>各发一次灵玉；<b>断一天就从头算</b>，联机局不算。
+          </p>
+          <div class="hall-sec">今日逐日 <b>{{ hallStreak ? hallStreak.day : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallStreak">
+            <span class="hr-name">连续 {{ hallStreak.days }} 天</span>
+            <span class="hr-num">{{ hallStreak.last ? ('上次逐日 ' + hallStreak.last) : '还没开始' }}</span>
+            <span class="hr-tag">{{ hallStreak.todayDone ? '今日已算' : (hallStreak.broken ? '已断签，下局重来' : '今天打一局续上') }}</span>
+          </div>
+          <div class="hall-row ach" v-for="t in (hallStreak ? hallStreak.tiers : [])" :key="t.id">
+            <span class="hr-name">{{ t.name }}</span>
+            <span class="hr-num">{{ t.days }} / {{ t.need }} 天</span>
+            <span class="hr-tag">{{ t.claimed ? '已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">同一天多局只算一天，自动发放不用领取；没达标也不扣什么。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->
