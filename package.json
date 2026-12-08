@@ -33,6 +33,7 @@
     "hudsize": "node tools/hudsize.js",
     "skillbooktest": "node tools/skillbooktest.js",
     "dailytest": "node tools/dailytest.js",
+    "weeklytest": "node tools/weeklytest.js",
     "sbui": "node tools/sbui.js",
     "portaltest": "node tools/portaltest.js",
     "propshot": "node tools/propshot.js",

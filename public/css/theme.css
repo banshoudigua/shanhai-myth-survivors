@@ -1787,6 +1787,9 @@ button:disabled {
   .hall-box h2 { font-size: 16px; }
   .tal-row { gap: 8px; padding: 8px; }
   .tal-row .btn { flex: 0 0 auto; font-size: 12.5px; padding: 8px 10px; }
+  /* 第 108 轮：山海榜多了「周历」页签，窄屏收紧间距别把五个挤到折行 */
+  .hall-tabs { gap: 5px; }
+  .hall-tab { min-height: 40px; padding: 8px 2px; font-size: 12px; }
 }
 
 /* 山海榜入口按钮：与「剧情模式」并排，但不用同一种强调色 ——

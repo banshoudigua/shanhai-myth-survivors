@@ -926,6 +926,10 @@
           <div class="rr-jade" v-if="runDaily && runDaily.justDone">
             今日试炼「{{ runDaily.name }}」达成，额外 <b>灵玉 +{{ runDaily.reward }}</b>
           </div>
+          <!-- 山海周历：同一局可能一次跨过好几阶，把阶数写出来玩家才对得上账 -->
+          <div class="rr-jade" v-if="runWeekly && runWeekly.justDone.length">
+            本周试炼「{{ runWeekly.name }}」跨过 {{ runWeekly.justDone.length }} 阶，额外 <b>灵玉 +{{ runWeekly.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

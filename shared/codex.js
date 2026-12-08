@@ -315,12 +315,111 @@
     return typeof v === 'number' && v >= def.need;
   }
 
+  // ============================================================
+  // 六、山海周历（第 108 轮 · 周常挑战）
+  // ============================================================
+  // 日课管「今天回来打一局」，周历管「这周多打几局」：按本机自然周
+  // （周一到周日）累计单局战果，跨过一阶就自动发一次灵玉。
+  // ★规则继续只放 shared/codex.js，发放记录放 progress.js 的 vs_meta.weekly；
+  //   服务端不读这份存档，所以不放 shared/sim.js，也不进快照/协议。
+  // ★只认单人与剧情结算：联机局一分不算（与灵玉/日课同口径）。
+  const WEEKLY_GOALS = [
+    {
+      id: 'hunt', name: '猎妖周', desc: '本周累计击杀妖物', metric: 'kills',
+      tiers: [
+        { id: 0, name: '初阶', need: 300, reward: 30 },
+        { id: 1, name: '中阶', need: 900, reward: 60 },
+        { id: 2, name: '高阶', need: 2000, reward: 100 }
+      ]
+    },
+    {
+      id: 'ferry', name: '渡劫周', desc: '本周累计妖潮波数（每局波数相加）', metric: 'wave',
+      tiers: [
+        { id: 0, name: '初阶', need: 20, reward: 30 },
+        { id: 1, name: '中阶', need: 60, reward: 60 },
+        { id: 2, name: '高阶', need: 120, reward: 100 }
+      ]
+    },
+    {
+      id: 'mend', name: '补天周', desc: '本周累计通关次数', metric: 'wins',
+      tiers: [
+        { id: 0, name: '初阶', need: 1, reward: 40 },
+        { id: 1, name: '中阶', need: 3, reward: 80 },
+        { id: 2, name: '高阶', need: 6, reward: 150 }
+      ]
+    }
+  ];
+
+  // 周键用「本周周一的 YYYY-MM-DD」。调用方给的是本机日历日，
+  // 这里一律按 UTC 解析字符串算星期，避免服务端/浏览器时区差把周界挪一天。
+  // ★非法日期（含 2 月 30 日这种会被 Date 自动进位的）返回空串，
+  //   让调用方彻底不发奖，而不是悄悄按相邻周结算。
+  function weekKeyOf(day) {
+    const s = String(day || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    const ms = Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+    const d = new Date(ms);
+    if (!isFinite(ms) || d.toISOString().slice(0, 10) !== s) return '';
+    const back = (d.getUTCDay() + 6) % 7;   // 周一 = 0 天回退，周日 = 6 天回退
+    return new Date(ms - back * 86400000).toISOString().slice(0, 10);
+  }
+
+  // 与日课同一套「日期折整数」取模：同一周永远是同一道题，不消耗随机流。
+  function weeklyHash(week) {
+    let h = 0;
+    const s = String(week || '');
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 48 && c <= 57) h = (h * 10 + (c - 48)) % 1000003;
+    }
+    return h;
+  }
+
+  function weeklyGoalOf(week) {
+    return WEEKLY_GOALS[weeklyHash(week) % WEEKLY_GOALS.length];
+  }
+
+  // 一阶是否达标：★只认数字进度，字符串 / NaN / 负数都不算。
+  function weeklyTierMet(goal, tier, progress) {
+    if (!goal || !tier || !goal.metric) return false;
+    // ★metric 必须在本表的三个已知键里：手改一个 {metric:'ghost'} 的题，
+    //   光看 progress[metric] 是数字就发奖的话等于开了后门。
+    if (goal.metric !== 'kills' && goal.metric !== 'wave' && goal.metric !== 'wins') return false;
+    const v = progress ? progress[goal.metric] : 0;
+    return typeof v === 'number' && isFinite(v) && v >= tier.need;
+  }
+
+  // 把存档里的周进度洗成当前周的一份干净状态。
+  // ★周键不一致 = 上周残留，整份清零（已领的阶绝不跨周沿用）；
+  //   脏数字夹到 0，claimed 只留合法阶号且去重 —— 手改存档最多让自己少拿。
+  function weeklyNormalize(week, raw) {
+    const out = { week: week || '', kills: 0, wave: 0, wins: 0, claimed: [] };
+    if (!week || !raw || typeof raw !== 'object' || raw.week !== week) return out;
+    const keys = ['kills', 'wave', 'wins'];
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = raw[k];
+      if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = Math.floor(v);
+    }
+    const goal = weeklyGoalOf(week);
+    const max = goal ? goal.tiers.length : 0;
+    const arr = Array.isArray(raw.claimed) ? raw.claimed : [];
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (typeof v !== 'number' || !isFinite(v) || Math.floor(v) !== v) continue;
+      if (v < 0 || v >= max || out.claimed.indexOf(v) >= 0) continue;
+      out.claimed.push(v);
+    }
+    return out;
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
     MOB_LIST, TIER_LABEL, KIND_LABEL,
     MASTERY_STEPS, masteryOf,
     srcLabel, jadeOf,
-    DAILY_JADE, DAILY_TRIALS, dailyTrialOf, dailyTrialMet
+    DAILY_JADE, DAILY_TRIALS, dailyTrialOf, dailyTrialMet,
+    WEEKLY_GOALS, weekKeyOf, weeklyHash, weeklyGoalOf, weeklyTierMet, weeklyNormalize
   };
 });

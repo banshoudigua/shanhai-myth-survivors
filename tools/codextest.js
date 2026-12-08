@@ -216,6 +216,47 @@ async function main () {
     require('node:fs').writeFileSync(TMP + '/vs_daily_tab.png', Buffer.from(s.data, 'base64'));
   });
 
+  // ---------- ④c 山海周历页签（第 108 轮）----------
+  // ★钉「不该发生的事」：说明必须写清联机不算、同一阶本周只发一次；
+  //   同时验证打开页签时 hallWeekly 真的算好了（不是空壳）。
+  await evalJS('window.VS_LOBBY.openHall("weekly"); true');
+  await sleep(350);
+  const weekly = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var rows = body ? Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach')) : [];
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.weeklyTrialState ? window.VS_PROGRESS.weeklyTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      rows: rows.map(function(r){ return r.textContent.replace(/\\s+/g, ' ').trim(); }),
+      state: st,
+      hallWeekly: hall.weekly
+    };
+  })()`);
+  console.log('  周历：' + JSON.stringify(weekly));
+  ok('★山海榜多出「周历」页签且本周数据一次算好', weekly && !weekly.err &&
+    weekly.tabs.indexOf('周历') >= 0 &&
+    (await evalJS('window.VS_LOBBY.hall.tab')) === 'weekly' &&
+    weekly.hallWeekly && weekly.state && weekly.hallWeekly.week === weekly.state.week,
+    weekly && JSON.stringify(weekly.tabs));
+  ok('★周历页渲染本周日期 / 题名 / 三阶进度',
+    weekly && weekly.state && weekly.state.tiers.length === 3 &&
+    weekly.rows.length === 4 &&
+    weekly.text.indexOf(weekly.state.week) >= 0 &&
+    weekly.text.indexOf(weekly.state.name) >= 0 &&
+    weekly.text.indexOf(weekly.state.desc) >= 0, weekly && JSON.stringify(weekly.rows));
+  ok('★周历说明写清「联机局不算」「同一阶本周只发一次」',
+    weekly && weekly.text.indexOf('联机局不算') >= 0 &&
+    weekly.text.indexOf('同一阶本周只发一次') >= 0 &&
+    weekly.text.indexOf('联机局也算') < 0, weekly && weekly.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_weekly_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');

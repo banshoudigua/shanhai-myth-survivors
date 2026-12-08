@@ -71,8 +71,9 @@
 
   function emptyMeta() {
     // daily = { day:'YYYY-MM-DD', id:'试炼 id', done:1 }，当天领过才有。
-    // ★不把 daily 塞进 codex：它是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null };
+    // weekly = { week:'周一日期', kills, wave, wins, claimed:[阶号] }，本周累计与已领阶。
+    // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -107,6 +108,12 @@
         typeof raw.daily.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.day) &&
         raw.daily.done === 1) {
       out.daily = { day: raw.daily.day, id: raw.daily.id || '', done: 1 };
+    }
+    // 周进度：周键必须是合法日期，其余脏值交给 codex.weeklyNormalize 洗掉。
+    // ★写坏一行 claimed / kills 不该让整份存档失效，更不该白拿灵玉。
+    if (CODEX && raw.weekly && typeof raw.weekly === 'object' &&
+        typeof raw.weekly.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekly.week)) {
+      out.weekly = CODEX.weeklyNormalize(raw.weekly.week, raw.weekly);
     }
     return out;
   }
@@ -143,6 +150,45 @@
       desc: def ? def.desc : '',
       reward: CODEX ? CODEX.DAILY_JADE : 0,
       done: done
+    };
+  }
+
+  // ---------- 山海周历（第 108 轮）----------
+  // 本周目标 + 当前进度 + 每阶领没领。和 dailyTrialState 一样一次算成纯对象，
+  // 模板只 v-for / 读字段，不在模板里调带参函数（项目踩过白屏）。
+  function weeklyTrialState(day) {
+    const d = localDay(day);
+    const week = CODEX ? CODEX.weekKeyOf(d) : '';
+    const goal = week ? CODEX.weeklyGoalOf(week) : null;
+    const cur = CODEX && week ? CODEX.weeklyNormalize(week, meta.weekly) : null;
+    const tiers = [];
+    let claimedCount = 0;
+    if (goal && cur) {
+      for (let i = 0; i < goal.tiers.length; i++) {
+        const t = goal.tiers[i];
+        const claimed = cur.claimed.indexOf(i) >= 0;
+        const progress = cur[goal.metric] || 0;
+        if (claimed) claimedCount += 1;
+        tiers.push({
+          id: i,
+          name: t.name,
+          need: t.need,
+          reward: t.reward,
+          progress: progress,
+          met: CODEX.weeklyTierMet(goal, t, cur),
+          claimed: claimed
+        });
+      }
+    }
+    return {
+      week: week,
+      id: goal ? goal.id : '',
+      name: goal ? goal.name : '',
+      desc: goal ? goal.desc : '',
+      metric: goal ? goal.metric : '',
+      progress: cur ? (cur[goal.metric] || 0) : 0,
+      tiers: tiers,
+      claimedCount: claimedCount
     };
   }
 
@@ -269,6 +315,42 @@
       meta.totalJade += daily.reward;
     }
 
+    // 山海周历：本周累计只认单机/剧情。★先把本局并进累计，再逐阶发奖；
+    // 已领的阶跳过，绝不因为同一局结算两次而重复发（顺序反了就会白送）。
+    const weeklyState = weeklyTrialState(dailyState.day);
+    const weeklyDef = CODEX && weeklyState.week ? CODEX.weeklyGoalOf(weeklyState.week) : null;
+    let wk = CODEX ? CODEX.weeklyNormalize(weeklyState.week, meta.weekly) : null;
+    const weekly = {
+      week: weeklyState.week,
+      name: weeklyState.name,
+      justDone: [],
+      reward: 0,
+      done: false
+    };
+    if (!online && wk && weeklyDef && weeklyState.week) {
+      const key = weeklyDef.metric;
+      let add = 0;
+      if (key === 'kills' || key === 'wave') add = s[key];
+      else if (key === 'wins') add = s.won === true ? 1 : 0;
+      // ★脏 summary 的字符串/负数/NaN 一律不加，避免手改一局把周目标刷满。
+      if (typeof add === 'number' && isFinite(add) && add > 0) wk[key] += Math.floor(add);
+      for (let i = 0; i < weeklyDef.tiers.length; i++) {
+        const tier = weeklyDef.tiers[i];
+        if (wk.claimed.indexOf(i) >= 0) continue;
+        if (!CODEX.weeklyTierMet(weeklyDef, tier, wk)) continue;
+        wk.claimed.push(i);
+        weekly.justDone.push({ name: tier.name, need: tier.need, reward: tier.reward });
+        weekly.reward += tier.reward;
+      }
+      meta.weekly = wk;
+      weekly.done = wk.claimed.length > 0;
+    }
+    if (weekly.reward) {
+      jade += weekly.reward;
+      meta.jade += weekly.reward;
+      meta.totalJade += weekly.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -321,8 +403,9 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课」，不存整份状态（跨天状态由 day 决定）
+      // 局志只记「这局领过哪道日课 / 周历发了几阶」，不存整份状态
       daily: daily.justDone ? daily.id : '',
+      weekly: weekly.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -338,7 +421,7 @@
     saveMeta();
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
-      daily: daily
+      daily: daily, weekly: weekly
     };
   }
 
@@ -424,6 +507,7 @@
     unlockedList: unlockedList,
     settle: settle,
     dailyTrialState: dailyTrialState,
+    weeklyTrialState: weeklyTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

@@ -144,9 +144,11 @@ for (let i = 0; i < trials.length; i++) {
 
   const jadeAfterFirst = P.meta.jade;
   const r2 = P.settle(hit, { day: day });
-  ok('★[' + def.id + '] 同一天第二局绝不重复发',
+  // ★第 108 轮起结算还会累加「山海周历」，第二局可能刚好跨过周历的一阶；
+  //   这里把周历那份单独减掉，断言仍然只钉「日课绝不重复发」。
+  ok('★[' + def.id + '] 同一天第二局绝不重复发日课奖励',
     r2.daily.justDone === false && r2.daily.reward === 0 &&
-    P.meta.jade === jadeAfterFirst + CODEX.jadeOf(hit),
+    P.meta.jade === jadeAfterFirst + CODEX.jadeOf(hit) + r2.weekly.reward,
     'jade=' + P.meta.jade);
   ok('[' + def.id + '] 同日再结算仍显示已完成', r2.daily.done === true && P.codex.history[0].daily === '');
 }

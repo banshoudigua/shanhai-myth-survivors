@@ -821,6 +821,7 @@
           <button class="hall-tab" :class="{ on: hallTab === 'ach' }" @click="hallTab = 'ach'">成就</button>
           <button class="hall-tab" :class="{ on: hallTab === 'tal' }" @click="hallTab = 'tal'">山海谱</button>
           <button class="hall-tab" :class="{ on: hallTab === 'daily' }" @click="hallTab = 'daily'">日课</button>
+          <button class="hall-tab" :class="{ on: hallTab === 'weekly' }" @click="hallTab = 'weekly'">周历</button>
         </div>
 
         <!-- ---------- 图鉴：妖物 + 武器精通 ---------- -->
@@ -903,6 +904,26 @@
             <span class="hr-tag">{{ hallDaily.done ? '今日已完成' : ('达成 +' + hallDaily.reward + ' 灵玉') }}</span>
           </div>
           <p class="hall-tip dim">换日自动刷新，不用领取；没达标也不扣什么。</p>
+        </div>
+
+        <!-- ---------- 周历：自然周累计，跨过一阶自动发灵玉 ---------- -->
+        <div class="hall-body" v-if="hallTab === 'weekly'">
+          <p class="hall-tip">
+            每周一换目标，本周单人或剧情的战果累加；每跨过一阶自动发灵玉，
+            <b>同一阶本周只发一次</b>，联机局不算。
+          </p>
+          <div class="hall-sec">本周试炼 <b>{{ hallWeekly ? hallWeekly.week : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallWeekly">
+            <span class="hr-name">{{ hallWeekly.name }}</span>
+            <span class="hr-num">{{ hallWeekly.desc }}</span>
+            <span class="hr-tag">{{ hallWeekly.progress }} 已累计</span>
+          </div>
+          <div class="hall-row ach" v-for="t in (hallWeekly ? hallWeekly.tiers : [])" :key="t.id">
+            <span class="hr-name">{{ t.name }}</span>
+            <span class="hr-num">{{ t.progress }} / {{ t.need }}</span>
+            <span class="hr-tag">{{ t.claimed ? '本周已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">周一自动换题并清零进度，不用手动领取；没达标也不扣什么。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->
