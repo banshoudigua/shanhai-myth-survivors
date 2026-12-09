@@ -74,8 +74,9 @@
     // weekly = { week:'周一日期', kills, wave, wins, claimed:[阶号] }，本周累计与已领阶。
     // season = { month:'YYYY-MM', kills, wave, time, claimed:[阶号] }，本月单局最高纪录与已领阶。
     // streak = { last:'YYYY-MM-DD', days:连续天数, claimed:[阶号] }，逐日誓的连续记录。
+    // bestiary = { claimed:[妖物 id] }，妖谱初见已经领过奖的妖物（第 111 轮）。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -127,6 +128,10 @@
     // 不该让整份存档失效，最多让自己从一天重新起算。
     if (CODEX && raw.streak && typeof raw.streak === 'object') {
       out.streak = CODEX.streakNormalize(raw.streak);
+    }
+    // 妖谱初见：claimed 只保留当前妖物表里的真实 id；脏值不会吞掉首见奖励。
+    if (CODEX && raw.bestiary && typeof raw.bestiary === 'object') {
+      out.bestiary = CODEX.bestiaryNormalize(raw.bestiary);
     }
     return out;
   }
@@ -284,6 +289,25 @@
     };
   }
 
+  // ---------- 妖谱初见（第 111 轮）----------
+  // 已领过首见奖励的妖物数 / 全表种数，一次算成纯对象给模板读。
+  // ★这里只读 meta.bestiary（发放记录），不拿 codex.mobs 顶替：
+  //   联机局也往 codex.mobs 里记击杀，但不能因此吃掉单机的首见奖励。
+  function bestiaryTrialState() {
+    const st = CODEX ? CODEX.bestiaryNormalize(meta.bestiary) : { claimed: [] };
+    const total = CODEX ? CODEX.MOB_LIST.length : 0;
+    const done = st.claimed.length;
+    const per = CODEX ? CODEX.BESTIARY_JADE : 0;
+    return {
+      done: done,
+      total: total,
+      remain: Math.max(0, total - done),
+      per: per,
+      reward: done * per,
+      claimed: st.claimed.slice()
+    };
+  }
+
   // ---------- 累计上下文（成就判定用） ----------
   // mastered = 精通及以上的武器件数（lv >= 3，见 codex.js 的 MASTERY_STEPS）
   function totals() {
@@ -357,6 +381,21 @@
       codex.mobs[id] = (codex.mobs[id] || 0) + killsBy[id];
     }
 
+    // 妖谱初见：每种妖物第一次收掉发一次灵玉。★联机局既不发奖，也不把
+    // 这次遭遇写进 claimed —— 回头单机第一次收掉同一种妖仍然算首见。
+    const bestiary = { ids: [], reward: 0, done: false };
+    if (!online && CODEX) {
+      const found = CODEX.bestiaryDiscover(meta.bestiary, s.killsBy);
+      if (found.reward) {
+        meta.bestiary = { claimed: found.claimed };
+        bestiary.ids = found.ids;
+        bestiary.reward = found.reward;
+        bestiary.done = true;
+      } else if (!meta.bestiary) {
+        meta.bestiary = CODEX.bestiaryNormalize(null);
+      }
+    }
+
     // 武器精通：只算「这一局带在身上的」；拿到了才 +1 使用局数
     const ws = s.weapons || [];
     for (let i = 0; i < ws.length; i++) {
@@ -382,6 +421,12 @@
       jade = CODEX ? CODEX.jadeOf(s) : 0;
       meta.jade += jade;
       meta.totalJade += jade;
+    }
+
+    if (bestiary.reward) {
+      jade += bestiary.reward;
+      meta.jade += bestiary.reward;
+      meta.totalJade += bestiary.reward;
     }
 
     // 每日试炼：当天只发一次，联机局一律不发（与灵玉同口径）。
@@ -570,11 +615,12 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶」，不存整份状态
+      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶 / 几只新妖」，不存整份状态
       daily: daily.justDone ? daily.id : '',
       weekly: weekly.reward,
       season: season.reward,
       streak: streak.reward,
+      bestiary: bestiary.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -590,7 +636,7 @@
     saveMeta();
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
-      daily: daily, weekly: weekly, season: season, streak: streak
+      daily: daily, weekly: weekly, season: season, streak: streak, bestiary: bestiary
     };
   }
 
@@ -679,6 +725,7 @@
     weeklyTrialState: weeklyTrialState,
     seasonTrialState: seasonTrialState,
     streakTrialState: streakTrialState,
+    bestiaryTrialState: bestiaryTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

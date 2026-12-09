@@ -938,6 +938,10 @@
           <div class="rr-jade" v-if="runStreak && runStreak.justDone.length">
             逐日誓连续 {{ runStreak.days }} 天，额外 <b>灵玉 +{{ runStreak.reward }}</b>
           </div>
+          <!-- 妖谱初见：按新收录的妖物种数发奖，单独一行让灵玉对得上账 -->
+          <div class="rr-jade" v-if="runBestiary && runBestiary.reward">
+            妖谱初见收下 {{ runBestiary.ids.length }} 种新妖物，额外 <b>灵玉 +{{ runBestiary.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

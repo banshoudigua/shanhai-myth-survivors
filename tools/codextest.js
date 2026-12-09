@@ -340,6 +340,43 @@ async function main () {
     require('node:fs').writeFileSync(TMP + '/vs_streak_tab.png', Buffer.from(s.data, 'base64'));
   });
 
+  // ---------- ④f 妖谱初见（第 111 轮）----------
+  // ★钉「不该发生的事」：图鉴页要显示首见进度，但不能多挤出一个页签；
+  //   说明必须写清联机不算、同种只发一次；调试句柄必须是真数据不是 {}。
+  await evalJS('window.VS_LOBBY.openHall("codex"); true');
+  await sleep(350);
+  const book = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var rows = body ? Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach')) : [];
+    var hit = null;
+    for (var i = 0; i < rows.length; i++) if (rows[i].textContent.indexOf('妖谱初见') >= 0) hit = rows[i];
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.bestiaryTrialState ? window.VS_PROGRESS.bestiaryTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      row: hit ? hit.textContent.replace(/\\s+/g, ' ').trim() : '',
+      state: st,
+      debug: hall.bestiary
+    };
+  })()`);
+  console.log('  妖谱初见：' + JSON.stringify(book));
+  ok('★图鉴页新增「妖谱初见」进度行，页签仍是七个', book && !book.err &&
+    book.tabs.length === 7 && book.row.indexOf('妖谱初见') >= 0 && book.row.indexOf('6 灵玉') >= 0,
+    book && JSON.stringify(book.tabs));
+  ok('★调试句柄读到真首见进度（不是被 CDP 序列化成 {} 的空壳）', book && book.debug &&
+    book.state && book.debug.total === 21 && book.debug.done === book.state.done &&
+    book.debug.reward === book.state.reward, book && JSON.stringify(book.debug));
+  ok('★说明写清「联机局不算」「只发一次」，没有反向文案', book &&
+    book.text.indexOf('联机局不算') >= 0 && book.text.indexOf('只发一次') >= 0 &&
+    book.text.indexOf('联机局也算') < 0, book && book.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_book_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');

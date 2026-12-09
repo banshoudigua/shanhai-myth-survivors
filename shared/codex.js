@@ -592,6 +592,55 @@
     return s;
   }
 
+  // ============================================================
+  // 九、妖谱初见（第 111 轮 · 图鉴收藏一次性奖励）
+  // ============================================================
+  // 日课 / 周历 / 月令 / 逐日誓都按日历发奖，妖谱初见完全不看日期：
+  // 一种妖物这辈子第一次被收掉，就发一次灵玉；同一种再收多少只都不给第二份。
+  // ★记录在 vs_meta.bestiary.claimed（只有单人或剧情才写），联机局既不发
+  //   也不占首次名额 —— 先在联机遇到某妖，回头单机第一次击杀照样有奖。
+  // ★规则是纯函数，服务端不读这份存档，不进快照、不改协议。
+  const BESTIARY_JADE = 6;
+
+  // 只认当前 MOBS 表里的真实 id。★用 hasOwnProperty 而不是 MOB_MAP[id]，
+  // 否则 'toString' / '__proto__' 这些原型键会被当成已知妖物白拿灵玉。
+  function bestiaryKnown(id) {
+    return typeof id === 'string' && Object.prototype.hasOwnProperty.call(C.MOB_MAP, id);
+  }
+
+  // 把存档里的 claimed 洗成干净状态：未知 id、非字符串、重复项一律丢掉。
+  // 手改存档最多让自己少拿，绝不会多拿。
+  function bestiaryNormalize(raw) {
+    const out = { claimed: [] };
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.claimed)) return out;
+    for (let i = 0; i < raw.claimed.length; i++) {
+      const id = raw.claimed[i];
+      if (!bestiaryKnown(id) || out.claimed.indexOf(id) >= 0) continue;
+      out.claimed.push(id);
+    }
+    return out;
+  }
+
+  // 本局首次收录判定。★只认表内 id + 正有限数的击杀，不修改传入对象、
+  // 不消耗任何随机流；返回新claimed / 新收录 id / 本次奖励，交给 progress 入账。
+  function bestiaryDiscover(raw, killsBy) {
+    const st = bestiaryNormalize(raw);
+    const ids = [];
+    if (!killsBy || typeof killsBy !== 'object') {
+      return { claimed: st.claimed, ids: ids, reward: 0 };
+    }
+    const keys = Object.keys(killsBy);
+    for (let i = 0; i < keys.length; i++) {
+      const id = keys[i];
+      if (!bestiaryKnown(id) || st.claimed.indexOf(id) >= 0) continue;
+      const n = killsBy[id];
+      if (typeof n !== 'number' || !isFinite(n) || Math.floor(n) < 1) continue;
+      st.claimed.push(id);
+      ids.push(id);
+    }
+    return { claimed: st.claimed, ids: ids, reward: ids.length * BESTIARY_JADE };
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -602,6 +651,7 @@
     WEEKLY_GOALS, weekKeyOf, weeklyHash, weeklyGoalOf, weeklyTierMet, weeklyNormalize,
     SEASON_GOALS, monthKeyOf, seasonHash, seasonGoalOf, seasonTierMet, seasonNormalize,
     STREAK_TIERS, STREAK_MAX_DAYS, dayValid, dayShift,
-    streakTierMet, streakNormalize, streakAdvance
+    streakTierMet, streakNormalize, streakAdvance,
+    BESTIARY_JADE, bestiaryKnown, bestiaryNormalize, bestiaryDiscover
   };
 });

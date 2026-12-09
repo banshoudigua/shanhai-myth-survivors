@@ -832,6 +832,14 @@
             妖物收录 <b>{{ hallMobDone }}</b> / {{ hallMobs.length }}
             <span class="hall-note">击杀过的会点亮</span>
           </div>
+          <!-- 妖谱初见（第 111 轮）：单人或剧情首次收掉一种妖物，自动发一次灵玉。
+               不占页签位置，就挂在本来就管收藏的图鉴页里。 -->
+          <div class="hall-row ach" v-if="hallBestiary">
+            <span class="hr-name">妖谱初见</span>
+            <span class="hr-num">{{ hallBestiary.done }} / {{ hallBestiary.total }} 种 · 每种首次击杀 +{{ hallBestiary.per }} 灵玉</span>
+            <span class="hr-tag">{{ hallBestiary.remain ? ('还差 ' + hallBestiary.remain + ' 种') : '已收齐' }}</span>
+          </div>
+          <p class="hall-tip dim">只算单人或剧情，联机局不算也不占首次名额；同一种妖物只发一次，不用领取。</p>
           <div class="hall-list mob-list">
             <!-- 整行都是点击目标（44px 触摸下限），点开看立绘 + 属性。 -->
             <button class="hall-row mob-row" v-for="m in hallMobs" :key="m.id"
