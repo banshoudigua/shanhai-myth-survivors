@@ -824,6 +824,7 @@
           <button class="hall-tab" :class="{ on: hallTab === 'weekly' }" @click="hallTab = 'weekly'">周历</button>
           <button class="hall-tab" :class="{ on: hallTab === 'season' }" @click="hallTab = 'season'">月令</button>
           <button class="hall-tab" :class="{ on: hallTab === 'streak' }" @click="hallTab = 'streak'">逐日</button>
+          <button class="hall-tab" :class="{ on: hallTab === 'duel' }" @click="hallTab = 'duel'">斗将</button>
         </div>
 
         <!-- ---------- 图鉴：妖物 + 武器精通 ---------- -->
@@ -984,6 +985,26 @@
             <span class="hr-tag">{{ hallComeback.done ? '今日已领' : (hallComeback.ready ? ('今天回来 +' + hallComeback.reward + ' 灵玉') : ('需隔满 ' + hallComeback.need + ' 天')) }}</span>
           </div>
           <p class="hall-tip dim">连续 3 天以上没打单人或剧情，回来第一局自动 +40 灵玉，同一天只发一次；联机局不算也不改记录。</p>
+        </div>
+
+        <!-- ---------- 斗将台：28 天一届的赛季挑战，只数击败的挑战者 ---------- -->
+        <div class="hall-body" v-if="hallTab === 'duel'">
+          <p class="hall-tip">
+            每 <b>28 天一届</b>，只数单人或剧情里击败的「挑战者」；跨过一阶自动发灵玉，
+            <b>同一阶本届只发一次</b>，联机局不算。
+          </p>
+          <div class="hall-sec">斗将赛季 <b>{{ hallDuel ? hallDuel.cycleName : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallDuel">
+            <span class="hr-name">击败挑战者</span>
+            <span class="hr-num">{{ hallDuel.challengers }} 名 · 本届共 {{ hallDuel.days }} 天</span>
+            <span class="hr-tag">{{ hallDuel.claimedCount }} / {{ hallDuel.tiers.length }} 阶已领</span>
+          </div>
+          <div class="hall-row ach" v-for="t in (hallDuel ? hallDuel.tiers : [])" :key="t.id">
+            <span class="hr-name">{{ t.name }}</span>
+            <span class="hr-num">{{ t.challengers }} / {{ t.need }} 名</span>
+            <span class="hr-tag">{{ t.claimed ? '本届已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">换届自动清零，不用手动领取；没达标也不扣什么。挑战者在自由模式里定时现身。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->

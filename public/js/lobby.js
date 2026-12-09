@@ -162,7 +162,7 @@ createApp({
       //   带参调用 computed 会白屏（项目踩过）。所以「打开面板 / 买完天赋」时
       //   一次性把要显示的东西算成数组，模板只负责 v-for。
       hallOpen: false,
-      hallTab: 'codex',      // codex / ach / tal / daily / weekly / season / streak
+      hallTab: 'codex',      // codex / ach / tal / daily / weekly / season / streak / duel
       hallJade: 0,
       hallMobs: [],
       hallWeapons: [],
@@ -183,6 +183,8 @@ createApp({
       hallBestiary: null,
       // 第 112 轮：归山礼状态一次算好给模板读，不新增页签。
       hallComeback: null,
+      // 第 113 轮：斗将台（赛季挑战）一次算好给模板读，占一个新页签。
+      hallDuel: null,
       mobDetail: null,   // 妖物图鉴详情（点击某一行后填入整条记录）
 
       // ---------- 我的档案（第三十七轮：改成本机生涯 + 局志）----------
@@ -493,7 +495,9 @@ createApp({
             // 第 111 轮：妖谱初见同样洗成纯对象，防 CDP 把 Vue 代理序列化成 {}。
             bestiary: self.hallBestiary ? JSON.parse(JSON.stringify(self.hallBestiary)) : null,
             // 第 112 轮：归山礼也洗成纯对象给浏览器回归读。
-            comeback: self.hallComeback ? JSON.parse(JSON.stringify(self.hallComeback)) : null
+            comeback: self.hallComeback ? JSON.parse(JSON.stringify(self.hallComeback)) : null,
+            // 第 113 轮：斗将台同样洗成纯对象，防 CDP 把 Vue 代理序列化成 {}。
+            duel: self.hallDuel ? JSON.parse(JSON.stringify(self.hallDuel)) : null
           };
         },
         // 买一级天赋（测试点按不到按钮时走这条；UI 上仍然是真按钮）
@@ -1578,6 +1582,7 @@ createApp({
       this.hallStreak = P.streakTrialState ? P.streakTrialState() : null;
       this.hallBestiary = P.bestiaryTrialState ? P.bestiaryTrialState() : null;
       this.hallComeback = P.comebackTrialState ? P.comebackTrialState() : null;
+      this.hallDuel = P.duelTrialState ? P.duelTrialState() : null;
     },
 
     // 买一级天赋。失败一定说出原因（还差多少灵玉 / 已满），

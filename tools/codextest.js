@@ -365,8 +365,8 @@ async function main () {
     };
   })()`);
   console.log('  妖谱初见：' + JSON.stringify(book));
-  ok('★图鉴页新增「妖谱初见」进度行，页签仍是七个', book && !book.err &&
-    book.tabs.length === 7 && book.row.indexOf('妖谱初见') >= 0 && book.row.indexOf('6 灵玉') >= 0,
+  ok('★图鉴页新增「妖谱初见」进度行，页签数量符合当前版本', book && !book.err &&
+    book.tabs.length === 8 && book.row.indexOf('妖谱初见') >= 0 && book.row.indexOf('6 灵玉') >= 0,
     book && JSON.stringify(book.tabs));
   ok('★调试句柄读到真首见进度（不是被 CDP 序列化成 {} 的空壳）', book && book.debug &&
     book.state && book.debug.total === 21 && book.debug.done === book.state.done &&
@@ -380,7 +380,7 @@ async function main () {
 
   // ---------- ④g 归山礼（第 112 轮）----------
   // ★钉「不该发生的事」：说明必须写清同一天只发一次、联机不算也不改记录；
-  //   调试句柄必须是真数据不是 {}；挂在逐日页里，页签仍是七个。
+  //   调试句柄必须是真数据不是 {}；挂在逐日页里，页签数量符合当前版本。
   await evalJS('window.VS_LOBBY.openHall("streak"); true');
   await sleep(350);
   const comeback = await evalJS(`(function(){
@@ -405,8 +405,8 @@ async function main () {
     };
   })()`);
   console.log('  归山礼：' + JSON.stringify(comeback));
-  ok('★逐日页新增「归山礼」进度行，页签仍是七个', comeback && !comeback.err &&
-    comeback.tabs.length === 7 && comeback.text.indexOf('归山礼') >= 0 &&
+  ok('★逐日页新增「归山礼」进度行，页签数量符合当前版本', comeback && !comeback.err &&
+    comeback.tabs.length === 8 && comeback.text.indexOf('归山礼') >= 0 &&
     comeback.row.indexOf('久别重逢') >= 0,
     comeback && JSON.stringify(comeback.tabs));
   ok('★调试句柄读到真归山礼状态（不是被 CDP 序列化成 {} 的空壳）', comeback && comeback.debug &&
@@ -420,6 +420,47 @@ async function main () {
     require('node:fs').writeFileSync(TMP + '/vs_comeback_tab.png', Buffer.from(s.data, 'base64'));
   });
 
+  // ---------- ④h 斗将台（第 113 轮）----------
+  // ★钉「不该发生的事」：说明必须写清同一阶本届只发一次、联机不算；
+  //   调试句柄必须是真数据不是 {}；新增页签后总数与当前版本一致。
+  await evalJS('window.VS_LOBBY.openHall("duel"); true');
+  await sleep(350);
+  const duel = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var hit = null;
+    if (body) {
+      var rows = Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach'));
+      for (var i = 0; i < rows.length; i++) if (rows[i].textContent.indexOf('击败挑战者') >= 0) hit = rows[i];
+    }
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.duelTrialState ? window.VS_PROGRESS.duelTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      row: hit ? hit.textContent.replace(/\\s+/g, ' ').trim() : '',
+      state: st,
+      debug: hall.duel
+    };
+  })()`);
+  console.log('  斗将台：' + JSON.stringify(duel));
+  ok('★山海榜新增「斗将」页签，页面渲染出本届进度与三阶', duel && !duel.err &&
+    duel.tabs.length === 8 && duel.tabs.indexOf('斗将') >= 0 &&
+    duel.row.indexOf('击败挑战者') >= 0 && duel.text.indexOf('28 天一届') >= 0,
+    duel && JSON.stringify(duel.tabs));
+  ok('★调试句柄读到真斗将台状态（不是被 CDP 序列化成 {} 的空壳）', duel && duel.debug &&
+    duel.state && duel.debug.days === 28 && duel.debug.tiers.length === 3 &&
+    duel.debug.cycle === duel.state.cycle && duel.debug.cycleName === duel.state.cycleName,
+    duel && JSON.stringify(duel.debug));
+  ok('★说明写清「同一阶本届只发一次」「联机局不算」，没有反向文案', duel &&
+    duel.text.indexOf('同一阶本届只发一次') >= 0 && duel.text.indexOf('联机局不算') >= 0 &&
+    duel.text.indexOf('联机局也算') < 0, duel && duel.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_duel_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
   // ---------- ⑤ 390px 窄屏 ----------
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evalJS('window.VS_LOBBY.openHall("codex"); true');
@@ -429,8 +470,8 @@ async function main () {
     var tops=ts.map(function(b){ return Math.round(b.getBoundingClientRect().top); });
     return { n: ts.length, span: tops.length ? (Math.max.apply(null,tops)-Math.min.apply(null,tops)) : 999 };
   })()`);
-  ok('★390px 下七个山海榜页签仍在同一行（逐日没挤折行）',
-    tabsNarrow && tabsNarrow.n === 7 && tabsNarrow.span <= 1, tabsNarrow && JSON.stringify(tabsNarrow));
+  ok('★390px 下八个山海榜页签仍在同一行（斗将没挤折行）',
+    tabsNarrow && tabsNarrow.n === 8 && tabsNarrow.span <= 1, tabsNarrow && JSON.stringify(tabsNarrow));
   await evalJS(`(function(){ var r=document.querySelector('.mob-list .mob-row'); if(r) r.click(); return true; })()`);
   await sleep(300);
   const narrow = await evalJS(`(function(){

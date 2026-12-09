@@ -684,6 +684,97 @@
     return { last: st.last, rewarded: st.rewarded, reward: reward };
   }
 
+  // ============================================================
+  // 十一、斗将台（第 113 轮 · 赛季挑战）
+  // ============================================================
+  // 日课看今天、周历看本周、月令看本月最佳、逐日誓看连续天数、
+  // 妖谱初见看首见、归山礼看久别重逢；斗将台只看一件事：
+  // **这个赛季打掉了多少名「挑战者」**。挑战者是自由模式里定时出现的精英，
+  // runSummary().challengers 已经是现成口径，不需要给 sim 增加任何字段。
+  // ★赛季按本机日历日算，28 天一届；不按日期选题、零随机。
+  // ★规则继续只放 shared/codex.js，发放记录放 progress.js 的 vs_meta.duel；
+  //   服务端不读这份存档，不进快照、不改协议、不触 applySnap() 四处契约。
+  const DUEL_CYCLE_DAYS = 28;
+  const DUEL_EPOCH = '2026-01-05';
+  const DUEL_MAX = 9999;
+  const DUEL_TIERS = [
+    { id: 0, name: '初阶', need: 2, reward: 60 },
+    { id: 1, name: '中阶', need: 6, reward: 120 },
+    { id: 2, name: '高阶', need: 15, reward: 240 }
+  ];
+
+  // 赛季键形如 D13。★早于起始日或日期非法一律返回空串，
+  //   免得改系统时间到很久以前还能按「负数届」白拿奖励。
+  function duelCycleOf(day) {
+    if (!dayValid(day)) return '';
+    const t = Date.UTC(Number(String(day).slice(0, 4)), Number(String(day).slice(5, 7)) - 1,
+      Number(String(day).slice(8, 10)));
+    const e = Date.UTC(2026, 0, 5);
+    const n = Math.floor((t - e) / (DUEL_CYCLE_DAYS * 86400000));
+    return n >= 0 ? ('D' + (n + 1)) : '';
+  }
+
+  function duelCycleLabel(cycle) {
+    const m = /^D([1-9]\d*)$/.exec(String(cycle || ''));
+    return m ? ('第 ' + Number(m[1]) + ' 届') : '';
+  }
+
+  // 一阶是否达标：★只认数字，字符串 / NaN / 负数都不算。
+  function duelTierMet(tier, challengers) {
+    if (!tier || !(tier.need > 0)) return false;
+    return typeof challengers === 'number' && isFinite(challengers) && challengers >= tier.need;
+  }
+
+  // 把存档洗成当前结构：坏届号整份当新档；脏人数夹到 0；
+  // claimed 只留合法整数阶号并去重，★「人数没到却已领」的矛盾阶丢掉。
+  function duelNormalize(raw) {
+    const out = { cycle: '', challengers: 0, claimed: [] };
+    if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.cycle !== 'string' || !/^D[1-9]\d*$/.test(raw.cycle)) return out;
+    out.cycle = raw.cycle;
+    if (typeof raw.challengers === 'number' && isFinite(raw.challengers) && raw.challengers > 0) {
+      out.challengers = Math.min(DUEL_MAX, Math.floor(raw.challengers));
+    }
+    const arr = Array.isArray(raw.claimed) ? raw.claimed : [];
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (typeof v !== 'number' || !isFinite(v) || Math.floor(v) !== v) continue;
+      if (v < 0 || v >= DUEL_TIERS.length || out.claimed.indexOf(v) >= 0) continue;
+      if (DUEL_TIERS[v].need > out.challengers) continue;
+      out.claimed.push(v);
+    }
+    return out;
+  }
+
+  // 一局结算推进赛季。★换届整份清零，绝不把上一届的人数与已领阶带过去；
+  // 只认正有限整数，不改传入对象，零随机。
+  function duelSettle(raw, cycle, challengers) {
+    const st = duelNormalize(raw);
+    const none = { cycle: st.cycle, challengers: st.challengers, claimed: st.claimed,
+      reward: 0, justDone: [] };
+    if (!/^D[1-9]\d*$/.test(String(cycle || ''))) return none;
+    if (st.cycle !== cycle) {
+      st.cycle = cycle;
+      st.challengers = 0;
+      st.claimed = [];
+    }
+    if (typeof challengers === 'number' && isFinite(challengers) && challengers > 0) {
+      st.challengers = Math.min(DUEL_MAX, st.challengers + Math.floor(challengers));
+    }
+    const justDone = [];
+    let reward = 0;
+    for (let i = 0; i < DUEL_TIERS.length; i++) {
+      const tier = DUEL_TIERS[i];
+      if (st.claimed.indexOf(i) >= 0) continue;
+      if (!duelTierMet(tier, st.challengers)) continue;
+      st.claimed.push(i);
+      justDone.push({ name: tier.name, need: tier.need, reward: tier.reward });
+      reward += tier.reward;
+    }
+    return { cycle: st.cycle, challengers: st.challengers, claimed: st.claimed,
+      reward: reward, justDone: justDone };
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -696,6 +787,8 @@
     STREAK_TIERS, STREAK_MAX_DAYS, dayValid, dayShift,
     streakTierMet, streakNormalize, streakAdvance,
     BESTIARY_JADE, bestiaryKnown, bestiaryNormalize, bestiaryDiscover,
-    COMEBACK_GAP_DAYS, COMEBACK_JADE, comebackNormalize, comebackEligible, comebackSettle
+    COMEBACK_GAP_DAYS, COMEBACK_JADE, comebackNormalize, comebackEligible, comebackSettle,
+    DUEL_CYCLE_DAYS, DUEL_EPOCH, DUEL_MAX, DUEL_TIERS,
+    duelCycleOf, duelCycleLabel, duelTierMet, duelNormalize, duelSettle
   };
 });

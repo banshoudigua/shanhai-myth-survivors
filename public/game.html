@@ -946,6 +946,10 @@
           <div class="rr-jade" v-if="runComeback && runComeback.justDone">
             归山礼：久别重逢，额外 <b>灵玉 +{{ runComeback.reward }}</b>
           </div>
+          <!-- 斗将台：跨过挑战者阶位才发，单独一行让灵玉对得上账 -->
+          <div class="rr-jade" v-if="runDuel && runDuel.justDone.length">
+            斗将台跨过 {{ runDuel.justDone.length }} 阶，额外 <b>灵玉 +{{ runDuel.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

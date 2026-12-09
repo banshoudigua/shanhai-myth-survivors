@@ -38,6 +38,7 @@
     "streaktest": "node tools/streaktest.js",
     "booktest": "node tools/booktest.js",
     "comebacktest": "node tools/comebacktest.js",
+    "dueltest": "node tools/dueltest.js",
     "sbui": "node tools/sbui.js",
     "portaltest": "node tools/portaltest.js",
     "propshot": "node tools/propshot.js",

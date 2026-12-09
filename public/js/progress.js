@@ -76,8 +76,9 @@
     // streak = { last:'YYYY-MM-DD', days:连续天数, claimed:[阶号] }，逐日誓的连续记录。
     // bestiary = { claimed:[妖物 id] }，妖谱初见已经领过奖的妖物（第 111 轮）。
     // comeback = { last:'YYYY-MM-DD', rewarded:'YYYY-MM-DD' }，归山礼的上次结算日与领奖日（第 112 轮）。
+    // duel = { cycle:'D13', challengers, claimed:[阶号] }，斗将台本届击败的挑战者与已领阶（第 113 轮）。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -137,6 +138,11 @@
     // 归山礼：只认合法的上次结算日 / 领奖日；坏日期当没有，绝不该白拿回归奖励。
     if (CODEX && raw.comeback && typeof raw.comeback === 'object') {
       out.comeback = CODEX.comebackNormalize(raw.comeback);
+    }
+    // 斗将台：届号 / 人数 / 已领阶交给 codex.duelNormalize 洗，
+    // ★脏人数与矛盾 claimed 不会吞掉本届正常的挑战者奖励。
+    if (CODEX && raw.duel && typeof raw.duel === 'object') {
+      out.duel = CODEX.duelNormalize(raw.duel);
     }
     return out;
   }
@@ -328,6 +334,43 @@
       reward: CODEX ? CODEX.COMEBACK_JADE : 0,
       ready: !!(CODEX && CODEX.comebackEligible(st, d)),
       done: st.rewarded === d
+    };
+  }
+
+  // ---------- 斗将台（第 113 轮）----------
+  // 28 天一届的赛季挑战，只数挑战者击败数；一次算成纯对象给模板与 CDP 读。
+  // ★只读 meta.duel（发放记录），不在模板里调带参函数；换届时显示新届的 0 进度。
+  function duelTrialState(day) {
+    const d = localDay(day);
+    const cycle = CODEX ? CODEX.duelCycleOf(d) : '';
+    const st = CODEX ? CODEX.duelNormalize(meta.duel) : { cycle: '', challengers: 0, claimed: [] };
+    const cur = cycle && st.cycle === cycle ? st : { cycle: cycle, challengers: 0, claimed: [] };
+    const tiers = [];
+    let claimedCount = 0;
+    if (CODEX) {
+      for (let i = 0; i < CODEX.DUEL_TIERS.length; i++) {
+        const t = CODEX.DUEL_TIERS[i];
+        const claimed = cur.claimed.indexOf(i) >= 0;
+        if (claimed) claimedCount += 1;
+        tiers.push({
+          id: i,
+          name: t.name,
+          need: t.need,
+          reward: t.reward,
+          challengers: cur.challengers,
+          met: CODEX.duelTierMet(t, cur.challengers),
+          claimed: claimed
+        });
+      }
+    }
+    return {
+      day: d,
+      cycle: cycle,
+      cycleName: CODEX ? CODEX.duelCycleLabel(cycle) : '',
+      days: CODEX ? CODEX.DUEL_CYCLE_DAYS : 28,
+      challengers: cur.challengers,
+      tiers: tiers,
+      claimedCount: claimedCount
     };
   }
 
@@ -605,6 +648,30 @@
       meta.totalJade += comeback.reward;
     }
 
+    // 斗将台：28 天一届，只认单人或剧情击败的挑战者数。
+    // ★联机局既不累计也不写档；换届整份清零，已领的阶绝不跨届沿用。
+    const duelState = duelTrialState(dailyState.day);
+    const duel = {
+      cycle: duelState.cycle,
+      challengers: 0,
+      justDone: [],
+      reward: 0,
+      done: false
+    };
+    if (!online && CODEX && duelState.cycle) {
+      const nextDuel = CODEX.duelSettle(meta.duel, duelState.cycle, s.challengers);
+      meta.duel = { cycle: nextDuel.cycle, challengers: nextDuel.challengers, claimed: nextDuel.claimed };
+      duel.challengers = nextDuel.challengers;
+      duel.justDone = nextDuel.justDone;
+      duel.reward = nextDuel.reward;
+      duel.done = nextDuel.claimed.length > 0;
+    }
+    if (duel.reward) {
+      jade += duel.reward;
+      meta.jade += duel.reward;
+      meta.totalJade += duel.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -657,13 +724,14 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶 / 几只新妖 / 归山礼发没发」，不存整份状态
+      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶 / 几只新妖 / 归山礼 / 斗将台发没发」，不存整份状态
       daily: daily.justDone ? daily.id : '',
       weekly: weekly.reward,
       season: season.reward,
       streak: streak.reward,
       bestiary: bestiary.reward,
       comeback: comeback.reward,
+      duel: duel.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -680,7 +748,7 @@
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
       daily: daily, weekly: weekly, season: season, streak: streak, bestiary: bestiary,
-      comeback: comeback
+      comeback: comeback, duel: duel
     };
   }
 
@@ -771,6 +839,7 @@
     streakTrialState: streakTrialState,
     bestiaryTrialState: bestiaryTrialState,
     comebackTrialState: comebackTrialState,
+    duelTrialState: duelTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）
