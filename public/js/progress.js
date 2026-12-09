@@ -75,8 +75,9 @@
     // season = { month:'YYYY-MM', kills, wave, time, claimed:[阶号] }，本月单局最高纪录与已领阶。
     // streak = { last:'YYYY-MM-DD', days:连续天数, claimed:[阶号] }，逐日誓的连续记录。
     // bestiary = { claimed:[妖物 id] }，妖谱初见已经领过奖的妖物（第 111 轮）。
+    // comeback = { last:'YYYY-MM-DD', rewarded:'YYYY-MM-DD' }，归山礼的上次结算日与领奖日（第 112 轮）。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -132,6 +133,10 @@
     // 妖谱初见：claimed 只保留当前妖物表里的真实 id；脏值不会吞掉首见奖励。
     if (CODEX && raw.bestiary && typeof raw.bestiary === 'object') {
       out.bestiary = CODEX.bestiaryNormalize(raw.bestiary);
+    }
+    // 归山礼：只认合法的上次结算日 / 领奖日；坏日期当没有，绝不该白拿回归奖励。
+    if (CODEX && raw.comeback && typeof raw.comeback === 'object') {
+      out.comeback = CODEX.comebackNormalize(raw.comeback);
     }
     return out;
   }
@@ -305,6 +310,24 @@
       per: per,
       reward: done * per,
       claimed: st.claimed.slice()
+    };
+  }
+
+  // ---------- 归山礼（第 112 轮）----------
+  // 隔满 3 天没打单人或剧情，回来第一局自动发 40 灵玉，同一天只发一次。
+  // ★这里只读 meta.comeback（发放记录），并一次算成纯对象给模板与回归读；
+  //   模板里不调带参函数（项目踩过白屏），CDP 也拿不到 Vue 代理的空壳。
+  function comebackTrialState(day) {
+    const d = localDay(day);
+    const st = CODEX ? CODEX.comebackNormalize(meta.comeback) : { last: '', rewarded: '' };
+    return {
+      day: d,
+      last: st.last,
+      rewarded: st.rewarded,
+      need: CODEX ? CODEX.COMEBACK_GAP_DAYS : 3,
+      reward: CODEX ? CODEX.COMEBACK_JADE : 0,
+      ready: !!(CODEX && CODEX.comebackEligible(st, d)),
+      done: st.rewarded === d
     };
   }
 
@@ -563,6 +586,25 @@
       meta.totalJade += streak.reward;
     }
 
+    // 归山礼：隔满 3 天没打单人或剧情，回来这一局额外给一次灵玉。
+    // ★先判资格再推进账本：同一天第二局 last 已是今天，自然不再隔满 3 天。
+    // ★联机局一分不算也不写账本，回头单机该拿的归山礼照样拿。
+    const comeback = { day: dailyState.day, last: '', rewarded: '', reward: 0, justDone: false };
+    if (!online && CODEX) {
+      const prevComeback = CODEX.comebackNormalize(meta.comeback);
+      const nextComeback = CODEX.comebackSettle(prevComeback, comeback.day);
+      meta.comeback = { last: nextComeback.last, rewarded: nextComeback.rewarded };
+      comeback.last = prevComeback.last;
+      comeback.rewarded = nextComeback.rewarded;
+      comeback.reward = nextComeback.reward;
+      comeback.justDone = nextComeback.reward > 0;
+    }
+    if (comeback.reward) {
+      jade += comeback.reward;
+      meta.jade += comeback.reward;
+      meta.totalJade += comeback.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -615,12 +657,13 @@
       gold: s.gold || 0,
       dmg: Math.round(s.dmgDealt || 0),
       jade: jade,
-      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶 / 几只新妖」，不存整份状态
+      // 局志只记「这局领过哪道日课 / 周历 / 月令 / 逐日誓发了几阶 / 几只新妖 / 归山礼发没发」，不存整份状态
       daily: daily.justDone ? daily.id : '',
       weekly: weekly.reward,
       season: season.reward,
       streak: streak.reward,
       bestiary: bestiary.reward,
+      comeback: comeback.reward,
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -636,7 +679,8 @@
     saveMeta();
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
-      daily: daily, weekly: weekly, season: season, streak: streak, bestiary: bestiary
+      daily: daily, weekly: weekly, season: season, streak: streak, bestiary: bestiary,
+      comeback: comeback
     };
   }
 
@@ -726,6 +770,7 @@
     seasonTrialState: seasonTrialState,
     streakTrialState: streakTrialState,
     bestiaryTrialState: bestiaryTrialState,
+    comebackTrialState: comebackTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

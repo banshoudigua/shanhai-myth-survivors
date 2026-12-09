@@ -327,7 +327,8 @@ async function main () {
     streak && JSON.stringify(streak.tabs));
   ok('★逐日页渲染今天日期 / 连续天数 / 三阶门槛',
     streak && streak.state && streak.state.tiers.length === 3 &&
-    streak.rows.length === 4 &&
+    // 第 112 轮起逐日页多了一行「归山礼」，从 4 行变 5 行。
+    streak.rows.length === 5 &&
     streak.text.indexOf(streak.state.day) >= 0 &&
     streak.text.indexOf('连续 ' + streak.state.days + ' 天') >= 0 &&
     streak.text.indexOf(String(streak.state.tiers[2].need)) >= 0, streak && JSON.stringify(streak.rows));
@@ -375,6 +376,48 @@ async function main () {
     book.text.indexOf('联机局也算') < 0, book && book.text);
   await send('Page.captureScreenshot', { format: 'png' }).then(s => {
     require('node:fs').writeFileSync(TMP + '/vs_book_tab.png', Buffer.from(s.data, 'base64'));
+  });
+
+  // ---------- ④g 归山礼（第 112 轮）----------
+  // ★钉「不该发生的事」：说明必须写清同一天只发一次、联机不算也不改记录；
+  //   调试句柄必须是真数据不是 {}；挂在逐日页里，页签仍是七个。
+  await evalJS('window.VS_LOBBY.openHall("streak"); true');
+  await sleep(350);
+  const comeback = await evalJS(`(function(){
+    var box = document.querySelector('.hall-box');
+    if (!box) return { err: 'no hall' };
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('.hall-tab')).map(function(b){ return b.textContent.trim(); });
+    var body = box.querySelector('.hall-body');
+    var hit = null;
+    if (body) {
+      var rows = Array.prototype.slice.call(body.querySelectorAll('.hall-row.ach'));
+      // 「归山礼」是这一节的标题，「久别重逢」才是行名。
+      for (var i = 0; i < rows.length; i++) if (rows[i].textContent.indexOf('久别重逢') >= 0) hit = rows[i];
+    }
+    var st = window.VS_PROGRESS && window.VS_PROGRESS.comebackTrialState ? window.VS_PROGRESS.comebackTrialState() : null;
+    var hall = window.VS_LOBBY.hall;
+    return {
+      tabs: tabs,
+      text: (box.textContent || '').replace(/\\s+/g, ' '),
+      row: hit ? hit.textContent.replace(/\\s+/g, ' ').trim() : '',
+      state: st,
+      debug: hall.comeback
+    };
+  })()`);
+  console.log('  归山礼：' + JSON.stringify(comeback));
+  ok('★逐日页新增「归山礼」进度行，页签仍是七个', comeback && !comeback.err &&
+    comeback.tabs.length === 7 && comeback.text.indexOf('归山礼') >= 0 &&
+    comeback.row.indexOf('久别重逢') >= 0,
+    comeback && JSON.stringify(comeback.tabs));
+  ok('★调试句柄读到真归山礼状态（不是被 CDP 序列化成 {} 的空壳）', comeback && comeback.debug &&
+    comeback.state && comeback.debug.reward === 40 && comeback.debug.need === 3 &&
+    comeback.debug.day === comeback.state.day, comeback && JSON.stringify(comeback.debug));
+  ok('★说明写清「同一天只发一次」「联机局不算也不改记录」，没有反向文案', comeback &&
+    comeback.text.indexOf('同一天只发一次') >= 0 &&
+    comeback.text.indexOf('联机局不算也不改记录') >= 0 &&
+    comeback.text.indexOf('联机局也算') < 0, comeback && comeback.text);
+  await send('Page.captureScreenshot', { format: 'png' }).then(s => {
+    require('node:fs').writeFileSync(TMP + '/vs_comeback_tab.png', Buffer.from(s.data, 'base64'));
   });
 
   // ---------- ⑤ 390px 窄屏 ----------

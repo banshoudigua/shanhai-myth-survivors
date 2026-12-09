@@ -181,6 +181,8 @@ createApp({
       hallStreak: null,
       // 妖谱初见（第 111 轮）：图鉴页直接读这份算好的纯对象。
       hallBestiary: null,
+      // 第 112 轮：归山礼状态一次算好给模板读，不新增页签。
+      hallComeback: null,
       mobDetail: null,   // 妖物图鉴详情（点击某一行后填入整条记录）
 
       // ---------- 我的档案（第三十七轮：改成本机生涯 + 局志）----------
@@ -489,7 +491,9 @@ createApp({
             // 第 110 轮：逐日誓也洗成纯对象给浏览器回归读。
             streak: self.hallStreak ? JSON.parse(JSON.stringify(self.hallStreak)) : null,
             // 第 111 轮：妖谱初见同样洗成纯对象，防 CDP 把 Vue 代理序列化成 {}。
-            bestiary: self.hallBestiary ? JSON.parse(JSON.stringify(self.hallBestiary)) : null
+            bestiary: self.hallBestiary ? JSON.parse(JSON.stringify(self.hallBestiary)) : null,
+            // 第 112 轮：归山礼也洗成纯对象给浏览器回归读。
+            comeback: self.hallComeback ? JSON.parse(JSON.stringify(self.hallComeback)) : null
           };
         },
         // 买一级天赋（测试点按不到按钮时走这条；UI 上仍然是真按钮）
@@ -1573,6 +1577,7 @@ createApp({
       this.hallSeason = P.seasonTrialState ? P.seasonTrialState() : null;
       this.hallStreak = P.streakTrialState ? P.streakTrialState() : null;
       this.hallBestiary = P.bestiaryTrialState ? P.bestiaryTrialState() : null;
+      this.hallComeback = P.comebackTrialState ? P.comebackTrialState() : null;
     },
 
     // 买一级天赋。失败一定说出原因（还差多少灵玉 / 已满），

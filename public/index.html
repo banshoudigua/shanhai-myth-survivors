@@ -974,6 +974,16 @@
             <span class="hr-tag">{{ t.claimed ? '已领' : ('达成 +' + t.reward + ' 灵玉') }}</span>
           </div>
           <p class="hall-tip dim">同一天多局只算一天，自动发放不用领取；没达标也不扣什么。</p>
+
+          <!-- 归山礼（第 112 轮）：与逐日誓正相反，奖励的是「隔了几天又回来」。
+               挂在逐日页里共用「哪天来过」这条线，不挤占页签位置。 -->
+          <div class="hall-sec">归山礼 <b>{{ hallComeback ? hallComeback.day : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallComeback">
+            <span class="hr-name">久别重逢</span>
+            <span class="hr-num">{{ hallComeback.last ? ('上次归山 ' + hallComeback.last) : '还没打过单人或剧情' }}</span>
+            <span class="hr-tag">{{ hallComeback.done ? '今日已领' : (hallComeback.ready ? ('今天回来 +' + hallComeback.reward + ' 灵玉') : ('需隔满 ' + hallComeback.need + ' 天')) }}</span>
+          </div>
+          <p class="hall-tip dim">连续 3 天以上没打单人或剧情，回来第一局自动 +40 灵玉，同一天只发一次；联机局不算也不改记录。</p>
         </div>
 
         <!-- ---------- 妖物详情浮层（点图鉴某一行弹出） ---------- -->

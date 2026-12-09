@@ -942,6 +942,10 @@
           <div class="rr-jade" v-if="runBestiary && runBestiary.reward">
             妖谱初见收下 {{ runBestiary.ids.length }} 种新妖物，额外 <b>灵玉 +{{ runBestiary.reward }}</b>
           </div>
+          <!-- 归山礼：隔满 3 天回来才发，单独一行让灵玉对得上账 -->
+          <div class="rr-jade" v-if="runComeback && runComeback.justDone">
+            归山礼：久别重逢，额外 <b>灵玉 +{{ runComeback.reward }}</b>
+          </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>
             <b>{{ a.name }}</b>{{ a.desc }}

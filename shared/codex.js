@@ -641,6 +641,49 @@
     return { claimed: st.claimed, ids: ids, reward: ids.length * BESTIARY_JADE };
   }
 
+  // ============================================================
+  // 十、归山礼（第 112 轮 · 久别回归奖励）
+  // ============================================================
+  // 日课/周历/月令/逐日誓奖励「天天来」，妖谱初见奖励「收集」，
+  // 归山礼奖励的是「隔了几天又回来」：上次单人或剧情结算到今天隔满 3 天，
+  // 回来第一局额外给 40 灵玉，同一天只发一次；联机局既不发也不改记录。
+  // ★与逐日誓正相反：逐日誓怕断签，归山礼只在真断过之后给一次安慰，
+  //   两件事共用一套合法日期判定，但账本完全分开。
+  // ★规则是纯函数，服务端不读这份存档，不进快照、不改协议。
+  const COMEBACK_GAP_DAYS = 3;
+  const COMEBACK_JADE = 40;
+
+  // 存档只留两件事实：上次单机/剧情是哪天、哪天领过归山礼。
+  // 非法日期一律丢掉 —— 手改坏存档最多让自己少拿，不会白拿。
+  function comebackNormalize(raw) {
+    const out = { last: '', rewarded: '' };
+    if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.last === 'string' && dayValid(raw.last)) out.last = raw.last;
+    if (typeof raw.rewarded === 'string' && dayValid(raw.rewarded)) out.rewarded = raw.rewarded;
+    return out;
+  }
+
+  // 是否有资格领归山礼。★三条硬规矩：
+  //   ① 今天/上次日期必须合法；② last + 3 天 <= 今天（上次在未来也算没隔满）；
+  //   ③ 今天已经领过就不再领（同一天多局只有第一局给）。
+  function comebackEligible(cur, day) {
+    const st = comebackNormalize(cur);
+    if (!dayValid(day) || !st.last) return false;
+    if (st.rewarded === day || st.rewarded > day) return false;
+    return dayShift(st.last, COMEBACK_GAP_DAYS) <= day;
+  }
+
+  // 一局结算推进记录。★不改传入对象，返回新账本与本次奖励；
+  // 日期非法时原样返回，绝不因为一个坏 day 把旧记录抹掉。
+  function comebackSettle(cur, day) {
+    const st = comebackNormalize(cur);
+    if (!dayValid(day)) return { last: st.last, rewarded: st.rewarded, reward: 0 };
+    const reward = comebackEligible(st, day) ? COMEBACK_JADE : 0;
+    st.last = day;
+    if (reward) st.rewarded = day;
+    return { last: st.last, rewarded: st.rewarded, reward: reward };
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -652,6 +695,7 @@
     SEASON_GOALS, monthKeyOf, seasonHash, seasonGoalOf, seasonTierMet, seasonNormalize,
     STREAK_TIERS, STREAK_MAX_DAYS, dayValid, dayShift,
     streakTierMet, streakNormalize, streakAdvance,
-    BESTIARY_JADE, bestiaryKnown, bestiaryNormalize, bestiaryDiscover
+    BESTIARY_JADE, bestiaryKnown, bestiaryNormalize, bestiaryDiscover,
+    COMEBACK_GAP_DAYS, COMEBACK_JADE, comebackNormalize, comebackEligible, comebackSettle
   };
 });
