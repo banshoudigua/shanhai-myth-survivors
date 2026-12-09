@@ -486,7 +486,10 @@ const MIME = {
 //   `/game.html` 继续能开（给脚本和收藏），`/game` 是给人用的干净地址。
 const PAGE_ALIAS = {
   '/game': '/game.html',
-  '/lobby': '/index.html'
+  '/lobby': '/index.html',
+  // 评分标准公开页：地址栏写 /rubric，实际文件 rubric.html。
+  // 刷新 /rubric 会真发请求，没有这条就是 404 白屏。
+  '/rubric': '/rubric.html'
 };
 
 function resolveAlias(pathname) {

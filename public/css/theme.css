@@ -2497,3 +2497,36 @@ button:disabled {
   min-width: 40px;
   text-align: center;
 }
+
+/* ============================================================
+   顶栏「评分标准」入口（2026-12-09）
+   ------------------------------------------------------------
+   为什么做成文字链而不是 .btn：
+     窄屏下 `.topbar > .btn` 会被 `flex:1 1 0` 拉成等宽，
+     再塞一个按钮进去会把「刷新排行 / 退出」压到换行。
+     文字链只占自身宽度，第二行仍放得下。
+   ★它必须留在 DOM 里（不能窄屏隐藏）：这一页就是给手机上的玩家看的。
+   ============================================================ */
+.topbar-link {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+  padding: 6px 2px;
+  color: var(--text-dim);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px dashed var(--border);
+}
+
+.topbar-link:hover,
+.topbar-link:focus-visible {
+  color: var(--amber-hi);
+  border-bottom-color: var(--amber-lo);
+}
+
+@media (max-width: 560px) {
+  .topbar-link {
+    font-size: 12px;
+    padding: 4px 0;
+  }
+}

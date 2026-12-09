@@ -76,6 +76,11 @@
           <span>{{ connText }}</span>
         </span>
 
+        <!-- 评分标准公开页入口（/rubric）。
+             放在顶栏而不是山海榜页签里：读者是「想了解我们怎么评价自己」的人，
+             与玩家的个人战绩不是一回事；做成文字链是为了不挤窄屏第二行。 -->
+        <a class="topbar-link" href="/rubric" title="玩法增量评分标准">评分标准</a>
+
         <button class="btn btn-sm" v-if="view === 'lobby' && !self.isGuest" @click="loadLeaderboard" :disabled="loading.lb">刷新排行</button>
         <button class="btn btn-sm" v-if="view === 'lobby'" @click="doLogout">退出</button>
       </header>

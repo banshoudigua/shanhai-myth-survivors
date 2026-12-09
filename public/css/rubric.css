@@ -1,0 +1,401 @@
+/* public/css/rubric.css —— 评分标准公开页
+ *
+ * 配色只取 theme.css 的变量（冷灰底 + 暗红 + 琥珀金），
+ * 明确不用紫色/紫蓝色（项目硬约定）。
+ * 版式偏「编辑部文档」：无卡片堆叠感，靠分隔线与留白分段，长文好读。
+ */
+
+.rb-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 20px 18px 56px;
+}
+
+/* ---------- 顶条：返回 + 更新时间 ---------- */
+.rb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.rb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.rb-back:hover {
+  color: var(--amber-hi);
+  border-color: var(--amber-lo);
+}
+
+.rb-updated {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+/* ---------- 标题区 ---------- */
+.rb-hero {
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.rb-hero h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: var(--text);
+}
+
+.rb-hero h1 em {
+  font-style: normal;
+  color: var(--amber);
+}
+
+.rb-sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.rb-intro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+
+/* ---------- 三个关键数字 ---------- */
+.rb-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.rb-metric {
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--amber-lo);
+}
+
+.rb-metric span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-mute);
+  margin-bottom: 6px;
+}
+
+.rb-metric b {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--amber-hi);
+  letter-spacing: 1px;
+}
+
+.rb-metric b i {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--text-mute);
+  margin-left: 2px;
+}
+
+/* ---------- 分节 ---------- */
+.rb-sec {
+  margin-bottom: 30px;
+}
+
+.rb-sec > h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--text);
+}
+
+.rb-sec > h2::before {
+  content: '◆';
+  color: var(--blood-hi);
+  margin-right: 8px;
+  font-size: 11px;
+  vertical-align: 2px;
+}
+
+.rb-sec-note {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--text-mute);
+  line-height: 1.8;
+}
+
+/* ---------- 维度行 ---------- */
+.rb-dim {
+  padding: 11px 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.rb-dim-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rb-code {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--amber-hi);
+  background: var(--panel-2);
+  border: 1px solid var(--amber-lo);
+}
+
+.rb-dim-name {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.rb-weight {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--amber);
+}
+
+.rb-dim-full,
+.rb-dim-low {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+
+.rb-dim-low {
+  color: var(--text-mute);
+}
+
+.rb-dim-low b {
+  font-weight: 400;
+  color: var(--blood-hi);
+}
+
+/* ---------- 档位 ---------- */
+.rb-band {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+}
+
+.rb-band-range {
+  flex: 0 0 auto;
+  color: var(--amber);
+  font-size: 13px;
+}
+
+.rb-band-label {
+  flex: 0 0 auto;
+  color: var(--text);
+}
+
+.rb-band-desc {
+  color: var(--text-mute);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- 分数条 ---------- */
+.rb-bar-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 12px;
+}
+
+.rb-bar-label {
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-bar-track {
+  height: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+}
+
+.rb-bar-fill {
+  height: 100%;
+  background: var(--amber);
+}
+
+/* 低分用暗红：颜色只是辅助，右侧数字才是主信息 */
+.rb-bar-fill.weak {
+  background: var(--blood-hi);
+}
+
+.rb-bar-num {
+  text-align: right;
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* ---------- 逐轮记录 ---------- */
+.rb-round {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.rb-round-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.rb-round-title {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.rb-round-date {
+  font-size: 12px;
+  color: var(--text-mute);
+}
+
+.rb-round-score {
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--amber-hi);
+}
+
+.rb-round-score i {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-mute);
+  margin-left: 2px;
+}
+
+.rb-round-sum {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+
+.rb-round-pts {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+
+.rb-round-pts li::before {
+  content: '· ';
+  color: var(--amber);
+}
+
+.rb-round-pts b {
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* ---------- 规则 ---------- */
+.rb-rule {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-soft);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+
+.rb-rule-no {
+  flex: 0 0 20px;
+  color: var(--blood-hi);
+}
+
+/* ---------- 页脚说明 ---------- */
+.rb-foot {
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--text-mute);
+}
+
+.rb-foot code {
+  padding: 1px 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  color: var(--text-dim);
+  font-family: var(--font-arcade, monospace);
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 560px) {
+  .rb-wrap {
+    padding: 14px 14px 44px;
+  }
+
+  .rb-metrics {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .rb-metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 12px;
+  }
+
+  .rb-metric span {
+    margin-bottom: 0;
+  }
+
+  .rb-metric b {
+    font-size: 22px;
+  }
+
+  /* 分数条：标签独占一行，避免 132px 固定列把条挤没 */
+  .rb-bar-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    row-gap: 3px;
+  }
+
+  .rb-bar-label {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .rb-band {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .rb-band-desc {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1114">
+  <title>评分标准 · 山海神话传</title>
+  <meta name="description" content="山海神话传的玩法增量评分标准：八个维度、加权满分 100，逐轮记录与当前综合分。">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/rubric.css">
+</head>
+
+<body>
+  <!--
+    ============================================================
+    评分标准公开页（/rubric）
+    ============================================================
+    ★为什么单独一页而不是塞进山海榜页签：
+      山海榜是「玩家自己的战绩」，这一页是「我们怎么评价自己」——
+      两件事的读者不同（玩家 vs 开发/围观者），混在一起会把榜单挤爆。
+    ★为什么数据放 /js/rubric-data.js：
+      标准会被反复迭代，数据与模板分离后，改标准只动一个文件。
+    ★路由：服务端 PAGE_ALIAS 把 /rubric 映射到 rubric.html，
+      这样地址栏干净，刷新也不会 404（History API 的刷新会真发请求）。
+    ★返回大厅用 history.back() 而不是直接 href="/lobby"：
+      从大厅点进来时，back 能退回原来那一条，不在历史栈上多压一层。
+  -->
+  <div class="rb-wrap" id="app" v-cloak>
+    <div class="rb-top">
+      <button type="button" class="rb-back" @click="goBack">← 返回大厅</button>
+      <span class="rb-updated">最后更新 {{ data.updated }}</span>
+    </div>
+
+    <section class="rb-hero">
+      <h1>山海<em>神话传</em> · {{ data.title }}</h1>
+      <p class="rb-sub">{{ data.subtitle }}</p>
+      <p class="rb-intro">{{ data.intro }}</p>
+    </section>
+
+    <div class="rb-metrics">
+      <div class="rb-metric">
+        <span>第 {{ latest.round }} 轮功能分</span>
+        <b>{{ latest.total }}<i>/100</i></b>
+      </div>
+      <div class="rb-metric">
+        <span>游戏当前综合分</span>
+        <b>{{ compositeScore }}<i>/100</i></b>
+      </div>
+      <div class="rb-metric">
+        <span>已生效规则</span>
+        <b>{{ data.rules.length }}<i>条</i></b>
+      </div>
+    </div>
+
+    <!-- ---------- 八个维度 ---------- -->
+    <section class="rb-sec">
+      <h2>评分维度</h2>
+      <p class="rb-sec-note">
+        每维按 0~10 打分后加权求和、乘以 10，得到本轮功能分（满分 100）。
+        权重合计 {{ weightSumText }}，改权重时必须配平，否则总分口径失真。
+      </p>
+      <div class="rb-dim" v-for="d in data.dims" :key="d.code">
+        <div class="rb-dim-head">
+          <span class="rb-code">{{ d.code }}</span>
+          <span class="rb-dim-name">{{ d.name }}</span>
+          <span class="rb-weight">权重 {{ weightText(d.weight) }}</span>
+        </div>
+        <p class="rb-dim-full">满分标准：{{ d.full }}</p>
+        <p class="rb-dim-low">低分典型：<b>{{ d.low }}</b></p>
+      </div>
+    </section>
+
+    <!-- ---------- 档位 ---------- -->
+    <section class="rb-sec">
+      <h2>分数档位</h2>
+      <p class="rb-sec-note">档位不是荣誉，是下一轮的行动指令：掉到「边际收益低」就必须换方向。</p>
+      <div class="rb-band" v-for="b in data.bands" :key="b.label">
+        <span class="rb-band-range">{{ bandRange(b) }}</span>
+        <span class="rb-band-label">{{ b.label }}</span>
+        <span class="rb-band-desc">{{ b.desc }}</span>
+      </div>
+    </section>
+
+    <!-- ---------- 当前综合分 ---------- -->
+    <section class="rb-sec">
+      <h2>游戏当前综合分</h2>
+      <p class="rb-sec-note">{{ data.composite.note }}（更新于 {{ data.composite.date }}）</p>
+      <div class="rb-bar-row" v-for="d in data.dims" :key="'c' + d.code">
+        <span class="rb-bar-label">{{ d.code }} {{ d.name }}</span>
+        <span class="rb-bar-track">
+          <span class="rb-bar-fill" :class="{ weak: data.composite.dims[d.code] < 6 }"
+                :style="{ width: barWidth(data.composite.dims[d.code]) }"></span>
+        </span>
+        <span class="rb-bar-num">{{ data.composite.dims[d.code].toFixed(1) }}</span>
+      </div>
+    </section>
+
+    <!-- ---------- 逐轮记录 ---------- -->
+    <section class="rb-sec">
+      <h2>逐轮记录</h2>
+      <p class="rb-sec-note">每轮只落一个小增量，分数与经验都留痕；总分按各维分数重算，手改会被测试抓红。</p>
+      <div class="rb-round" v-for="r in data.rounds" :key="r.round">
+        <div class="rb-round-head">
+          <span class="rb-round-title">第 {{ r.round }} 轮 · {{ r.name }}</span>
+          <span class="rb-round-date">{{ r.date }}</span>
+          <span class="rb-round-score">{{ r.total }}<i>分</i></span>
+        </div>
+        <p class="rb-round-sum">{{ r.summary }}</p>
+        <div class="rb-bar-row" v-for="d in data.dims" :key="r.round + d.code">
+          <span class="rb-bar-label">{{ d.code }} {{ d.name }}</span>
+          <span class="rb-bar-track">
+            <span class="rb-bar-fill" :class="{ weak: r.scores[d.code] < 6 }"
+                  :style="{ width: barWidth(r.scores[d.code]) }"></span>
+          </span>
+          <span class="rb-bar-num">{{ r.scores[d.code] }}</span>
+        </div>
+        <ul class="rb-round-pts">
+          <li><b>强项</b>：{{ r.strengths }}</li>
+          <li><b>弱项</b>：{{ r.weaknesses }}</li>
+          <li><b>经验</b>：{{ r.lesson }}</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ---------- 已生效规则 ---------- -->
+    <section class="rb-sec">
+      <h2>已生效规则</h2>
+      <p class="rb-sec-note">定时任务每轮开工前先读这几条，再决定做什么；规则必须是可判定的，不写空话。</p>
+      <div class="rb-rule" v-for="(rule, i) in data.rules" :key="i">
+        <span class="rb-rule-no">{{ i + 1 }}</span>
+        <span>{{ rule }}</span>
+      </div>
+    </section>
+
+    <p class="rb-foot">
+      数据源：<code>public/js/rubric-data.js</code>；完整台账：<code>.workbuddy/memory/self-score.md</code>。
+      更新标准时两处一起改，页面刷新即生效，无需重新构建。
+    </p>
+  </div>
+
+  <script src="/vendor/vue.global.prod.js"></script>
+  <script src="/js/rubric-data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const DATA = window.VS_RUBRIC;
+
+      const app = Vue.createApp({
+        data: function () {
+          return {
+            data: DATA,
+            latest: DATA.rounds.length ? DATA.rounds[0] : { round: 0, total: 0 }
+          };
+        },
+
+        computed: {
+          // 权重之和：必须是 1.00，改权重忘配平时这里会露出来
+          weightSum: function () {
+            return this.data.dims.reduce(function (sum, d) { return sum + d.weight; }, 0);
+          },
+          weightSumText: function () {
+            return this.weightSum.toFixed(2);
+          },
+          // 综合分 = Σ(权重 × 当前维度分) × 10
+          compositeScore: function () {
+            const self = this;
+            const sum = this.data.dims.reduce(function (acc, d) {
+              const v = self.data.composite.dims[d.code];
+              return acc + d.weight * (typeof v === 'number' ? v : 0);
+            }, 0);
+            return Math.round(sum * 1000) / 100;
+          }
+        },
+
+        methods: {
+          // 权重显示成百分比（0.2 → 20%），避免「0.20」这种不好读的写法
+          weightText: function (w) {
+            return Math.round(w * 100) + '%';
+          },
+          // 档位区间文字：最低一档写成「0~39」，最高一档写成「85~100」
+          bandRange: function (b) {
+            const list = this.data.bands;
+            const idx = list.indexOf(b);
+            const top = idx === 0 ? 100 : list[idx - 1].min - 1;
+            return b.min + '~' + top;
+          },
+          barWidth: function (score) {
+            const v = typeof score === 'number' ? score : 0;
+            return Math.max(0, Math.min(100, v * 10)) + '%';
+          },
+          // 返回大厅：有同站来路就 back（不新增历史项），直接打开的就 replace
+          goBack: function () {
+            const ref = document.referrer || '';
+            const sameSite = ref.indexOf(window.location.origin) === 0;
+            if (sameSite && window.history.length > 1) {
+              window.history.back();
+              return;
+            }
+            window.location.replace('/lobby');
+          }
+        }
+      });
+
+      app.mount('#app');
+    })();
+  </script>
+</body>
+
+</html>
