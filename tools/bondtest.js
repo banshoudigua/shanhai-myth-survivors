@@ -295,7 +295,7 @@ expect('羁绊线带「同袍 +」可见飘字', bondFn.indexOf('同袍 +') >= 0
 const constSrc = FS.readFileSync(PATH.join(__dirname, '..', 'shared', 'const.js'), 'utf8');
 expect('★BOND 只定义一次（防两处表不一致）',
   (constSrc.match(/const BOND = \{/g) || []).length === 1);
-expect('BOND 已挂到对外导出表', /CHALLENGER, BOND, SHRINES/.test(constSrc));
+expect('BOND 已挂到对外导出表', /CHALLENGER, BOND,/.test(constSrc));
 const simSrc = FS.readFileSync(PATH.join(__dirname, '..', 'shared', 'sim.js'), 'utf8');
 expect('★sim 只在 step 里调一次 tickBond',
   (simSrc.match(/tickBond\(w, dt\);/g) || []).length === 1);

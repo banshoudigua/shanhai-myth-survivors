@@ -2448,6 +2448,45 @@
   }
 
   // ============================================================
+  // 合围诀（产品第 117 轮）：两人把同一只怪夹在中间，压住它的脚步。
+  // ★只改 mob.buffMul 这一条现成速度乘区，不碰 vx/vy 方向、不碰 def、
+  //   不碰 nextRand、不推事件。血祭司光环在它之前先算，两者相乘而不是互相覆盖。
+  // ★每帧 updateMobs 开头 buffMul 会重置成 1，所以这里乘完不会逐帧累积。
+  // ★单人 / 剧情 / 倒下的人 / Boss 整份跳过，单机与主线配平一点不动。
+  function applySiege(w) {
+    const rule = C.SIEGE;
+    if (!rule || w.storyStage) return;
+    const ps = w.players;
+    if (!ps || ps.length < 2) return;
+    const list = w.mobs;
+    if (!list) return;
+
+    // 倒下的人不参与夹击：复活后下一帧自动重新算，不需要额外状态。
+    const alive = [];
+    for (let i = 0; i < ps.length; i++) {
+      if (ps[i].alive) alive.push(ps[i]);
+    }
+    if (alive.length < 2) return;
+
+    const r2 = rule.radius * rule.radius;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m.alive || !m.def || m.def.kind === 'boss') continue;
+      let first = false;
+      let second = false;
+      for (let j = 0; j < alive.length; j++) {
+        const p = alive[j];
+        const dx = p.x - m.x;
+        const dy = p.y - m.y;
+        if (dx * dx + dy * dy > r2) continue;
+        if (!first) first = true;
+        else { second = true; break; }
+      }
+      // 必须两名活人同时在半径内：一个人贴着怪站不算合围。
+      if (first && second) m.buffMul *= rule.slowMul;
+    }
+  }
+
   // 猎妖悬赏（第五十四轮：限时击杀目标）
   // ============================================================
   //
@@ -11831,6 +11870,11 @@
         }
       }
     }
+
+    // ---------- 合围诀：算完血祭司加速后、AI 写 vx/vy 之前压速度 ----------
+    // ★必须在循环之前：它写的是 mob.buffMul 乘区，AI 会在 moveMobToward 里读；
+    //   放到循环之后就得改 vx/vy，很容易破坏牵引类的方向复用与绕行逻辑。
+    applySiege(w);
 
     for (let i = 0; i < list.length; i++) {
       const m = list[i];

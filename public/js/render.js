@@ -4595,6 +4595,59 @@
       R.stat.teammates += 1;
     }
 
+    // 合围诀（产品第 117 轮）：被两名活人夹住的怪，脚下画一圈玉青压制环。
+    // ★纯表现：按与 sim 相同的半径现算，只读快照里已有的玩家 / 怪物位置与 def.r；
+    //   不读内部 buffMul、不新增字段、不进协议，applySnap 四处契约都不动。
+    // ★画在 drawMobs 之前（贴地），不盖怪的精灵；只有自己参与的合围才飘字。
+    function drawSiege(w, alpha) {
+      const rule = C.SIEGE;
+      const list = w.players;
+      const mobs = w.mobs;
+      if (!rule || !list || list.length < 2 || !mobs) return;
+      const r2 = rule.radius * rule.radius;
+      const pulse = 0.5 + 0.5 * Math.sin(R._animT * 4.1);
+
+      const alive = [];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].alive) alive.push(list[i]);
+      }
+      if (alive.length < 2) return;
+
+      ctx.save();
+      ctx.lineWidth = 2;
+      for (let k = 0; k < mobs.length; k++) {
+        const m = mobs[k];
+        if (!m.alive || !m.def || m.def.kind === 'boss') continue;
+        let a = null;
+        let b = null;
+        for (let i = 0; i < alive.length; i++) {
+          const p = alive[i];
+          const dx = p.x - m.x;
+          const dy = p.y - m.y;
+          if (dx * dx + dy * dy > r2) continue;
+          if (!a) a = p;
+          else { b = p; break; }
+        }
+        if (!a || !b) continue;
+
+        const mx = lerp(m.px, m.x, alpha);
+        const my = lerp(m.py, m.y, alpha);
+        const r = m.def.r || 12;
+        ctx.strokeStyle = 'rgba(95,224,176,' + (0.45 + 0.3 * pulse) + ')';
+        ctx.beginPath();
+        ctx.ellipse(mx, my + r * 0.35, r * 1.35, r * 0.55, 0, 0, TAU);
+        ctx.stroke();
+        // 八个玩家同屏时不能满屏文字，只有自己参与的那几只才提示。
+        if (a === w.self || b === w.self) {
+          ctx.fillStyle = '#5fe0b0';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('合围', mx, my - r - 6);
+        }
+      }
+      ctx.restore();
+    }
+
     // 同袍诀（产品第 115 轮）：把 sim 的近身互助画成一条看得见的琥珀金羁绊线。
     // ★纯表现：两端只读快照里已有的位置 / 血量 / alive，不新增字段、不进协议。
     // ★只有玩家自己那一对会飘「同袍 +」——八个人同屏时满屏文字反而看不清。
@@ -4895,6 +4948,8 @@
       drawPickups(w, alpha);
       drawStrikes(w, alpha);
       drawEffects(w, alpha);
+      // 合围环贴地、画在怪之下：玩家一眼看得出哪只怪被两个人夹住了
+      drawSiege(w, alpha);
       drawMobs(w, alpha);
       drawEnemyShots(w, alpha);
       // 技能弹幕与环绕物：也是「技能表现」，画在角色之下

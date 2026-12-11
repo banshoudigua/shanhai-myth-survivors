@@ -944,6 +944,25 @@
   };
 
   // ============================================================
+  // 合围诀（产品第 117 轮：联机双人夹击减速）
+  // ============================================================
+  // 【为什么要有它】同袍诀让「两人靠近」有回血收益，但那只作用于自己人；
+  //   合围诀把同一段走位延伸到「敌人」一侧：一只怪同时落进两名活人的半径内，
+  //   就被压住脚步（只减速、不改伤害与随机流）。两人要一前一后把怪夹在中间，
+  //   一个人贴着怪站着不算 —— 这是必须两个人一起做的事。
+  // 【为什么只做联机、不做单机】单人 players 只有 1 个天然不触发；
+  //   剧情《补天纪》逐关配平过，storyStage 闸住，主线与配平都不受影响。
+  // 【为什么搭 buffMul 这条现成乘区】血祭司的加速光环每帧先把 mob.buffMul 重置为 1
+  //   再写入加速；合围在它之后乘一个 <1 的系数，与冰寒 chillMul 各管一层、
+  //   互不覆盖。不新造快照字段，渲染层按同一张常量表现算，协议与 applySnap 四处契约都不动。
+  // 【为什么 Boss 豁免】首领是每局的节奏锚点，不能因为两人站近就把首领变成木桩。
+  const SIEGE = {
+    radius: 175,        // 怪要同时落在两名活人的这个半径内才算被夹住
+    slowMul: 0.72,      // buffMul 乘区：速度降到 72%，明显但不至于定身
+    color: '#5fe0b0'    // 玉青；与同袍琥珀金、圣水青白、低血红区分开，禁用紫/紫蓝
+  };
+
+  // ============================================================
   // 上古神龛（第三十五轮：局内祝福点）
   // ============================================================
   // 【为什么是「走过去就领」而不是「三选一面板」】
@@ -4412,7 +4431,7 @@
     DIFFICULTIES, DIFF_MAP, normalizeDiffId, diffById,
     WEAPONS, PASSIVES, EVOLUTIONS, COMBOS, MOBS, WAVES, STAGES, BOSS_ROTATION, MAX_MOBS,
     AFFIXES, AFFIX_RULE, AFFIX_MAP, affixChance,
-    CHALLENGER, BOND, SHRINES, SHRINE_RULE, SHRINE_MAP, RAGE,
+    CHALLENGER, BOND, SIEGE, SHRINES, SHRINE_RULE, SHRINE_MAP, RAGE,
     BLOOD_MOON, moonPhaseAt,
     METEOR, meteorDmgAt,
     LEYLINE, leyDmgAt,
