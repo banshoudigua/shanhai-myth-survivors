@@ -451,6 +451,23 @@
               </button>
             </div>
           </div>
+
+          <!-- 山海悬赏令（第 116 轮）：开局前挑一张，局内 HUD 实时显示进度。
+               ★只影响单人自由局：剧情关卡的时长与波次是配平过的，联机也不读这份存档。 -->
+          <div class="bounty-pick">
+            <div class="bf-head">
+              <span class="bf-title">悬赏令</span>
+              <span class="bf-note">单人局开局前挑一张 · 局内看进度 · 每天只发一次灵玉</span>
+            </div>
+            <div class="bounty-opts">
+              <button class="bounty-opt" v-for="b in bountyOptions" :key="b.id"
+                      :class="{ on: bountyId === b.id }" @click="pickBounty(b.id)">
+                <span class="bo-name">{{ b.name }}</span>
+                <span class="bo-desc">{{ b.desc }}</span>
+                <span class="bo-reward">达成 +{{ b.reward }} 灵玉</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- 联机房间列表：点击直接加入，不用手输房间号 -->
@@ -920,6 +937,21 @@
             <span class="hr-tag">{{ hallDaily.done ? '今日已完成' : ('达成 +' + hallDaily.reward + ' 灵玉') }}</span>
           </div>
           <p class="hall-tip dim">换日自动刷新，不用领取；没达标也不扣什么。</p>
+
+          <!-- 山海悬赏令（第 116 轮）：与日课同页，不占新页签。
+               ★面板只读发放记录：联机局 / 图鉴里的击杀都污染不了这里的「今日已领」。 -->
+          <div class="hall-sec">山海悬赏令 <b>{{ hallBounty ? hallBounty.day : '' }}</b></div>
+          <div class="hall-row ach" v-if="hallBounty">
+            <span class="hr-name">今日悬赏</span>
+            <span class="hr-num">{{ hallBounty.done ? '今天已领过一张令' : '还没领过悬赏' }}</span>
+            <span class="hr-tag">{{ hallBounty.done ? '已领' : '待达成' }}</span>
+          </div>
+          <div class="hall-row ach" v-for="b in (hallBounty ? hallBounty.options : [])" :key="b.id">
+            <span class="hr-name">{{ b.name }}</span>
+            <span class="hr-num">{{ b.desc }}</span>
+            <span class="hr-tag">{{ hallBounty && hallBounty.claimedId === b.id ? '今日已领' : ('达成 +' + b.reward + ' 灵玉') }}</span>
+          </div>
+          <p class="hall-tip dim">开局前在大厅挑一张，只算单人自由局；联机不算也不写记录，剧情关不开放。</p>
         </div>
 
         <!-- ---------- 周历：自然周累计，跨过一阶自动发灵玉 ---------- -->

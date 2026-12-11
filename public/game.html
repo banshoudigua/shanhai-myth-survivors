@@ -155,6 +155,22 @@
       <div class="boss-hp">{{ hud.boss.hp }} / {{ hud.boss.maxHp }}</div>
     </div>
 
+    <!-- ==================== 山海悬赏令（第 116 轮）==================== -->
+    <!-- 局内实时目标：只读 HUD 现成的击杀 / 波次 / 秒数，不进 sim 与快照。
+         放在 Boss 血条之下、节拍横条之上；剧情不带悬赏，所以两者不会同时出现。 -->
+    <div class="bounty-strip" v-if="bountyView && worldLive">
+      <div class="bs-head">
+        <span class="bs-name">{{ bountyView.name }}</span>
+        <span class="bs-val">{{ bountyView.value }} / {{ bountyView.need }}</span>
+      </div>
+      <div class="bs-track">
+        <i class="bs-fill" :class="{ done: bountyView.met }"
+           :style="{ width: bountyView.pct + '%' }"></i>
+      </div>
+      <div class="bs-desc">{{ bountyView.met ? ('已达成 · 结算 +' + bountyView.reward + ' 灵玉')
+                                             : bountyView.desc }}</div>
+    </div>
+
     <!-- ==================== 剧情节拍横条 ==================== -->
     <!--
       ★★这个位置的选择很关键，三条硬约束：
@@ -917,7 +933,8 @@
 
         <!-- 局外成长：本局赚到的灵玉 + 新解锁的成就。
              没有内容时整块不显示 —— 空标题比没有更难看。 -->
-        <div class="run-reward" v-if="runJade > 0 || runAch.length">
+        <!-- 悬赏令没达标也要给一句「差多少」，否则整块会被空奖励藏掉，玩家不知道该再开一局 -->
+        <div class="run-reward" v-if="runJade > 0 || runAch.length || (runBounty && runBounty.need > 0)">
           <div class="rr-jade" v-if="runJade > 0">
             本局获得 <b>灵玉 +{{ runJade }}</b>
             <span class="rr-hint">（大厅「山海榜」里点天赋）</span>
@@ -949,6 +966,18 @@
           <!-- 斗将台：跨过挑战者阶位才发，单独一行让灵玉对得上账 -->
           <div class="rr-jade" v-if="runDuel && runDuel.justDone.length">
             斗将台跨过 {{ runDuel.justDone.length }} 阶，额外 <b>灵玉 +{{ runDuel.reward }}</b>
+          </div>
+          <!-- 山海悬赏令：只有达标且当天没领过才发奖，灵玉总额才对得上账 -->
+          <div class="rr-jade" v-if="runBounty && runBounty.justDone">
+            悬赏令「{{ runBounty.name }}」达成，额外 <b>灵玉 +{{ runBounty.reward }}</b>
+          </div>
+          <!-- ★已领过就只说事实，绝不再诱导「再开一局」——今天再打也不会发奖 -->
+          <div class="rr-jade" v-else-if="runBounty && runBounty.need > 0 && runBounty.done">
+            悬赏令「{{ runBounty.name }}」今天已领过，明天再来
+          </div>
+          <!-- 没达标要给明确差额，这是「再开一局」的理由；reward 为 0 不会进灵玉总额 -->
+          <div class="rr-jade" v-else-if="runBounty && runBounty.need > 0">
+            悬赏令「{{ runBounty.name }}」还差 {{ runBounty.remain }}（{{ runBounty.progress }}/{{ runBounty.need }}），再开一局试试
           </div>
           <div class="rr-ach" v-for="a in runAch" :key="a.id">
             <span class="rr-tag">成就</span>

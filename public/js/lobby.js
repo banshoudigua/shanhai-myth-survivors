@@ -40,6 +40,7 @@ const AVATAR_KEY = 'vs_avatar';
 // 都重新点一遍。它是个偏好，不是房间状态（房间的难度以服务端下发的为准）。
 const DIFF_KEY = 'vs_diff';
 const MAP_KEY = 'vs_map';     // 地图偏好（建房初值，与难度同一套机制）
+const BOUNTY_KEY = 'vs_bounty_pick'; // 山海悬赏令的当前选择（只影响单人局，不进存档账本）
 
 // 连接日志保留条数。60 条大约够覆盖「断线 → 重连几次 → 恢复」的完整过程，
 // 再多就只是刷屏（面板本身可滚动，60 条也够看）。
@@ -129,6 +130,9 @@ createApp({
       avatar: '',             // 我的头像 id（见 shared/avatars.js）
       prefDiff: 'normal',     // 我上次选的难度（建房初值，见 DIFF_KEY）
       prefMap: '',            // 我上次选的地图（建房初值，见 MAP_KEY）
+      // 山海悬赏令：开局前选一张，只传给单人局；联机与剧情都不带这张令。
+      bountyId: '',
+      bountyOptions: [],
 
       // 连接日志：把「连接这条线」上发生的事按时间记下来，直接显示在界面上。
       // 【为什么不能只写 console】线上出问题时玩家看不到控制台，只能截图；
@@ -185,6 +189,8 @@ createApp({
       hallComeback: null,
       // 第 113 轮：斗将台（赛季挑战）一次算好给模板读，占一个新页签。
       hallDuel: null,
+      // 第 116 轮：悬赏令当天发放记录一次算好给模板读（不新增页签）。
+      hallBounty: null,
       mobDetail: null,   // 妖物图鉴详情（点击某一行后填入整条记录）
 
       // ---------- 我的档案（第三十七轮：改成本机生涯 + 局志）----------
@@ -419,6 +425,12 @@ createApp({
     // 恢复上次选的难度（只作为建房初值；房间里的难度以服务端下发的为准）
     this.prefDiff = localStorage.getItem(DIFF_KEY) || 'normal';
     this.prefMap = localStorage.getItem(MAP_KEY) || '';
+    // 悬赏令选择：只认表里真实存在的 id。★原型链上的 __proto__ / toString
+    // 不能靠对象查表混进来，统一走 codex.bountyOf 逐项比对。
+    const CODEX0 = window.VS && window.VS.CODEX;
+    this.bountyOptions = CODEX0 ? CODEX0.BOUNTIES : [];
+    const savedBounty = localStorage.getItem(BOUNTY_KEY) || '';
+    this.bountyId = CODEX0 && CODEX0.bountyOf(savedBounty) ? savedBounty : '';
 
     // 扫码进来的（地址上带 ?room=XXXX）：提示一下，进入后会自动进这桌
     if (this.urlRoom) {
@@ -497,9 +509,13 @@ createApp({
             // 第 112 轮：归山礼也洗成纯对象给浏览器回归读。
             comeback: self.hallComeback ? JSON.parse(JSON.stringify(self.hallComeback)) : null,
             // 第 113 轮：斗将台同样洗成纯对象，防 CDP 把 Vue 代理序列化成 {}。
-            duel: self.hallDuel ? JSON.parse(JSON.stringify(self.hallDuel)) : null
+            duel: self.hallDuel ? JSON.parse(JSON.stringify(self.hallDuel)) : null,
+            // 第 116 轮：悬赏令同样洗成纯对象给浏览器回归读。
+            bounty: self.hallBounty ? JSON.parse(JSON.stringify(self.hallBounty)) : null
           };
         },
+        get bountyId() { return self.bountyId; },
+        pickBounty: function (id) { self.pickBounty(id); },
         // 买一级天赋（测试点按不到按钮时走这条；UI 上仍然是真按钮）
         buyTal: function (id) { self.buyTal(id); },
         // 妖物详情：测试断言「点开后真的有图有属性」，比扒 DOM 文本稳。
@@ -1583,6 +1599,7 @@ createApp({
       this.hallBestiary = P.bestiaryTrialState ? P.bestiaryTrialState() : null;
       this.hallComeback = P.comebackTrialState ? P.comebackTrialState() : null;
       this.hallDuel = P.duelTrialState ? P.duelTrialState() : null;
+      this.hallBounty = P.bountyTrialState ? P.bountyTrialState() : null;
     },
 
     // 买一级天赋。失败一定说出原因（还差多少灵玉 / 已满），
@@ -1791,8 +1808,10 @@ createApp({
       // ★地图 id 走 URL 参数（游戏页的 ?map= 是既有的读取口），不另外走 localStorage ——
       //   同一台机器开两个标签页玩不同地图时不会互相覆盖。
       // prefMap 为空时 nav.gameUrl 会自动省掉这个参数，不用在这里拼 if。
-      log('跳转单机游戏页（地图 ' + (this.prefMap || '默认') + '）');
-      window.VS.NAV.enterGame({ map: this.prefMap, debug: dbgFlag() });
+      log('跳转单机游戏页（地图 ' + (this.prefMap || '默认') +
+        '，悬赏 ' + (this.bountyId || '无') + '）');
+      // 悬赏令也走 URL：同一台机器两个标签页选不同令互不覆盖。
+      window.VS.NAV.enterGame({ map: this.prefMap, bounty: this.bountyId, debug: dbgFlag() });
     },
 
     // ---------------- 房间 / 候场室（P2-3） ----------------
@@ -2073,6 +2092,17 @@ createApp({
       this.prefMap = id;
       try {
         localStorage.setItem(MAP_KEY, id);
+      } catch (e) { /* 隐私模式下写不了，忽略 */ }
+    },
+
+    // 悬赏令只记偏好，不发 WS：它属于单人局，不影响房间与服务端。
+    // ★未知 id 直接拒绝（包括手改调试句柄），防止把 __proto__ 之流带进 URL。
+    pickBounty(id) {
+      const CODEX0 = window.VS && window.VS.CODEX;
+      if (!CODEX0 || !CODEX0.bountyOf(id)) return;
+      this.bountyId = id;
+      try {
+        localStorage.setItem(BOUNTY_KEY, id);
       } catch (e) { /* 隐私模式下写不了，忽略 */ }
     },
 

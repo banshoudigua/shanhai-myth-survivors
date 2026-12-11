@@ -775,6 +775,71 @@
       reward: reward, justDone: justDone };
   }
 
+  // 山海悬赏令（第 116 轮）：玩家在开局前从三张悬赏里挑一张，本局带着一个
+  // 明确目标打。★与前七套局外体系的分界是「玩家主动选目标 + 局内实时进度」：
+  // 日/周/月/逐日/归山/斗将都是结算后自动算，悬赏令是开局前选、局中看着打。
+  // 每天最多领一次悬赏灵玉，防止同一张令反复刷；联机局不算也不写档；
+  // 剧情《补天纪》关卡时长与波次是配平过的，悬赏令整份跳过。
+  // 规则继续只放 shared/codex.js（Node 可直接验），账本放 progress.js 的
+  // vs_meta.bounty；不进快照、不改协议、不触 applySnap() 四处契约。
+  const BOUNTIES = [
+    { id: 'hunt', name: '斩妖令', metric: 'kills', need: 60, reward: 20, desc: '单局击败 60 只妖物' },
+    { id: 'watch', name: '守夜令', metric: 'wave', need: 15, reward: 20, desc: '单局撑到第 15 波' },
+    { id: 'endure', name: '耐久令', metric: 'time', need: 300, reward: 20, desc: '单局存活满 5 分钟' }
+  ];
+
+  // ★按表逐项比对，不用对象查表：__proto__ / toString 之流的字符串不能冒充悬赏。
+  function bountyOf(id) {
+    for (let i = 0; i < BOUNTIES.length; i++) {
+      if (BOUNTIES[i].id === id) return BOUNTIES[i];
+    }
+    return null;
+  }
+
+  // 局内进度：只认有限非负数字，封顶在 need（HUD 的百分比不会超过 100%）。
+  function bountyValue(def, live) {
+    if (!def) return 0;
+    const n = live ? live[def.metric] : 0;
+    if (typeof n !== 'number' || !isFinite(n) || n <= 0) return 0;
+    return Math.min(def.need, Math.floor(n));
+  }
+
+  function bountyMet(def, live) {
+    if (!def || !(def.need > 0) || !live) return false;
+    const n = live[def.metric];
+    return typeof n === 'number' && isFinite(n) && n >= def.need;
+  }
+
+  // 账本只记「哪天领过哪张令」。★脏日期 / 未知 id 一律洗掉，
+  // 手改存档不能把今天的悬赏资格吞掉，也不能白拿一次。
+  function bountyNormalize(raw) {
+    const out = { day: '', id: '' };
+    if (!raw || typeof raw !== 'object') return out;
+    if (typeof raw.day === 'string' && dayValid(raw.day)) out.day = raw.day;
+    if (out.day && bountyOf(raw.id)) out.id = raw.id;
+    return out;
+  }
+
+  // 同一天只发一次；日期非法、未知悬赏、今天已领都直接拒绝。
+  function bountyEligible(raw, day, id) {
+    if (!dayValid(day) || !bountyOf(id)) return false;
+    return bountyNormalize(raw).day !== day;
+  }
+
+  // 一局结算：不达标时原样保留旧账本；达标才写「今天已领这张令」。
+  // 不改传入对象，零随机，不消耗 nextRand。
+  function bountySettle(raw, day, id, live) {
+    const st = bountyNormalize(raw);
+    const def = bountyOf(id);
+    const none = { state: st, def: def, progress: def ? bountyValue(def, live) : 0,
+      need: def ? def.need : 0, reward: 0, met: false, justDone: false };
+    if (!def || !bountyEligible(raw, day, id)) return none;
+    if (!bountyMet(def, live)) return none;
+    const next = { day: day, id: id };
+    return { state: next, def: def, progress: def.need, need: def.need,
+      reward: def.reward, met: true, justDone: true };
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -789,6 +854,7 @@
     BESTIARY_JADE, bestiaryKnown, bestiaryNormalize, bestiaryDiscover,
     COMEBACK_GAP_DAYS, COMEBACK_JADE, comebackNormalize, comebackEligible, comebackSettle,
     DUEL_CYCLE_DAYS, DUEL_EPOCH, DUEL_MAX, DUEL_TIERS,
-    duelCycleOf, duelCycleLabel, duelTierMet, duelNormalize, duelSettle
+    duelCycleOf, duelCycleLabel, duelTierMet, duelNormalize, duelSettle,
+    BOUNTIES, bountyOf, bountyValue, bountyMet, bountyNormalize, bountyEligible, bountySettle
   };
 });

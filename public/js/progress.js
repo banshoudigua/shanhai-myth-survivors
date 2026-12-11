@@ -77,8 +77,9 @@
     // bestiary = { claimed:[妖物 id] }，妖谱初见已经领过奖的妖物（第 111 轮）。
     // comeback = { last:'YYYY-MM-DD', rewarded:'YYYY-MM-DD' }，归山礼的上次结算日与领奖日（第 112 轮）。
     // duel = { cycle:'D13', challengers, claimed:[阶号] }，斗将台本届击败的挑战者与已领阶（第 113 轮）。
+    // bounty = { day:'YYYY-MM-DD', id:'悬赏 id' }，山海悬赏令今天领过哪张（第 116 轮）。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null, bounty: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -143,6 +144,11 @@
     // ★脏人数与矛盾 claimed 不会吞掉本届正常的挑战者奖励。
     if (CODEX && raw.duel && typeof raw.duel === 'object') {
       out.duel = CODEX.duelNormalize(raw.duel);
+    }
+    // 山海悬赏令：★脏日期 / 未知 id 交给 codex.bountyNormalize 洗掉，
+    // 不能因为手改一行就把今天的悬赏资格吞掉，也不能白拿一次。
+    if (CODEX && raw.bounty && typeof raw.bounty === 'object') {
+      out.bounty = CODEX.bountyNormalize(raw.bounty);
     }
     return out;
   }
@@ -371,6 +377,27 @@
       challengers: cur.challengers,
       tiers: tiers,
       claimedCount: claimedCount
+    };
+  }
+
+  // ---------- 山海悬赏令（第 116 轮）----------
+  // 面板只读发放记录，不读任何一局的击杀/波数 —— 手改图鉴或联机局都污染不了它。
+  function bountyTrialState(day) {
+    const d = localDay(day);
+    const st = CODEX ? CODEX.bountyNormalize(meta.bounty) : { day: '', id: '' };
+    const list = [];
+    if (CODEX) {
+      for (let i = 0; i < CODEX.BOUNTIES.length; i++) {
+        const b = CODEX.BOUNTIES[i];
+        list.push({ id: b.id, name: b.name, need: b.need, reward: b.reward,
+          metric: b.metric, desc: b.desc });
+      }
+    }
+    return {
+      day: d,
+      options: list,
+      done: !!(st.day && st.day === d),
+      claimedId: st.day === d ? st.id : ''
     };
   }
 
@@ -672,6 +699,35 @@
       meta.totalJade += duel.reward;
     }
 
+    // 山海悬赏令：★只认单人或剧情之外的「单人也分自由 / 剧情」——
+    // 剧情关卡时长与波次都配平过，悬赏门槛不适配，整份跳过；
+    // 联机同样不发也不写档。每天只发一次，达标才写账本。
+    // done / remain 是给结算页用的：没达标要说「还差多少、还能再来一局」，
+    // 今天已经领过就不能再说「再开一局试试」（那是假动机，玩家会白跑一趟）。
+    const bounty = { id: s.bountyId || '', name: '', progress: 0, need: 0,
+      remain: 0, reward: 0, justDone: false, met: false, done: false };
+    if (!online && !s.campaign && CODEX && CODEX.bountyOf(bounty.id)) {
+      const nextBounty = CODEX.bountySettle(meta.bounty, dailyState.day, bounty.id, s);
+      bounty.name = nextBounty.def ? nextBounty.def.name : '';
+      bounty.progress = nextBounty.progress;
+      bounty.need = nextBounty.need;
+      bounty.reward = nextBounty.reward;
+      bounty.justDone = nextBounty.justDone;
+      bounty.met = nextBounty.met;
+      // ★读结算后的真实账本，而不是「本次有没有发奖」——
+      // 今天先前那局领过时，本局 justDone=false 但 done=true。
+      bounty.done = !!(meta.bounty && meta.bounty.day === dailyState.day);
+      bounty.remain = Math.max(0, bounty.need - bounty.progress);
+      // ★只有真发奖才写账本。不达标 / 脏档不写，保证「没领过」就是 null，
+      // 面板侧另用 bountyNormalize 读，脏值不会把资格吞掉。
+      if (nextBounty.reward) meta.bounty = nextBounty.state;
+    }
+    if (bounty.reward) {
+      jade += bounty.reward;
+      meta.jade += bounty.reward;
+      meta.totalJade += bounty.reward;
+    }
+
     // 成就：判定用「累计（已含本局）+ 本局」
     const after = totals();
     const ctx = { total: after, run: s };
@@ -732,6 +788,7 @@
       bestiary: bestiary.reward,
       comeback: comeback.reward,
       duel: duel.reward,
+      bounty: bounty.justDone ? bounty.id : '',
       ach: achNames,
       dmgList: dmgTop,
       weapons: wTop,
@@ -748,7 +805,7 @@
     return {
       jade: jade, newAch: newAch, before: before, codex: codex, meta: meta,
       daily: daily, weekly: weekly, season: season, streak: streak, bestiary: bestiary,
-      comeback: comeback, duel: duel
+      comeback: comeback, duel: duel, bounty: bounty
     };
   }
 
@@ -840,6 +897,7 @@
     bestiaryTrialState: bestiaryTrialState,
     comebackTrialState: comebackTrialState,
     duelTrialState: duelTrialState,
+    bountyTrialState: bountyTrialState,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

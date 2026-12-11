@@ -199,8 +199,51 @@
 .story-card.cur .sc-thumb { border-color: var(--amber); }
 .story-card.done .sc-thumb { border-color: #3c5a45; }
 
+/* ---------- 山海悬赏令选择（大厅单人战场下方）----------
+   ★三张令并排，窄屏折成一列；不用紫色 / 紫蓝，选中态走琥珀金。 */
+.bounty-pick {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.bounty-opts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bounty-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 9px 11px;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  cursor: pointer;
+}
+
+.bounty-opt:hover { border-color: var(--amber-lo); }
+.bounty-opt.on {
+  border-color: var(--amber);
+  border-left-color: var(--amber);
+  background: rgba(196, 142, 54, 0.10);
+}
+
+.bo-name { font-size: 13px; font-weight: 700; color: var(--amber-hi); }
+.bo-desc { font-size: 11px; color: var(--text-mute); line-height: 1.45; }
+.bo-reward { font-size: 11px; color: var(--text); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 620px) {
+  .bounty-opts { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .bounty-opt { min-height: 44px; padding: 7px 9px; }
+
   .map-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; }
   .mc-body { padding: 7px 8px 8px; }
   .mc-name { font-size: 13px; }

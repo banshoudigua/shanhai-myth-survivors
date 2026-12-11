@@ -106,6 +106,11 @@
   const MAP_PARAM = /[?&]map=([A-Za-z0-9_]+)/.exec(location.search);
   let mapId = MAP_PARAM ? MAP_PARAM[1] : '';
 
+  // 山海悬赏令：只认单人自由模式（联机与剧情都在下面整份关掉）。
+  // ★非法 id 在这里就洗干净，__proto__ 之类不会进 HUD 也不会进结算。
+  const BOUNTY_PARAM = /[?&]bounty=([A-Za-z0-9_]+)/.exec(location.search);
+  const rawBountyId = BOUNTY_PARAM ? BOUNTY_PARAM[1] : '';
+
   // ---------- 剧情模式（第十五轮）----------
   // ?mod=模组id&stage=关卡id，单机专用。
   // 【为什么联机时忽略这两个参数】剧情是单人体验：关卡与初始角色是绑死的，
@@ -124,6 +129,9 @@
   const modId = ONLINE ? 'vanilla' : (MOD_PARAM ? MOD_PARAM[1] : 'vanilla');
   const stageId = STAGE_PARAM ? STAGE_PARAM[1] : '';
   const isCampaign = !ONLINE && CAMPAIGN.isCampaign(modId);
+  // ★剧情关时长与波次是配平过的，悬赏门槛不适配；联机也算不了（服务端不读这份存档）。
+  const runBountyId = (!ONLINE && !isCampaign && CODEX && CODEX.bountyOf(rawBountyId))
+    ? rawBountyId : '';
   // 本关定义（自由模式为 null）。开局就要拿到它：卷首题记、章节总数、
   // 下一关是哪一关，都在进关之前就要显示。
   let storyStage = isCampaign ? CAMPAIGN.stageById(modId, stageId) : null;
@@ -360,6 +368,9 @@
     // （按钮显示 ×2 / ×4），放 ui 才是响应式的正确位置。
     // 联机恒为 1：世界由服务端推进，客户端加速既没意义也不公平。
     speed: 1,
+    // 本局带的悬赏令 id（第 116 轮）。空 = 没有悬赏，模板整块不显示。
+    // ★放 ui 而不是 hud：它是开局就定下的玩家选择，不参与每帧 HUD 同步。
+    bountyId: runBountyId,
     // 技能音效开关。初值直接读音效层（它在脚本加载时就读了 localStorage），
     // 别在这里再读一次存储 —— 两处默认值不一致会出现「按钮显示开、实际静音」。
     sfxOn: SFX ? SFX.enabled : false,
@@ -400,7 +411,7 @@
     // 本局结算的「回顾」：伤害构成 / 获得的灵玉 / 新解锁的成就。
     // ready=false 表示还没结算（同一局只入账一次，见 settleRun）。
     // 【为什么放 ui】它是界面数据，不进世界、不进快照；联机时永远是 ready:false。
-    runExtra: { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null },
+    runExtra: { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null, bounty: null },
     // 赤月天象（第三十九轮）：全屏暗红天幕的开关与剩余秒数。
     // 【为什么放 ui 而不是 hud】天幕是**纯表现**（一个不需要参与任何判定的 class），
     // 而 hud 那边是按字段白名单同步的：多一个每帧变的数字就要多一条签名比对。
@@ -1072,6 +1083,9 @@
   let lastNow = 0;
   let rafId = 0;
   let toastSeq = 0;
+  // 悬赏达标的「只播一次」标记。★每局开局清零，不能靠 progress 的发放记录 ——
+  // 那个是结算时才写的；局中要先给玩家看到即时反馈。
+  let bountyDoneAnnounced = false;
   // HUD 数组同步用的签名缓存，避免每帧重建响应式数组
   let lastSlotSig = '';
   let lastChoices = null;
@@ -1138,9 +1152,10 @@
     ui.logOpen = true;
     ui.pendingLevels = 0;
     ui.surviveText = '0秒';
+    bountyDoneAnnounced = false;
     ui.screen = 'playing';
     // 新一局：把上一局的结算回顾清掉（否则重开时结算屏会先闪一眼旧数据）
-    ui.runExtra = { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null };
+    ui.runExtra = { ready: false, jade: 0, newAch: [], dmgList: [], total: 0, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null, bounty: null };
 
     // 把玩家选择记到本地，下次进来默认还是这个角色。
     // ★剧情模式不写：那里的 ui.charId 表示「主动换成了谁」，空值是常态，
@@ -1778,6 +1793,35 @@ function goLobby(why) {
 
   function toggleLog() {
     ui.logOpen = !ui.logOpen;
+  }
+
+  // 悬赏令的当前视图。独立成函数，让 computed 与调试句柄共用同一份口径 ——
+  // ★调试句柄里不能再写一个同名 getter 去读自己，那会无限递归。
+  function currentBountyView() {
+    if (!ui.bountyId || !CODEX) return null;
+    const def = CODEX.bountyOf(ui.bountyId);
+    if (!def) return null;
+    const live = { kills: hud.kills || 0, wave: hud.wave || 0, time: hud.time || 0 };
+    const v = CODEX.bountyValue(def, live);
+    return {
+      id: def.id, name: def.name, desc: def.desc,
+      need: def.need, value: v, reward: def.reward,
+      pct: Math.round(v / def.need * 100),
+      met: CODEX.bountyMet(def, live)
+    };
+  }
+
+  // 悬赏达标的局内即时反馈：走 pushToast 真入口，战况里能回看，
+  // 而不是画一个两秒就消失的居中提示。★只播一次，靠本局标记而非存档。
+  function tickBounty() {
+    if (!ui.bountyId || !CODEX || ui.screen !== 'playing' || bountyDoneAnnounced) return;
+    const def = CODEX.bountyOf(ui.bountyId);
+    if (!def) return;
+    const live = { kills: hud.kills || 0, wave: hud.wave || 0, time: hud.time || 0 };
+    if (!CODEX.bountyMet(def, live)) return;
+    bountyDoneAnnounced = true;
+    pushToast('悬赏达成：' + def.name + '！结算另得 ' + def.reward + ' 灵玉');
+    console.log('[bounty] 达成 ' + def.id + '，局内已播一次提示');
   }
 
   // ============================================================
@@ -3048,6 +3092,8 @@ function goLobby(why) {
     sum.mapName = hud.mapName || '';
     sum.diffName = hud.diffName || '';
     sum.state = hud.state === 'won' ? 'won' : (hud.state === 'failed' ? 'failed' : 'dead');
+    // 悬赏令 id 随结算一起交给存档层；联机 / 剧情分支里 runBountyId 本来就是空串。
+    sum.bountyId = runBountyId;
 
     // 伤害构成：把 id 翻成中文名并算占比。
     // ★占比用「本局总伤害」当分母，而不是「列表里最大的一项」——
@@ -3096,7 +3142,8 @@ function goLobby(why) {
       streak: r.streak || null,
       bestiary: r.bestiary || null,
       comeback: r.comeback || null,
-      duel: r.duel || null
+      duel: r.duel || null,
+      bounty: r.bounty || null
     };
     console.log('[codex] 本局入账：灵玉 +' + (r.jade || 0) +
       '，伤害来源 ' + list.length + ' 项，新成就 ' + ((r.newAch || []).length) + ' 个');
@@ -3424,6 +3471,8 @@ function goLobby(why) {
     renderer.draw(world, alpha, input);
 
     syncHud();
+    // ★必须在 syncHud 之后：读的是这一帧刚同步的 HUD，否则达标提示会慢一拍。
+    tickBounty();
 
     // 音效按「刚同步完的 hud」做差分：击杀 / 掉血 / 升级 / 捡钱。
     // ★只在真正在打的时候算，暂停与结算界面不建立基线，回来才不会误播一串。
@@ -3553,6 +3602,13 @@ function goLobby(why) {
         get fps() { return renderer ? renderer.getFps() : 0; },
         get stat() { return renderer ? renderer.stat : { drawn: 0, total: 0 }; },
         get screen() { return ui.screen; },
+        // 悬赏令只读快照（洗成纯对象，★CDP 直接读 Vue 代理会得到 {} 假红）
+        get bountyView() {
+          const v = currentBountyView();
+          return v ? JSON.parse(JSON.stringify(v)) : null;
+        },
+        get bountyId() { return ui.bountyId; },
+        get bountyDoneAnnounced() { return bountyDoneAnnounced; },
         // ---- 重连观测（自动化断言靠它们确认「断了自己接回来」）----
         get netState() { return net.state; },
         get netRetry() { return net.retry; },
@@ -3668,6 +3724,9 @@ function goLobby(why) {
           }
           return ui.screen === 'playing';
         },
+        // 山海悬赏令：HUD 实时进度。只读 hud 里现成的击杀 / 波次 / 秒数，
+        // ★不改 sim、不进快照；模板只画这一份算好的纯对象，不在模板里调带参函数。
+        bountyView: function () { return currentBountyView(); },
         // 赤月天幕（第三十九轮）。
         // ★与 worldLive 挂钩：单机暂停 / 结算时世界已经不动了，
         //   天幕还红着会让人以为「怪还在加速」。联机暂停不存在（世界停不下来），
@@ -3715,6 +3774,7 @@ function goLobby(why) {
         runBestiary: function () { return ui.runExtra.bestiary; },
         runComeback: function () { return ui.runExtra.comeback; },
         runDuel: function () { return ui.runExtra.duel; },
+        runBounty: function () { return ui.runExtra.bounty; },
         runAch: function () { return ui.runExtra.newAch; },
         runTotal: function () { return ui.runExtra.total; },
         // 「撑满了 N 分钟」里的 N。难度决定时长（18/20/22/25 分钟），
