@@ -39,6 +39,7 @@
     "booktest": "node tools/booktest.js",
     "comebacktest": "node tools/comebacktest.js",
     "dueltest": "node tools/dueltest.js",
+    "bondtest": "node tools/bondtest.js",
     "rubrictest": "node tools/rubrictest.js",
     "sbui": "node tools/sbui.js",
     "portaltest": "node tools/portaltest.js",

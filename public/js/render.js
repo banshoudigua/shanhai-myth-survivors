@@ -4595,6 +4595,52 @@
       R.stat.teammates += 1;
     }
 
+    // 同袍诀（产品第 115 轮）：把 sim 的近身互助画成一条看得见的琥珀金羁绊线。
+    // ★纯表现：两端只读快照里已有的位置 / 血量 / alive，不新增字段、不进协议。
+    // ★只有玩家自己那一对会飘「同袍 +」——八个人同屏时满屏文字反而看不清。
+    function drawBondLinks(w, alpha) {
+      const list = w.players;
+      const rule = C.BOND;
+      if (!rule || !list || list.length < 2) return;
+      const r2 = rule.radius * rule.radius;
+      const pulse = 0.5 + 0.5 * Math.sin(R._animT * 3.2);
+      ctx.save();
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 5]);
+      ctx.lineDashOffset = -R._animT * 16;
+      for (let i = 0; i < list.length; i++) {
+        const a = list[i];
+        if (!a.alive) continue;
+        const ax = lerp(a.px, a.x, alpha);
+        const ay = lerp(a.py, a.y, alpha);
+        for (let j = i + 1; j < list.length; j++) {
+          const b = list[j];
+          if (!b.alive) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          if (dx * dx + dy * dy > r2) continue;
+          const bx = lerp(b.px, b.x, alpha);
+          const by = lerp(b.py, b.y, alpha);
+          ctx.strokeStyle = 'rgba(242,193,78,' + (0.4 + 0.35 * pulse) + ')';
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          // 正在真的回血时才飘字：满血站一起不会一直刷提示，玩家一眼知道收益在发生
+          const healing = a.hp < a.maxHp || b.hp < b.maxHp;
+          if (healing && (a === w.self || b === w.self)) {
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#f2c14e';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('同袍 +', (ax + bx) / 2, (ay + by) / 2 - 9);
+            ctx.setLineDash([10, 5]);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     function drawTeammates(w, alpha) {
       const list = w.players;
       if (!list || list.length < 2) return;   // 只有自己：没什么可画的
@@ -4854,6 +4900,8 @@
       // 技能弹幕与环绕物：也是「技能表现」，画在角色之下
       drawProjectiles(w, alpha);
       drawOrbits(w, alpha);
+      // 羁绊线画在角色脚下：既看得见，又不会糊住角色轮廓
+      drawBondLinks(w, alpha);
       // 队友与自己同一层级，队友先画（自己被压在最上面）
       drawTeammates(w, alpha);
       drawPlayer(w, alpha);

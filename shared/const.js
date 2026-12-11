@@ -926,6 +926,24 @@
   };
 
   // ============================================================
+  // 同袍诀（产品第 115 轮：联机近身互助）
+  // ============================================================
+  // 【为什么要有它】局外七套体系都跟联机无关，联机玩家同屏时各自打各自的，
+  //   除了「别一起死」以外没有协作收益。同袍诀给的是一条很轻的正反馈：
+  //   两个活人挨得够近，残血的一方慢慢回血；走近是收益，散开是取舍。
+  // 【为什么只做联机、不做单机】单人时 players 只有 1 个，这条规则天然不触发；
+  //   剧情《补天纪》逐关配平过，不塞任何新的回血口径进去（sim 里 storyStage 闸住）。
+  // 【为什么不走 healPlayer / stats.healed】那两个是「养元诀」等目标制的统计入口，
+  //   把互助回血记进去等于白送事件进度；这里只改 hp，不碰任何事件计数。
+  // 【为什么不加快照字段】半径与回血速度是常量，两端各读一份表；羁绊线由位置现算，
+  //   位置 hp/maxHp/alive 已经在玩家快照里，协议与 applySnap 四处契约都不动。
+  const BOND = {
+    radius: 170,        // 两人中心距阈值（像素）；约等于两个角色各迈两步的距离
+    healPerSec: 1.6,    // 每人每秒最多回多少血；比苔藓护符满级 2.5 还低，不替代被动
+    color: '#f2c14e'    // 琥珀金；与低血红、圣水青白区分开，禁用紫/紫蓝
+  };
+
+  // ============================================================
   // 上古神龛（第三十五轮：局内祝福点）
   // ============================================================
   // 【为什么是「走过去就领」而不是「三选一面板」】
@@ -4394,7 +4412,7 @@
     DIFFICULTIES, DIFF_MAP, normalizeDiffId, diffById,
     WEAPONS, PASSIVES, EVOLUTIONS, COMBOS, MOBS, WAVES, STAGES, BOSS_ROTATION, MAX_MOBS,
     AFFIXES, AFFIX_RULE, AFFIX_MAP, affixChance,
-    CHALLENGER, SHRINES, SHRINE_RULE, SHRINE_MAP, RAGE,
+    CHALLENGER, BOND, SHRINES, SHRINE_RULE, SHRINE_MAP, RAGE,
     BLOOD_MOON, moonPhaseAt,
     METEOR, meteorDmgAt,
     LEYLINE, leyDmgAt,

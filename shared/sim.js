@@ -2414,6 +2414,39 @@
     }
   }
 
+  // 同袍诀（产品第 115 轮）：只给「有人陪着且残血」的人慢慢回血。
+  // ★★不调 healPlayer、不写 stats.healed、不碰 onMendHeal ——
+  //   那三处是养元诀等目标制的统计入口，互助回血白送事件进度会破坏公平。
+  // ★零随机：只读位置与血量，不碰 rngState；排期也不存在，每帧现算距离。
+  // ★剧情关整份跳过，单机 players 只有 1 人也天然跳过，主线与配平都不受影响。
+  function tickBond(w, dt) {
+    const rule = C.BOND;
+    if (!rule || w.storyStage) return;
+    const list = w.players;
+    if (!list || list.length < 2) return;
+    const r2 = rule.radius * rule.radius;
+    const gain = rule.healPerSec * dt;
+    if (!(gain > 0)) return;
+
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!p.alive || p.hp >= p.maxHp) continue;
+      let hasAlly = false;
+      for (let j = 0; j < list.length; j++) {
+        if (j === i) continue;
+        const q = list[j];
+        if (!q.alive) continue;   // 倒下的人不算同袍（复活后自然重新算）
+        const dx = q.x - p.x;
+        const dy = q.y - p.y;
+        if (dx * dx + dy * dy <= r2) { hasAlly = true; break; }
+      }
+      if (!hasAlly) continue;
+      // 满血就封顶，多出来的回血不溢出、不记账。选升级面板里的人也算「有人陪着」：
+      // 联机世界停不下来，面板里那几秒照样挨打，如果这边不回血，反而是惩罚。
+      p.hp = Math.min(p.maxHp, p.hp + gain);
+    }
+  }
+
   // ============================================================
   // 猎妖悬赏（第五十四轮：限时击杀目标）
   // ============================================================
@@ -13542,6 +13575,12 @@
         onMendHeal(w, p.hp - hpBefore);
       }
     }
+
+    // ---------- 1.5 同袍诀（联机近身互助）----------
+    // ★放在移动之后、刷怪之前：两人是「走完这一帧之后还挨着」才算同袍，
+    //   玩家能用自己的走位立刻断开或接上回血，这才是能感知的操作反馈。
+    // ★不消耗随机数、不推事件、不进快照；单机与剧情在函数入口整份跳过。
+    tickBond(w, dt);
 
     // ---------- 2. 波次生成 ----------
     // 同样按 tick 号判断而不是累加秒数，保证 30 秒一波是精确的 600 帧
