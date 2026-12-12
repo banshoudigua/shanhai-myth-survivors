@@ -4149,6 +4149,45 @@
           continue;
         }
 
+        if (e.kind === 'bolt') {
+          // 连珠神雷的跳雷（第 119 轮）：从 (x1,y1) 到 (x2,y2) 的锯齿电弧。
+          // 【为什么一定落到这一支】bolt 是「两点之间的一条线」，pixelfx 的
+          // effectFor 对未知 kind 返回 null（与 leyring 同理），不会被库吃掉。
+          // 【零随机】锯齿偏移按固定比例取垂直方向，两端各自模拟长得一模一样。
+          // 【lighter】米白色直线 alpha 叠在暗红地面上会被压灰，加法混合才像电光。
+          if (!visible(e.x1, e.y1, 60) && !visible(e.x2, e.y2, 60)) continue;
+          const bdx = e.x2 - e.x1;
+          const bdy = e.y2 - e.y1;
+          const blen = Math.sqrt(bdx * bdx + bdy * bdy) || 1;
+          const bnx = -bdy / blen;
+          const bny = bdx / blen;
+          const prevOp = ctx.globalCompositeOperation;
+          ctx.globalCompositeOperation = 'lighter';
+          // 三段折线：两个中间点各往垂直方向偏一点，就是「电」的锯齿感
+          ctx.globalAlpha = t;
+          ctx.strokeStyle = e.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(e.x1, e.y1);
+          ctx.lineTo(e.x1 + bdx * 0.3 + bnx * blen * 0.06, e.y1 + bdy * 0.3 + bny * blen * 0.06);
+          ctx.lineTo(e.x1 + bdx * 0.62 - bnx * blen * 0.05, e.y1 + bdy * 0.62 - bny * blen * 0.05);
+          ctx.lineTo(e.x2, e.y2);
+          ctx.stroke();
+          // 落点亮斑：让「这一跳打到了谁」有明确的落点，不是一条凭空的线
+          ctx.globalAlpha = t * 0.9;
+          const flashR = 9 + 5 * t;
+          const fgrad = ctx.createRadialGradient(e.x2, e.y2, 0, e.x2, e.y2, flashR);
+          fgrad.addColorStop(0, mixRgba(e.color, '#ffffff', 0.6, 0.9));
+          fgrad.addColorStop(1, rgbaOf(e.color, 0));
+          ctx.fillStyle = fgrad;
+          ctx.beginPath();
+          ctx.arc(e.x2, e.y2, flashR, 0, TAU);
+          ctx.fill();
+          ctx.globalCompositeOperation = prevOp;
+          ctx.globalAlpha = 1;
+          continue;
+        }
+
         if (e.kind === 'leyring') {
           // 地脉冲击的**作用边界**（第四十二轮）。库里的符文阵只能铺到百来像素，
           // 而这一下真的会打到 300 —— 边界画不出来，玩家就没法理解

@@ -11403,6 +11403,26 @@
     return best;
   }
 
+  // 连锁雷（第 119 轮）专用：找 chainDist 内最近的、还没被这道雷打过的活怪。
+  // 【为什么不改 nearestMob 加参数】它有十来个调用点，加参会让每个调用点都要考虑
+  // 第四个参数的含义；「排除已命中」只有连锁一处用，独立一个小函数更直白。
+  // ★零随机：距离平局取先遍历到的（严格小于），两端同种子逐位一致。
+  function nearestChainMob(w, x, y, maxDist, hitIds) {
+    let best = null;
+    let bestD = maxDist;
+    const list = w.mobs;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m.alive || (hitIds && hitIds[m.id])) continue;
+      const d = distance(x, y, m.x, m.y);
+      if (d < bestD) {
+        bestD = d;
+        best = m;
+      }
+    }
+    return best;
+  }
+
   // 武器瞄准角：射程内优先指向最近的敌人，没有目标才回落到玩家面向。
   //
   // 为什么必须这样（这是一处实打实的可玩性缺陷）：
@@ -11528,6 +11548,35 @@
         color: def.evolved ? '#ff4d4d' : '#e8dcc0'
       });
       damageInArc(w, p.x, p.y, range, ang, def.arcDeg, dmg, def.knock || 0, def.id);
+      return;
+    }
+
+    // ---------- 连锁雷（连珠神雷，第 119 轮新增 kind「chain」） ----------
+    // 首跳：射程内最近的活怪。一只都没有就完全不出手——
+    // 锁链没有「朝空气挥一下」的语义（扇形有），空放只会让玩家以为打到了什么，
+    // 所以连特效也不画。之后的每一跳只能落在上一跳目标 chainDist 内，
+    // 且绝不重复命中同一只（hitIds 排除）——「跳跃」的取舍全在这两道闸上：
+    // 怪扎堆就是成片雷，怪散开就只劈到首跳那一只。
+    if (kind === 'chain') {
+      let fromX = p.x;
+      let fromY = p.y;
+      let cur = nearestMob(w, p.x, p.y, range);
+      if (!cur) return;
+      // 跳数：基础 chainCount；「4 级 +1 投射物 / 多投射物加成」折算成多一跳
+      // （与其它武器同一条成长通道，玩家在升级面板里看得见同一句话的收益）。
+      const jumps = def.chainCount + (count - 1);
+      const hitIds = {};
+      for (let j = 0; j < jumps && cur; j++) {
+        hitIds[cur.id] = 1;
+        w.effects.push({
+          kind: 'bolt', x1: fromX, y1: fromY, x2: cur.x, y2: cur.y,
+          life: 0.22, maxLife: 0.22, color: '#e8d9b8'
+        });
+        damageMob(w, cur, dmg, 0, 0, def.id);
+        fromX = cur.x;
+        fromY = cur.y;
+        cur = nearestChainMob(w, fromX, fromY, def.chainDist, hitIds);
+      }
       return;
     }
 

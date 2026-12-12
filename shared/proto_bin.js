@@ -243,7 +243,13 @@
     //     effectFor 返回 null → 落到 render.js 的 drawEffects）。
     //   · 标记环色 #8fb6c8（双生妖那轮就在池里）、回血光色 #a8b6c4（圣水色，一开始就在池里）
     //     都已有，一个都不用重复追加（重复会让「索引即协议」多一个坑）。
-    'huichun', '#c9b980', 'healring'
+    'huichun', '#c9b980', 'healring',
+    // ★第 119 轮：连珠神雷的跳雷特效 kind 'bolt'。
+    //   · 与 'healring'/'leyring'/'feathers' 同类：pixelfx 的 effectFor 对它返回 null →
+    //     落到 render.js 的 drawEffects 自绘（米白锯齿电弧 + 落点亮斑）。
+    //   · bintest 直接扫 sim.js 源码里的 `kind: '...'`，漏了必红。
+    //   · ★电弧色 #e8d9b8 本来就在池里（素白），一个新色值都不用加。
+    'bolt'
     //
     // 【角色配色为什么不在这里】玩家与怪物的快照都**只发 id**（players.charId / mobs.defId），
     // 颜色由客户端查表（CHARACTERS / MOBS）得到 —— 一个会变的色值（本轮刚换成马卡龙色系）

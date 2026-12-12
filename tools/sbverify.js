@@ -148,9 +148,9 @@ async function main() {
       } catch (e) { return { err: String(e && e.message || e) }; }
     })()`);
     ok('线上图鉴能算出四组条目', !!(data && data.groups === 4), JSON.stringify(data));
-    ok('线上条目数= 17/14/10/13（合计 54）',
-      !!(data && data.counts && data.counts.weapon === 17 && data.counts.passive === 14 &&
-         data.counts.evo === 10 && data.counts.combo === 13 && data.total === 54),
+    ok('线上条目数= 18/14/10/13（合计 55）',
+      !!(data && data.counts && data.counts.weapon === 18 && data.counts.passive === 14 &&
+         data.counts.evo === 10 && data.counts.combo === 13 && data.total === 55),
       JSON.stringify(data && data.counts));
     ok('条目内容是中文（不是 id）', !!(data && data.firstWeapon === '铁鞭'), data && data.firstWeapon);
   }
@@ -179,7 +179,7 @@ async function main() {
   ok('点开 ? 按钮后抽屉渲染出来了', !!(ui && ui.open), JSON.stringify(ui));
   ok('★没有残留模板文字（说明 Vue 真渲染了）', !!(ui && ui.hasTpl === false), ui && ui.hasTpl);
   ok('四个页签都在', !!(ui && ui.tabs && ui.tabs.length === 4), JSON.stringify(ui && ui.tabs));
-  ok('武器页 17 条', !!(ui && ui.items === 17), ui && String(ui.items));
+  ok('武器页 18 条', !!(ui && ui.items === 18), ui && String(ui.items));
   ok('整层不吃指针事件（线上也生效）', !!(ui && ui.pointer === 'none'), ui && ui.pointer);
   ok('抽屉是右侧一条，不是全屏', !!(ui && ui.panelW > 0 && ui.panelW < 800), ui && String(ui.panelW));
   ok('条目是中文技能名', !!(ui && ui.first && ui.first.indexOf('铁鞭') >= 0), ui && ui.first);

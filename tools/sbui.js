@@ -183,8 +183,8 @@ async function main() {
   ok('模板已渲染（没有残留 {{ }}）', w.hasTpl === false);
   ok('武器页签有 4 个', w.tabs && w.tabs.length === 4, JSON.stringify(w.tabs));
   ok('默认停在武器页', w.tab === 'weapon', String(w.tab));
-  ok('武器 17 条', w.items === 17, String(w.items));
-  ok('列表可滚动（54 条内容塞得下）', w.scrollable === true, 'scrollable=' + w.scrollable);
+  ok('武器 18 条', w.items === 18, String(w.items));
+  ok('列表可滚动（55 条内容塞得下）', w.scrollable === true, 'scrollable=' + w.scrollable);
 
   // ★核心断言：抽屉不遮战场
   ok('整层不吃指针事件（摇杆/按住走位不被挡）', w.boxPointerEvents === 'none', w.boxPointerEvents);

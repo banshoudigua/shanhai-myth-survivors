@@ -42,7 +42,8 @@
     homing: '追踪',          // 自动锁定
     boomerang: '回旋',       // 出去再飞回来
     orbit: '环绕',           // 绕着自身转
-    parabola: '抛物'         // 抛起来落地砸范围
+    parabola: '抛物',        // 抛起来落地砸范围
+    chain: '连锁'            // 雷光在妖物之间逐个跳跃（第 119 轮连珠神雷）
   };
 
   const EFFECT_LABEL = {
