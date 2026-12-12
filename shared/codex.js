@@ -840,6 +840,87 @@
       reward: def.reward, met: true, justDone: true };
   }
 
+  // ============================================================
+  // 十二、后羿射日（第 118 轮 · 大厅互动小游戏）
+  // ============================================================
+  // 前十一套局外体系全是「结算后自动算」，玩家不亲手玩任何东西；
+  // 这一套反过来：大厅里一个真正能玩的小游戏——30 秒内点落飞过的金乌，
+  // 单局得分刷新「今日最高分」，三档目标当天各发一次灵玉。
+  //
+  // ★为什么规则放这里：计分/达标/发奖必须能被 Node 直接验（不开浏览器），
+  //   存档读写仍在 progress.js —— 与前面十一套同一条纪律。
+  // ★为什么按「今日最高分」而不是累计：累计分可以被反复点刷，最高分只认
+  //   单次上限，玩家每次都要「再开一局」才可能改写，正好补 D（目标动机）。
+  // ★零随机：目标出现的位置/时刻由页面自己的 LCG 算，规则层只认喂进来的分数；
+  //   服务端不读这份存档、不进快照、不改协议，联机玩家不参与（大厅本地娱乐）。
+  const ARCHERY = {
+    roundSec: 30,            // 一局 30 秒
+    hitScore: 10,            // 射中一只金乌的基础分
+    perfectScore: 25,        // 射中带火冠的金乌（少见）额外多给分
+    tierGoals: [60, 120, 200], // 三档门槛（今日最高分）
+    tierJade: [15, 30, 60],    // 三档灵玉
+    scoreCap: 9999           // 单次分数上限：手改/异常喂分也封顶，杜绝刷奖
+  };
+
+  // 只认「有限、非负、整数化并封顶」的分数。NaN / Infinity / 负数 / 字符串
+  // 一律当 0 —— 手改存档或调试喂脏值都不该凭空拿到奖励。
+  function archeryClampScore(raw) {
+    if (typeof raw !== 'number' || !isFinite(raw) || raw < 0) return 0;
+    return Math.min(Math.floor(raw), ARCHERY.scoreCap);
+  }
+
+  // 某档是否已达标：★只认数字分数，字符串 "200" 不算（防手改）。
+  function archeryTierMet(tierIndex, score) {
+    if (!Number.isInteger(tierIndex) || tierIndex < 0 || tierIndex >= ARCHERY.tierGoals.length) return false;
+    const s = archeryClampScore(score);
+    return s >= ARCHERY.tierGoals[tierIndex];
+  }
+
+  // 账本：{ day:'YYYY-MM-DD', best:今日最高分, claimed:[已领档号] }
+  // ★best 与 claimed 都按天归零，跨天必须整份刷新；脏档号（原型键/越界/非整数）
+  // 一律洗掉 —— 手改 claimed 塞满三档也不能白拿跨天的灵玉。
+  function archeryNormalize(raw, day) {
+    const out = { day: '', best: 0, claimed: [] };
+    if (!dayValid(day)) return out;
+    out.day = day;
+    if (!raw || typeof raw !== 'object') return out;
+    if (raw.day === day) {
+      out.best = archeryClampScore(raw.best);
+      if (Array.isArray(raw.claimed)) {
+        for (let i = 0; i < raw.claimed.length; i++) {
+          const t = raw.claimed[i];
+          if (Number.isInteger(t) && t >= 0 && t < ARCHERY.tierGoals.length &&
+              out.claimed.indexOf(t) < 0) out.claimed.push(t);
+        }
+      }
+    }
+    return out;
+  }
+
+  // 结算一次游戏得分：返回 { state, gained:[新达标档号], reward, best, newBest }。
+  // ★不动传入对象、零随机。★同一档当天只发一次（claimed 去重）；
+  // ★分数没超过今日最高分时仍可能补领「之前没领过、但新分数够得着」的档——
+  //   但绝不会重复发已领过的档；这样「今天又打了一局但更差」不会白拿，
+  //   「今天第一次打到 200」会把 60/120/200 三档一次性补齐。
+  function archeryAward(raw, day, score) {
+    const st = archeryNormalize(raw, day);
+    const s = archeryClampScore(score);
+    const gained = [];
+    let reward = 0;
+    if (!dayValid(day)) return { state: st, gained: gained, reward: 0, best: 0, newBest: false };
+    const newBest = s > st.best;
+    if (newBest) st.best = s;
+    for (let i = 0; i < ARCHERY.tierGoals.length; i++) {
+      if (st.claimed.indexOf(i) >= 0) continue;   // 今天领过这一档
+      if (s >= ARCHERY.tierGoals[i]) {
+        st.claimed.push(i);
+        gained.push(i);
+        reward += ARCHERY.tierJade[i];
+      }
+    }
+    return { state: st, gained: gained, reward: reward, best: st.best, newBest: newBest };
+  }
+
   return {
     TALENTS, TALENT_MAP, talCost, talBonus, talSpent,
     ACHIEVEMENTS, ACH_MAP, achMet,
@@ -855,6 +936,7 @@
     COMEBACK_GAP_DAYS, COMEBACK_JADE, comebackNormalize, comebackEligible, comebackSettle,
     DUEL_CYCLE_DAYS, DUEL_EPOCH, DUEL_MAX, DUEL_TIERS,
     duelCycleOf, duelCycleLabel, duelTierMet, duelNormalize, duelSettle,
-    BOUNTIES, bountyOf, bountyValue, bountyMet, bountyNormalize, bountyEligible, bountySettle
+    BOUNTIES, bountyOf, bountyValue, bountyMet, bountyNormalize, bountyEligible, bountySettle,
+    ARCHERY, archeryClampScore, archeryTierMet, archeryNormalize, archeryAward
   };
 });

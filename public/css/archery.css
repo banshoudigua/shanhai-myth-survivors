@@ -1,0 +1,140 @@
+/* public/css/archery.css —— 后羿射日小游戏页
+ * 配色只取 theme.css 变量（冷灰底 + 暗红 + 琥珀金），明确不用紫色/紫蓝。
+ * 画布区固定 3:2 比例、窄屏自适应；触摸目标 ≥44px。
+ */
+
+.ar-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+
+.ar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ar-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--text-dim);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.ar-back:hover { color: var(--amber-hi); border-color: var(--amber-lo); }
+.ar-day { font-size: 12px; color: var(--text-mute); }
+
+.ar-hero {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.ar-hero h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: var(--text);
+}
+.ar-hero h1 em { color: var(--amber-hi); font-style: normal; }
+.ar-sub { margin: 0; font-size: 13px; color: var(--text-dim); }
+
+/* ---------- 三档目标 ---------- */
+.ar-goals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ar-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 8px;
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  text-align: center;
+}
+.ar-goal.is-met { border-color: var(--amber-lo); }
+.ar-goal.is-claimed { border-color: var(--amber); background: var(--panel-2); }
+.ar-goal-name { font-size: 13px; color: var(--text-dim); }
+.ar-goal.is-claimed .ar-goal-name { color: var(--amber-hi); }
+.ar-goal-jade { font-size: 12px; color: var(--amber); }
+.ar-goal-mark { font-size: 11px; color: var(--text-mute); }
+.ar-goal.is-claimed .ar-goal-mark { color: var(--ok); }
+
+/* ---------- 画布舞台 ---------- */
+.ar-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: linear-gradient(180deg, #171b21 0%, #0f1114 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.ar-canvas { display: block; width: 100%; height: 100%; }
+
+.ar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 17, 20, 0.82);
+}
+/* ★overlay 不能 align-items:center 直接作用于子元素列表（项目踩过居中塌陷坑），
+   这里列表只有一个 panel，用 margin:auto 兜底更稳。 */
+.ar-panel {
+  margin: auto;
+  max-width: 88%;
+  padding: 18px 16px;
+  background: var(--panel);
+  border: 1px solid var(--amber-lo);
+  text-align: center;
+}
+.ar-panel-title { margin: 0 0 8px; font-size: 18px; color: var(--amber-hi); }
+.ar-panel-desc { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
+.ar-btn {
+  min-width: 132px;
+  min-height: 44px;
+  padding: 10px 22px;
+  font-size: 15px;
+  color: var(--bg);
+  background: var(--amber);
+  border: 1px solid var(--amber-hi);
+  cursor: pointer;
+}
+.ar-btn:hover { background: var(--amber-hi); }
+
+.ar-hud {
+  position: absolute;
+  top: 10px; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.ar-hud-score { font-size: 22px; color: var(--amber-hi); }
+.ar-hud-time { font-size: 16px; color: var(--text-dim); }
+
+.ar-tip {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-mute);
+}
+
+@media (max-width: 480px) {
+  .ar-goals { gap: 5px; }
+  .ar-goal { padding: 7px 4px; }
+  .ar-goal-name { font-size: 12px; }
+  .ar-hero h1 { font-size: 22px; }
+}

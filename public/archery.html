@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f1114">
+  <title>后羿射日 · 山海神话传</title>
+  <meta name="description" content="山海神话传大厅小游戏：三十秒内射落飞过的金乌，刷新今日最高分领灵玉。">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/archery.css">
+</head>
+
+<body>
+  <!--
+    ============================================================
+    后羿射日（/archery）—— 大厅互动小游戏（第 118 轮）
+    ============================================================
+    ★为什么独立一页而不是塞进山海榜页签：射日要占满屏画布、要 requestAnimationFrame
+      连帧跑，和「只读发放记录」的榜单页不是一种生命周期，混在一起会把榜单拖慢。
+    ★为什么走 history API 返回：从大厅点进来 back 回原处，不新压一层历史项；
+      直接打开则 replace 回大厅（与评分标准页同一套 goBack 口径）。
+    ★规则只读 window.VS.CODEX / window.VS_PROGRESS，两者都是本地账本：
+      服务端不读、不进快照、不改协议，联机玩家不参与。
+    ★配色只用 theme.css 变量（暗红 + 琥珀金 + 冷灰），金乌是琥珀金、火冠金乌偏亮，
+      明确不用紫色/紫蓝。
+  -->
+  <div class="ar-wrap" id="app" v-cloak>
+    <div class="ar-top">
+      <button type="button" class="ar-back" @click="goBack">← 返回大厅</button>
+      <span class="ar-day">{{ state.day }}</span>
+    </div>
+
+    <section class="ar-hero">
+      <h1>后羿<em>射日</em></h1>
+      <p class="ar-sub">三十息之内，射落飞过天穹的金乌。今日最高分 {{ state.best }}</p>
+    </section>
+
+    <!-- 三档目标：达标转亮金、已领打钩。只读发放记录，不读本局分数。 -->
+    <div class="ar-goals">
+      <div class="ar-goal" v-for="t in state.tiers" :key="t.id"
+           :class="{ 'is-met': t.met, 'is-claimed': t.claimed }">
+        <span class="ar-goal-name">{{ t.need }} 分</span>
+        <span class="ar-goal-jade">+{{ t.reward }} 灵玉</span>
+        <span class="ar-goal-mark">{{ t.claimed ? '已领' : (t.met ? '可领' : '未达') }}</span>
+      </div>
+    </div>
+
+    <!-- 画布区：触摸/点击射日。canvas 由 archery.js 直接操作，Vue 不管像素。 -->
+    <div class="ar-stage" ref="stage">
+      <canvas class="ar-canvas" ref="canvas"
+              @pointerdown="onPointerDown" aria-label="射日画布"></canvas>
+      <div class="ar-overlay" v-if="phase !== 'playing'">
+        <div class="ar-panel" v-if="phase === 'ready'">
+          <p class="ar-panel-title">十金乌并出，羿引弓</p>
+          <p class="ar-panel-desc">点中金乌 +{{ hitScore }}，点中火冠金乌 +{{ perfectScore }}。{{ roundSec }} 息一到，计今日最高分。</p>
+          <button type="button" class="ar-btn" @click="startRound">开弓</button>
+        </div>
+        <div class="ar-panel" v-else-if="phase === 'over'">
+          <p class="ar-panel-title">本局 {{ lastScore }} 分</p>
+          <p class="ar-panel-desc" v-if="lastGained.length">{{ lastRewardText }}</p>
+          <p class="ar-panel-desc" v-else>未跨新档，今日最高分 {{ state.best }}</p>
+          <button type="button" class="ar-btn" @click="startRound">再射一局</button>
+        </div>
+      </div>
+      <!-- 游戏内 HUD：分数 / 剩余息数，绝对定位在画布上方，不遮瞄准 -->
+      <div class="ar-hud" v-if="phase === 'playing'">
+        <span class="ar-hud-score">{{ score }}</span>
+        <span class="ar-hud-time">{{ leftSec }} 息</span>
+      </div>
+    </div>
+
+    <p class="ar-tip">灵玉每天每档只发一次，跨天重置。射日是本地小游戏，不计入对局与排行。</p>
+  </div>
+
+  <script src="/vendor/vue.global.prod.js"></script>
+  <!-- codex 只依赖 const.js；progress 依赖 codex。顺序错了页面拿到 undefined。 -->
+  <script src="/shared/const.js"></script>
+  <script src="/shared/codex.js"></script>
+  <script src="/js/progress.js"></script>
+  <script src="/js/archery.js"></script>
+</body>
+
+</html>

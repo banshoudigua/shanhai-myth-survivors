@@ -81,6 +81,10 @@
              与玩家的个人战绩不是一回事；做成文字链是为了不挤窄屏第二行。 -->
         <a class="topbar-link" href="/rubric" title="玩法增量评分标准">评分标准</a>
 
+        <!-- 后羿射日小游戏入口（第 118 轮）：文字链，只占自身宽度，不挤窄屏第二行。
+             玩家点进去用 history.back 返回，不新压一层历史项。 -->
+        <a class="topbar-link" href="/archery" title="大厅小游戏：后羿射日">射日</a>
+
         <button class="btn btn-sm" v-if="view === 'lobby' && !self.isGuest" @click="loadLeaderboard" :disabled="loading.lb">刷新排行</button>
         <button class="btn btn-sm" v-if="view === 'lobby'" @click="doLogout">退出</button>
       </header>

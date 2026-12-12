@@ -78,8 +78,9 @@
     // comeback = { last:'YYYY-MM-DD', rewarded:'YYYY-MM-DD' }，归山礼的上次结算日与领奖日（第 112 轮）。
     // duel = { cycle:'D13', challengers, claimed:[阶号] }，斗将台本届击败的挑战者与已领阶（第 113 轮）。
     // bounty = { day:'YYYY-MM-DD', id:'悬赏 id' }，山海悬赏令今天领过哪张（第 116 轮）。
+    // archery = { day:'YYYY-MM-DD', best:今日最高分, claimed:[已领档号] }，后羿射日（第 118 轮）。
     // ★不把它们塞进 codex：它们是「奖励发放记录」，和战绩/图鉴是两笔账。
-    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null, bounty: null };
+    return { v: 1, jade: 0, totalJade: 0, tal: {}, daily: null, weekly: null, season: null, streak: null, bestiary: null, comeback: null, duel: null, bounty: null, archery: null };
   }
 
   // 老存档 / 手改存档一律补齐到当前结构（缺字段补默认值，脏值当没有）
@@ -149,6 +150,11 @@
     // 不能因为手改一行就把今天的悬赏资格吞掉，也不能白拿一次。
     if (CODEX && raw.bounty && typeof raw.bounty === 'object') {
       out.bounty = CODEX.bountyNormalize(raw.bounty);
+    }
+    // 后羿射日：★日期 / 最高分 / 已领档号交给 codex.archeryNormalize 洗，
+    // 手改的脏档号与跨天残留都不该把今天的奖励吞掉，也不该白拿。
+    if (CODEX && raw.archery && typeof raw.archery === 'object') {
+      out.archery = CODEX.archeryNormalize(raw.archery, localDay());
     }
     return out;
   }
@@ -398,6 +404,65 @@
       options: list,
       done: !!(st.day && st.day === d),
       claimedId: st.day === d ? st.id : ''
+    };
+  }
+
+  // ---------- 后羿射日（第 118 轮 · 大厅小游戏）----------
+  // 面板只读发放记录：今日最高分、三档门槛、每档今天领没领。
+  // ★不读任何一局的战绩 —— 手改图鉴或联机局都污染不了它。
+  function archeryTrialState(day) {
+    const d = localDay(day);
+    const st = CODEX ? CODEX.archeryNormalize(meta.archery, d) : { day: '', best: 0, claimed: [] };
+    const tiers = [];
+    let claimedCount = 0;
+    if (CODEX) {
+      for (let i = 0; i < CODEX.ARCHERY.tierGoals.length; i++) {
+        const claimed = st.claimed.indexOf(i) >= 0;
+        if (claimed) claimedCount += 1;
+        tiers.push({
+          id: i,
+          need: CODEX.ARCHERY.tierGoals[i],
+          reward: CODEX.ARCHERY.tierJade[i],
+          met: st.best >= CODEX.ARCHERY.tierGoals[i],
+          claimed: claimed
+        });
+      }
+    }
+    return {
+      day: d,
+      best: st.best,
+      claimedCount: claimedCount,
+      tiers: tiers,
+      roundSec: CODEX ? CODEX.ARCHERY.roundSec : 30
+    };
+  }
+
+  // 一局射日结束发奖。★走独立的 award 而不是 settle()：射日是大厅小游戏，
+  // 不产生 runSummary、不算一局战斗、不写局志、不推成就，只发灵玉。
+  // ★联机不参与（opts.online 时只算分不发奖，防开黑刷），与其余局外体系同口径。
+  // ★不改传入对象；分数由 codex 封顶与去脏，同档当天只发一次。
+  function awardArchery(score, opts) {
+    const online = !!(opts && opts.online);
+    const day = localDay(opts && opts.day);
+    if (!CODEX) return { reward: 0, gained: [], best: 0, newBest: false, online: online };
+    const res = CODEX.archeryAward(meta.archery, day, score);
+    const noPay = online || !res.reward;
+    if (!noPay) {
+      meta.archery = res.state;
+      meta.jade += res.reward;
+      meta.totalJade += res.reward;
+      saveMeta();
+    } else if (!online && res.newBest) {
+      // 没跨档但刷新了最高分也要记下来，否则「今日最高分」永远停在最早达标那局
+      meta.archery = res.state;
+      saveMeta();
+    }
+    return {
+      reward: noPay ? 0 : res.reward,
+      gained: noPay ? [] : res.gained,
+      best: res.best,
+      newBest: res.newBest,
+      online: online
     };
   }
 
@@ -898,6 +963,8 @@
     comebackTrialState: comebackTrialState,
     duelTrialState: duelTrialState,
     bountyTrialState: bountyTrialState,
+    archeryTrialState: archeryTrialState,
+    awardArchery: awardArchery,
     buyTalent: buyTalent,
     talentLevels: talentLevels,
     // 调试用：清档（?reset=1 时由 lobby 调用，方便复现新号体验）

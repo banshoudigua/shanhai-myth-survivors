@@ -489,7 +489,9 @@ const PAGE_ALIAS = {
   '/lobby': '/index.html',
   // 评分标准公开页：地址栏写 /rubric，实际文件 rubric.html。
   // 刷新 /rubric 会真发请求，没有这条就是 404 白屏。
-  '/rubric': '/rubric.html'
+  '/rubric': '/rubric.html',
+  // 后羿射日小游戏页（第 118 轮）：地址栏写 /archery，实际文件 archery.html。
+  '/archery': '/archery.html'
 };
 
 function resolveAlias(pathname) {

@@ -43,6 +43,8 @@
     "siegetest": "node tools/siegetest.js",
     "bountytest": "node tools/bountytest.js",
     "bountyui": "node tools/bountyui.js",
+    "archerytest": "node tools/archerytest.js",
+    "archeryui": "node tools/archeryui.js",
     "rubrictest": "node tools/rubrictest.js",
     "sbui": "node tools/sbui.js",
     "portaltest": "node tools/portaltest.js",
