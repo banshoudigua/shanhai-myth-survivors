@@ -41,6 +41,7 @@
     "dueltest": "node tools/dueltest.js",
     "bondtest": "node tools/bondtest.js",
     "siegetest": "node tools/siegetest.js",
+    "aidtest": "node tools/aidtest.js",
     "chaintest": "node tools/chaintest.js",
     "bountytest": "node tools/bountytest.js",
     "bountyui": "node tools/bountyui.js",

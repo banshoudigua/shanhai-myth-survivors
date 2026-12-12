@@ -4687,6 +4687,59 @@
       ctx.restore();
     }
 
+    // 扶危诀（产品第 120 轮）：队友站进阵亡者救援半径时，在阵亡位置画一圈
+    // 互助金收缩环 —— 环的大小就是剩余倒计时，队友一眼看出「再来一人就扶起来了」。
+    // ★纯表现：按与 sim 相同的半径现算，只读快照里已有的 reviveLeft / alive / 位置；
+    //   不新增字段、不进协议，applySnap 四处契约都不动。
+    // ★画在 drawSiege 之后 drawMobs 之前（贴地）；倒下的人自己或救他的队友
+    //   是自己时才飘「扶危」，八人同屏时不满屏文字。
+    function drawAid(w, alpha) {
+      const rule = C.AID;
+      const list = w.players;
+      if (!rule || !list || list.length < 2) return;
+      const r2 = rule.radius * rule.radius;
+      const pulse = 0.5 + 0.5 * Math.sin(R._animT * 3.6);
+
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        // reviveLeft > 0 = 这个人倒着、正在倒计时（活着时快照恒为 0）
+        if (p.alive || !(p.reviveLeft > 0)) continue;
+        // 与 sim 的 aidSpeedFor 同一套判据：有一个活人队友够格，环才出现
+        let rescuer = null;
+        for (let j = 0; j < list.length; j++) {
+          const q = list[j];
+          if (q === p || !q.alive) continue;
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          if (dx * dx + dy * dy <= r2) { rescuer = q; break; }
+        }
+        if (!rescuer) continue;
+
+        const px = lerp(p.px, p.x, alpha);
+        const py = lerp(p.py, p.y, alpha);
+        // 贴地椭圆底环（脉动）+ 倒计时收缩环：半径随剩余秒数缩小
+        ctx.save();
+        ctx.strokeStyle = 'rgba(242,193,78,' + (0.4 + 0.3 * pulse) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(px, py + 10, 26, 10, 0, 0, TAU);
+        ctx.stroke();
+        const frac = Math.max(0, Math.min(1, p.reviveLeft / C.PLAYER.reviveSec));
+        ctx.strokeStyle = 'rgba(242,193,78,0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(px, py + 10, 26 * frac + 4, 10 * frac + 2, 0, 0, TAU);
+        ctx.stroke();
+        if (p === w.self || rescuer === w.self) {
+          ctx.fillStyle = '#f2c14e';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('扶危', px, py - 22);
+        }
+        ctx.restore();
+      }
+    }
+
     // 同袍诀（产品第 115 轮）：把 sim 的近身互助画成一条看得见的琥珀金羁绊线。
     // ★纯表现：两端只读快照里已有的位置 / 血量 / alive，不新增字段、不进协议。
     // ★只有玩家自己那一对会飘「同袍 +」——八个人同屏时满屏文字反而看不清。
@@ -4989,6 +5042,8 @@
       drawEffects(w, alpha);
       // 合围环贴地、画在怪之下：玩家一眼看得出哪只怪被两个人夹住了
       drawSiege(w, alpha);
+      // 扶危环贴地、画在怪之下：倒下的队友身边出现互助金收缩环（第 120 轮）
+      drawAid(w, alpha);
       drawMobs(w, alpha);
       drawEnemyShots(w, alpha);
       // 技能弹幕与环绕物：也是「技能表现」，画在角色之下

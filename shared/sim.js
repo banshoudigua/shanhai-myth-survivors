@@ -7815,6 +7815,26 @@
   //   · 只回一半血 —— 满血复活等于死亡没有代价，那就变成「用命磨怪」了；
   //   · 给一段无敌 —— 站起来时怪往往就在身上，没有这个窗口会「复活即再死」，
   //     那 5 秒等待就白等了（这是这套机制最容易翻车的地方）。
+  // 扶危诀 AID（产品第 120 轮）：算一个阵亡者当前的复活倒计时倍速。
+  // 有活着的队友站在 C.AID.radius 内 → 倍速；否则 1 倍速。
+  // ★只读位置与 alive，零随机、零事件、不碰任何血量/伤害入口；
+  // ★多个队友同时在场不叠加 —— 找到一个够格的就直接返回，不继续比远近；
+  // ★阵亡的队友不算（自己也倒着，扶不了人）；活着的「自己」天然被 q === dead 排除。
+  function aidSpeedFor(w, dead) {
+    const rule = C.AID;
+    if (!rule) return 1;
+    const r2 = rule.radius * rule.radius;
+    const list = w.players;
+    for (let i = 0; i < list.length; i++) {
+      const q = list[i];
+      if (q === dead || !q.alive) continue;
+      const dx = q.x - dead.x;
+      const dy = q.y - dead.y;
+      if (dx * dx + dy * dy <= r2) return rule.speedMul;
+    }
+    return 1;
+  }
+
   function revivePlayer(w, p) {
     p.alive = true;
     p.state = 'playing';
@@ -14215,7 +14235,10 @@
       for (let i = 0; i < players.length; i++) {
         const p = players[i];
         if (p.alive || p.reviveLeft <= 0) continue;
-        p.reviveLeft -= dt;
+        // 扶危诀（第 120 轮）：队友站进救援半径 → 倒计时按倍速走。
+        // ★只乘在 dt 上：revivePlayer 本体与到点判定一行不动；
+        //   无队友在场时 aidSpeedFor 返回 1，行为与改造前逐位一致。
+        p.reviveLeft -= dt * aidSpeedFor(w, p);
         if (p.reviveLeft <= 0) revivePlayer(w, p);
       }
     }
